@@ -1,0 +1,82 @@
+name: QA Karate API  - Pull req & Schedule Trigger
+
+on:
+  pull_request:
+    branches:
+      - main
+
+defaults:
+  run:
+    working-directory: .
+
+env:
+  ARTIFACTORY_EDGE_USERNAME_REF: ${{ secrets.ARTIFACTORY_EDGE_USERNAME }}
+  ARTIFACTORY_EDGE_TOKEN_REF: ${{ secrets.ARTIFACTORY_EDGE_TOKEN }}
+
+jobs:
+  build_and_publish:
+    name: Karate Test Env:${{ github.event.inputs.env }} Group:${{ github.event.inputs.groups }}
+    runs-on: [ self-hosted, kubernetes, on-prem ]
+    container:
+      image: docker-remote.registry.kroger.com/maven:3.8.2-jdk-11
+    steps:
+      - name: checkout code
+        uses: actions/checkout@v2
+
+      - name: Setup JDK
+        uses: actions/setup-java@v1
+        with:
+          java-version: 11
+
+      - name: Cache local Maven repository
+        uses: actions/cache@v2
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      - name: Get current date time
+        uses: josStorer/get-current-time@v2
+        id: date
+        with:
+          format: "YYYY-MM-DD HH-MM-SS"
+          utcOffset: "-04:00"
+
+      - name: Run Karate API Test
+        run: |
+          mvn clean test --settings settings.xml -Dtest=RegressionTestRunner -Dkarate.env=test -Dkarate.options='-t=@smoke -t=@regression' -Dreportportal=true "-Drp.description=PR Check" "-Drp.attributes=RunDate:${{ steps.date.outputs.formattedTime }};Suite:smoke;Suite:regression;Git:PR;Environment:test"
+
+      - name: Publish Test Report
+        uses: mikepenz/action-junit-report@v3
+        if: success() || failure()
+        with:
+          check_name: Karate Junit Test Report
+          report_paths: "./target/karate-reports/*.xml"
+
+      - name: Karate Test Result Report
+        uses: dorny/test-reporter@v1
+        if: success() || failure()
+        with:
+          name: Karate Test Result
+          path: "./target/karate-reports/*.xml"
+          reporter: java-junit
+
+      - name: Upload results to QMetry
+        if: always()
+        run: >-
+          mvn exec:java --settings settings.xml -DsuiteName=Karate_CatMan -Denviroment="test"       
+
+      - name: Upload Karate Cucumber Reports
+        if: always()
+        uses: actions/upload-artifact@v2
+        with:
+          name: Karate Cucumber Reports
+          path: ./target/cucumber-html-reports
+
+      - name: Upload karate reports
+        if: always()
+        uses: actions/upload-artifact@v2
+        with:
+          name: Karate karate Reports
+          path: ./target/karate-reports
