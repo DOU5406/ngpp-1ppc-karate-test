@@ -1,0 +1,110 @@
+package com.krogerqa.oneppc.utils;
+
+import com.intuit.karate.Logger;
+
+import java.time.*;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.util.TimeZone;
+
+public class DateUtility {
+
+    private static final Logger log = new Logger(DateUtility.class);
+
+    /**
+     * converts string into date format
+     *
+     * @param date
+     * @return
+     */
+    public static String parseDate(String date, String sourceFormat, String targetFormat) {
+        try {
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(sourceFormat);
+            DateTimeFormatter toFormat = DateTimeFormatter.ofPattern(targetFormat);
+            LocalDate dateTime = LocalDate.parse(date, formatter);
+            return dateTime.format(toFormat);
+        } catch (DateTimeParseException e) {
+            log.error("Failed to parse date: {} from format: {} to format: {}. {}", date, sourceFormat, targetFormat, e.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * converts string into date format considering timezone
+     *
+     * @param date
+     * @return
+     */
+    public static String parseDate(String date, String sourceFormat, String targetFormat, String toTimezone) {
+        try {
+            //Set current and target date formats
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(sourceFormat);
+            DateTimeFormatter toFormat = DateTimeFormatter.ofPattern(targetFormat);
+            //Set date with current format
+            LocalDate localDate = LocalDate.parse(date, formatter);
+            //Get system timezone
+            String currentTimeZone = TimeZone.getDefault().getID();
+            //Set generic time and system timezone into date
+            ZonedDateTime sourceZonedDateTime = localDate.atTime(14,00,00).atZone(ZoneId.of(currentTimeZone));
+            //Convert the timezone
+            ZonedDateTime targetZonedDateTime = sourceZonedDateTime.withZoneSameInstant(ZoneId.of(toTimezone));
+            //Return date in target format
+            return targetZonedDateTime.format(toFormat);
+        } catch (DateTimeParseException e) {
+            log.error("Failed to parse date: {} from format: {} to format: {}. {}", date, sourceFormat, targetFormat, e.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * gets date in format
+     * @param targetFormat
+     * @return
+     */
+    public static String getDate(String targetFormat) {
+        try {
+            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern(targetFormat);
+            LocalDate currentDate = LocalDate.now();
+            return dateFormatter.format(currentDate);
+        } catch (DateTimeParseException e) {
+            log.error("Failed to get date in format: {}. {}", targetFormat, e.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * gets date in format
+     * @param targetFormat
+     * @return
+     */
+    public static String getDate(String targetFormat, String timezone) {
+        try {
+            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern(targetFormat);
+            LocalDateTime currentDate = LocalDateTime.now();
+            //Get system timezone
+            String currentTimeZone = TimeZone.getDefault().getID();
+            //Set generic time and system timezone into date
+            ZonedDateTime sourceZonedDateTime = currentDate.atZone(ZoneId.of(currentTimeZone));
+            //Convert the timezone
+            ZonedDateTime targetZonedDateTime = sourceZonedDateTime.withZoneSameInstant(ZoneId.of(timezone));
+            //Return date in target format
+            return targetZonedDateTime.format(dateFormatter);
+        } catch (DateTimeParseException e) {
+            log.error("Failed to get date in format: {}. {}", targetFormat, e.getMessage());
+        }
+        return null;
+    }
+
+    /**
+     * gets currentTimestamp
+     * @return
+     */
+    public static long getTimestamp() {
+        try {
+            return Instant.now().toEpochMilli();
+        } catch (DateTimeParseException e) {
+            log.error("Failed to get current timestamp. {}", e.getMessage());
+        }
+        return 0;
+    }
+}

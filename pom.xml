@@ -12,45 +12,90 @@
         <exec-maven-plugin.version>1.2.1</exec-maven-plugin.version>
         <maven-compiler-plugin.version>3.10.1</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.0.0-M7</maven-surefire-plugin.version>
+        <karate-central-framework.version>2024.3.1-TEST-2</karate-central-framework.version>
+        <qmetry-import-utility.version>2024.2.1</qmetry-import-utility.version>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>com.krogerqa.karate</groupId>
             <artifactId>karate-central-framework</artifactId>
-            <version>2024.2.1</version>
+            <version>${karate-central-framework.version}</version>
             <exclusions>
                 <exclusion>
-                    <groupId>com.ibm.mq</groupId>
-                    <artifactId>com.ibm.mq.allclient</artifactId>
+                    <groupId>com.epam.reportportal</groupId>
+                    <artifactId>client-java</artifactId>
                 </exclusion>
                 <exclusion>
-                    <groupId>com.datastax.cassandra</groupId>
-                    <artifactId>cassandra-driver-core</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.apache.poi</groupId>
-                    <artifactId>poi</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.apache.poi</groupId>
-                    <artifactId>poi-ooxml</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.skyscreamer</groupId>
-                    <artifactId>jsonassert</artifactId>
+                    <groupId>com.epam.reportportal</groupId>
+                    <artifactId>logger-java-logback</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
         <dependency>
             <groupId>com.krogerqa.selenium</groupId>
             <artifactId>qmetry-import-utility</artifactId>
-            <version>2024.2.1</version>
+            <version>${qmetry-import-utility.version}</version>
             <classifier>jar-with-dependencies</classifier>
             <exclusions>
                 <exclusion>
                     <groupId>org.apache.httpcomponents</groupId>
                     <artifactId>httpcore</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.datastax.cassandra</groupId>
+            <artifactId>cassandra-driver-core</artifactId>
+            <version>3.6.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.datastax.cassandra</groupId>
+            <artifactId>cassandra-driver-mapping</artifactId>
+            <version>3.6.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.datastax.cassandra</groupId>
+            <artifactId>cassandra-driver-extras</artifactId>
+            <version>3.6.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.microsoft.sqlserver</groupId>
+            <artifactId>mssql-jdbc</artifactId>
+            <version>11.2.0.jre11</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.microsoft.azure</groupId>
+            <artifactId>msal4j</artifactId>
+            <version>1.14.3</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
@@ -73,7 +118,6 @@
                     <mainClass>com.kroger.qmetry.ImportResultsQmetry</mainClass>
                     <arguments>
                         <argument>target/karate-reports</argument>
-                        <argument>${suiteName}</argument>
                     </arguments>
                 </configuration>
             </plugin>
