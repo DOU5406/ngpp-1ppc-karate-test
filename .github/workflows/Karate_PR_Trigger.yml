@@ -4,6 +4,18 @@ on:
   pull_request:
     branches:
       - main
+    types:
+      [
+        edited,
+        opened,
+        reopened,
+        synchronize,
+        ready_for_review,
+        unlocked,
+        auto_merge_enabled,
+      ]
+    paths:
+      - 'ngpp-1ppc-karate-test/com/krogerqa/oneppc/posh/**'
 
 defaults:
   run:
@@ -46,7 +58,7 @@ jobs:
             }
 
   build_and_publish:
-    name: Karate Test Env:${{ github.event.inputs.env }} Group:${{ github.event.inputs.groups }}
+    name: Karate Test Env:STAGE Group:SMOKE
     runs-on: [ self-hosted, kubernetes, on-prem ]
     container:
       image: docker-remote.registry.kroger.com/maven:3.8.2-jdk-11
@@ -76,7 +88,7 @@ jobs:
 
       - name: Run Karate API Test
         run: |
-          mvn clean test --settings settings.xml -Dtest=${{ env.TEST_RUNNER_NAME }} -Dkarate.env=${{ github.event.inputs.env }} "-Dkarate.options=--tags @smoke --tags ~@maintenance" -Dkarate.cassandra_username=${{ secrets.CASSANDRA_USERNAME_STAGE }} -Dkarate.cassandra_passrword=${{ secrets.CASSANDRA_PASSWORD_STAGE }} -Dkarate.msqlserver_username=${{ secrets.MSSQLSERVER_USERNAME_STAGE }} -Dkarate.msqlserver_password=${{ secrets.MSSQLSERVER_PASSWORD_STAGE }} -f pom.xml
+          mvn clean test --settings settings.xml -Dtest=PoshTestRunner -Dkarate.env=stage "-Dkarate.options=--tags @smoke --tags ~@maintenance" -Dkarate.cassandra_username=${{ secrets.CASSANDRA_USERNAME_STAGE }} -Dkarate.cassandra_passrword=${{ secrets.CASSANDRA_PASSWORD_STAGE }} -Dkarate.msqlserver_username=${{ secrets.MSSQLSERVER_USERNAME_STAGE }} -Dkarate.msqlserver_password=${{ secrets.MSSQLSERVER_PASSWORD_STAGE }} -f pom.xml
 
       - name: Publish Test Report
         uses: mikepenz/action-junit-report@v3
@@ -96,7 +108,7 @@ jobs:
       - name: Upload results to QMetry
         if: always()
         run: >-
-          mvn exec:java --settings settings.xml -DsuiteName=Karate_CatMan -Denviroment="test"       
+          mvn exec:java --settings settings.xml -DsuiteName=Karate_oneppc_pos_smoke -Denviroment="stage"       
 
       - name: Upload Karate Cucumber Reports
         if: always()
