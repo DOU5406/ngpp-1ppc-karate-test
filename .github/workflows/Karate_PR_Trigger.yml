@@ -47,7 +47,7 @@ jobs:
 
   build_and_publish:
     name: Karate Test Env:STAGE Group:SMOKE
-    runs-on: [ self-hosted, kubernetes, on-prem ]
+    runs-on: [ self-hosted, kubernetes ]
     container:
       image: docker-remote.registry.kroger.com/maven:3.8.2-jdk-11
     steps:
