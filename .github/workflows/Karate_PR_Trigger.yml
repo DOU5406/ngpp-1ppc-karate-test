@@ -4,16 +4,6 @@ on:
   pull_request:
     branches:
       - main
-    types:
-      [
-        edited,
-        opened,
-        reopened,
-        synchronize,
-        ready_for_review,
-        unlocked,
-        auto_merge_enabled,
-      ]
     paths:
       - 'ngpp-1ppc-karate-test/com/krogerqa/oneppc/posh/**'
 
@@ -108,7 +98,7 @@ jobs:
       - name: Upload results to QMetry
         if: always()
         run: >-
-          mvn exec:java --settings settings.xml -DsuiteName=Karate_oneppc_pos_smoke -Denviroment="stage"       
+          mvn exec:java --settings settings.xml -DsuiteName=Karate_oneppc_pos_smoke -Denviroment=stage       
 
       - name: Upload Karate Cucumber Reports
         if: always()
