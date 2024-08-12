@@ -4,8 +4,18 @@ on:
   pull_request:
     branches:
       - main
+    types:
+      [
+        edited,
+        opened,
+        reopened,
+        synchronize,
+        ready_for_review,
+        unlocked,
+        auto_merge_enabled,
+      ]
     paths:
-      - 'ngpp-1ppc-karate-test/com/krogerqa/oneppc/posh/**'
+      - 'ngpp-1ppc-karate-test/com.krogerqa.oneppc.posh/**'
 
 defaults:
   run:
