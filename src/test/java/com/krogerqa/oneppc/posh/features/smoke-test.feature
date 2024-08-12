@@ -8,7 +8,7 @@ Feature: posh consumer
     * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
 
-  @smoke
+  @smoke @regression
   Scenario: upsert_price_info and delete_price_info events for item on regular retail
     * def upsert_price_info_payload =
       """
@@ -178,7 +178,7 @@ Feature: posh consumer
     * def delete_store_prices_row = get[0] delete_store_prices_list[0:]
     And match delete_store_prices_row.count == 0
 
-  @smoke
+  @smoke @regression
   Scenario: upsert_price_info event flow for item linked to percent off promo
     * def upsert_price_info_payload =
       """
@@ -382,7 +382,7 @@ Feature: posh consumer
     #Fetch message from Output topic
     #Validate of the json message
 
-  @smoke
+  @smoke @regression
   Scenario: upsert_price_info event flow for item linked to BOGO promo and loyalty flag B
     * def upsert_price_info_payload =
       """
@@ -587,7 +587,7 @@ Feature: posh consumer
     #Fetch message from Output topic
     #Validate of the json message
 
-  @smoke
+  @smoke @regression
   Scenario: upsert_price_info event flow for item linked to Cents promo and loyalty flag L
     * def upsert_price_info_payload =
       """
@@ -792,7 +792,7 @@ Feature: posh consumer
     #Fetch message from Output topic
     #Validate of the json message
 
-  @smoke
+  @smoke @regression
   Scenario: upsert_price_info event flow for item linked to BOGO promo and loyalty flag L
     * def upsert_price_info_payload =
       """
@@ -997,7 +997,7 @@ Feature: posh consumer
     #Fetch message from Output topic
     #Validate of the json message
 
-  @smoke
+  @smoke @regression
   Scenario: upsert_price_info event flow for item linked to MUST BUY promo
     * def upsert_price_info_payload =
       """
