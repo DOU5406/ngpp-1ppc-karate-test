@@ -14,6 +14,7 @@
         <maven-surefire-plugin.version>3.0.0-M7</maven-surefire-plugin.version>
         <karate-central-framework.version>2024.2.1</karate-central-framework.version>
         <qmetry-import-utility.version>2024.2.1</qmetry-import-utility.version>
+        <com.datastax.cassandra.version>3.6.0</com.datastax.cassandra.version>
     </properties>
 
     <dependencies>
@@ -47,7 +48,7 @@
         <dependency>
             <groupId>com.datastax.cassandra</groupId>
             <artifactId>cassandra-driver-core</artifactId>
-            <version>3.6.0</version>
+            <version>${com.datastax.cassandra.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.slf4j</groupId>
@@ -58,7 +59,7 @@
         <dependency>
             <groupId>com.datastax.cassandra</groupId>
             <artifactId>cassandra-driver-mapping</artifactId>
-            <version>3.6.0</version>
+            <version>${com.datastax.cassandra.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.slf4j</groupId>
@@ -69,7 +70,7 @@
         <dependency>
             <groupId>com.datastax.cassandra</groupId>
             <artifactId>cassandra-driver-extras</artifactId>
-            <version>3.6.0</version>
+            <version>${com.datastax.cassandra.version}</version>
             <exclusions>
                 <exclusion>
                     <groupId>org.slf4j</groupId>
