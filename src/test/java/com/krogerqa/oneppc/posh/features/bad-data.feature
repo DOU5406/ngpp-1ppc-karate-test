@@ -55,6 +55,7 @@ Feature: posh consumer
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
+    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Produce upsert_price_info in desp
     * karate.call('upsert-price-info.feature', upsert_price_info_payload)
@@ -70,7 +71,7 @@ Feature: posh consumer
     And match pos_bad_data_row.deleted_flg == "null"
     And match pos_bad_data_row.division_id == division
     * def actual_effective_date_ts = parser.parseDate(pos_bad_data_row.effective_date_ts, "yyyy-MM-dd HH:mm:ss.n", "yyyy-MM-dd")
-    And match actual_effective_date_ts == '2024-01-09'
+    And match actual_effective_date_ts == effective_date
     And match pos_bad_data_row.electronic_article_surveillance_cd == "S"
     And match pos_bad_data_row.error_cd == "2001"
     And match pos_bad_data_row.error_message_txt == "C1001 : INVALID ITEM ID"
