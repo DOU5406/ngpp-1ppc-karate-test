@@ -33,7 +33,7 @@ env:
 jobs:
   build_and_publish:
     name: Karate Test Env:${{ github.event.inputs.env }} Group:${{ github.event.inputs.groups }}
-    runs-on: [ gen3-central ]
+    runs-on: [ aks, gen3-central ]
     container:
       image: docker-remote.registry.kroger.com/maven:3.8.2-jdk-11
     steps:

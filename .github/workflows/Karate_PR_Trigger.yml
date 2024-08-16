@@ -47,7 +47,7 @@ jobs:
 
   build_and_publish:
     name: Karate Test Env:STAGE Group:SMOKE
-    runs-on: [ gen3-central ]
+    runs-on: [ aks, gen3-central ]
     container:
       image: docker-remote.registry.kroger.com/maven:3.8.2-jdk-11
     steps:
@@ -96,7 +96,7 @@ jobs:
       - name: Upload results to QMetry
         if: always()
         run: >-
-          mvn exec:java --settings settings.xml -DsuiteName=Karate_oneppc_pos_smoke -Denviroment=stage       
+          mvn exec:java --settings settings.xml -DsuiteName=Karate_oneppc_smoke -Denviroment=stage       
 
       - name: Upload Karate Cucumber Reports
         if: always()
