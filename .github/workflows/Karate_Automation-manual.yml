@@ -74,7 +74,7 @@ jobs:
       - name: Run Karate API Test
         run: |
           echo ${{ env.TEST_RUNNER_NAME }}
-          mvn clean test --settings settings.xml -Dtest=${{ env.TEST_RUNNER_NAME }} -Dkarate.env=${{ github.event.inputs.env }} "-Dkarate.options=--tags @${{ github.event.inputs.groups }} --tags ~@maintenance" -Dkarate.cassandra_username=${{ secrets.CASSANDRA_USERNAME_STAGE }} -Dkarate.cassandra_passrword=${{ secrets.CASSANDRA_PASSWORD_STAGE }} -Dkarate.msqlserver_username=${{ secrets.MSSQLSERVER_USERNAME_STAGE }} -Dkarate.msqlserver_password=${{ secrets.MSSQLSERVER_PASSWORD_STAGE }} -f pom.xml
+          mvn -X clean test --settings settings.xml -Dtest=${{ env.TEST_RUNNER_NAME }} -Dkarate.env=${{ github.event.inputs.env }} "-Dkarate.options=--tags @${{ github.event.inputs.groups }} --tags ~@maintenance" -Dkarate.cassandra_username=${{ secrets.CASSANDRA_USERNAME_STAGE }} -Dkarate.cassandra_passrword=${{ secrets.CASSANDRA_PASSWORD_STAGE }} -Dkarate.msqlserver_username=${{ secrets.MSSQLSERVER_USERNAME_STAGE }} -Dkarate.msqlserver_password=${{ secrets.MSSQLSERVER_PASSWORD_STAGE }} -f pom.xml
 
       - name: Publish Test Report
         uses: mikepenz/action-junit-report@v3

@@ -15,11 +15,11 @@
 
     <logger name="com.intuit.karate" level="DEBUG"/>
     <logger name="com.krogerqa.karate" level="INFO"/>
-    <logger name="com.datastax.driver.core" level="ERROR"/>
+    <logger name="com.datastax.driver.core" level="ALL"/>
 
     <!-- By default, the level of the root level is set to DEBUG -->
     <root level="INFO">
-<!--        <appender-ref ref="STDOUT"/>-->
+        <appender-ref ref="STDOUT"/>
         <appender-ref ref="FILE"/>
     </root>
 
