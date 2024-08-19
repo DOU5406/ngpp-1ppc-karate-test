@@ -23,7 +23,7 @@ function fn() {
 
     // don't waste time waiting for a connection or if servers don't respond within 5 seconds
     karate.configure('connectTimeout', 30000);
-    karate.configure('readTimeout', 12000);
+    karate.configure('readTimeout', 30000);
     karate.configure('ssl', true);
     karate.configure('retry',{ count: 1, interval: 5000});
     karate.configure('report', { showLog: true, showAllSteps: false, showCallArg: false });
