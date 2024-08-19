@@ -2,8 +2,8 @@ Feature: posh consumer
   Background:
     * configure ssl = true
     * def SqlServer_Java = Java.type('com.krogerqa.karatecentral.db.Sql')
-    #* def Convert_ResultSet = Java.type('com.krogerqa.karatecentral.db.SqlResultSetConverter')
-    * def Convert_ResultSet = Java.type('com.krogerqa.oneppc.utils.SqlResultSetConverter')
+    * def Convert_ResultSet = Java.type('com.krogerqa.karatecentral.db.SqlResultSetConverter')
+    #* def Convert_ResultSet = Java.type('com.krogerqa.oneppc.utils.SqlResultSetConverter')
     * print microsoft_sql_db_user
     * def sql_server_session = SqlServer_Java.getSqlConnection( microsoft_sql_db_url, microsoft_sql_db_user,  microsoft_sql_db_password )
     * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
