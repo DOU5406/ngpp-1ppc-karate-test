@@ -6,6 +6,7 @@ Feature: posh consumer
     * def cassandra_session = Cassandra_Java.getCassandraSession( cassandra_db_host, 9042, cassandra_db_name,  cassandra_db_user,  cassandra_db_password )
     * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
+    * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
   @smoke @regression
   Scenario: upsert_price_info and delete_price_info events for item on regular retail
