@@ -68,6 +68,7 @@ Feature: posh consumer
     * def facility_id = dlt_facility_id_xref_row.facility_id
 
     #Validate store_prices record in table
+    * testUtility.sleep(1)
     * def store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(store_prices_resultset)
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-01T00:00:00Z')]
@@ -278,6 +279,7 @@ Feature: posh consumer
     And match local_price_linked_offer_details_epc_lkp_row.regular_price_amt == 34.99
 
     #Validate store_prices record in table
+    * testUtility.sleep(1)
     * def store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(store_prices_resultset)
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-09-18T00:00:00Z')]
@@ -482,6 +484,7 @@ Feature: posh consumer
     And match local_price_linked_offer_details_epc_lkp_row.regular_price_amt == 8.99
 
     #Validate store_prices record in table
+    * testUtility.sleep(1)
     * def store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(store_prices_resultset)
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-07T00:00:00Z')]
@@ -687,6 +690,7 @@ Feature: posh consumer
     And match local_price_linked_offer_details_epc_lkp_row.regular_price_amt == 3.79
 
     #Validate store_prices record in table
+    * testUtility.sleep(1)
     * def store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(store_prices_resultset)
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-26T00:00:00Z')]
@@ -892,6 +896,7 @@ Feature: posh consumer
     And match local_price_linked_offer_details_epc_lkp_row.regular_price_amt == 6.99
 
     #Validate store_prices record in table
+    * testUtility.sleep(1)
     * def store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(store_prices_resultset)
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-12T00:00:00Z')]
@@ -1097,6 +1102,7 @@ Feature: posh consumer
     And match local_price_linked_offer_details_epc_lkp_row.regular_price_amt == 2.49
 
     #Validate store_prices record in table
+    * testUtility.sleep(1)
     * def store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(store_prices_resultset)
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-21T00:00:00Z')]

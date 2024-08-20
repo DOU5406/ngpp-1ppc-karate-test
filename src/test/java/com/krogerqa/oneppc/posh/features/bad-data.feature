@@ -2,10 +2,12 @@ Feature: posh consumer
   Background:
     * configure ssl = true
     * def SqlServer_Java = Java.type('com.krogerqa.karatecentral.db.Sql')
-    * def Convert_ResultSet = Java.type('com.krogerqa.karatecentral.db.SqlResultSetConverter')
+    #* def Convert_ResultSet = Java.type('com.krogerqa.karatecentral.db.SqlResultSetConverter')
+    * def Convert_ResultSet = Java.type('com.krogerqa.oneppc.utils.SqlResultSetConverter')
     * def sql_server_session = SqlServer_Java.getSqlConnection( microsoft_sql_db_url, microsoft_sql_db_user,  microsoft_sql_db_password )
     * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
+    * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
   @regression
   Scenario: upsert_price_info event with invalid item_id into pos bad data
@@ -53,31 +55,37 @@ Feature: posh consumer
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
+    * def id = upsert_price_info_payload.eventHeader.id
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+
+    #Cleaning out the existing data in one_ppc_pos_bad_data
+    * def pos_bad_data_rs = SqlServer_Java.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
 
     #Produce upsert_price_info in desp
     * karate.call('upsert-price-info.feature', upsert_price_info_payload)
 
     #Validate store_prices record in table
+    * testUtility.sleep(1)
     * def pos_bad_data_rs = SqlServer_Java.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
     * def pos_bad_data_list = Convert_ResultSet.convertSqlResultSetToJson(pos_bad_data_rs)
+    * print pos_bad_data_list
     * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
 
     Then match pos_bad_data_row.average_weight_per_unit_vlu == "null"
-    * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd HH:mm:ss.n", "yyyy-MM-dd")
+    * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnn'Z'", "yyyy-MM-dd")
     And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pos_bad_data_row.deleted_flg == "null"
     And match pos_bad_data_row.division_id == division
-    * def actual_effective_date_ts = parser.parseDate(pos_bad_data_row.effective_date_ts, "yyyy-MM-dd HH:mm:ss.n", "yyyy-MM-dd")
+    * def actual_effective_date_ts = parser.parseDate(pos_bad_data_row.effective_date_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date_ts == effective_date
     And match pos_bad_data_row.electronic_article_surveillance_cd == "S"
     And match pos_bad_data_row.error_cd == "2001"
     And match pos_bad_data_row.error_message_txt == "C1001 : INVALID ITEM ID"
     And match pos_bad_data_row.event_environment_txt == "null"
-    And match pos_bad_data_row.event_guid == "94394b8d-d0a2-4348-9e79-45e68e8604a9"
+    And match pos_bad_data_row.event_guid == id
     And match pos_bad_data_row.event_payload_txt == "null"
     And match pos_bad_data_row.event_source_txt == "POS"
-    * def actual_event_ts = parser.parseDate(pos_bad_data_row.event_ts, "yyyy-MM-dd HH:mm:ss.n", "yyyy-MM-dd")
+    * def actual_event_ts = parser.parseDate(pos_bad_data_row.event_ts, "yyyy-MM-dd'T'HH:mm:ss.nnn'Z'", "yyyy-MM-dd")
     And match actual_event_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pos_bad_data_row.event_type_txt == "UPSERT_PRICE_INFO"
     And match pos_bad_data_row.event_user_id == "null"
