@@ -174,6 +174,7 @@ Feature: posh consumer
     * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
     #Validate no records found in store_prices
+    * testUtility.sleep(1)
     * def delete_store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session, "select count(*) from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def delete_store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(delete_store_prices_resultset)
     * def delete_store_prices_row = get[0] delete_store_prices_list[0:]
@@ -250,6 +251,7 @@ Feature: posh consumer
     Then match local_price_linked_offer_details_lkp_row.buy_qty == 0
     And match local_price_linked_offer_details_lkp_row.cents_off_amt == 0.00
     And match local_price_linked_offer_details_lkp_row.coupon_type_cd == "P"
+    * print local_price_linked_offer_details_lkp_row.effective_ts
     * def actual_effective_ts = parser.parseDate(local_price_linked_offer_details_lkp_row.effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_ts == promo_effective_date
     * def actual_expiration_ts = parser.parseDate(local_price_linked_offer_details_lkp_row.expiration_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
