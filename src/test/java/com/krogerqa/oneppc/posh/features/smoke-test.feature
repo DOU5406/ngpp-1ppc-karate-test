@@ -269,8 +269,9 @@ Feature: posh consumer
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
     * print local_price_linked_offer_details_epc_lkp_row
+    Then match local_price_linked_offer_details_epc_lkp_row.item_id == upc
     * def actual_effective_date = parser.parseDate(local_price_linked_offer_details_epc_lkp_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
-    Then match actual_effective_date == effective_date
+    And match actual_effective_date == effective_date
     And match local_price_linked_offer_details_epc_lkp_row.calculated_promo_unit_price_amt == "null"
     And match local_price_linked_offer_details_epc_lkp_row.calculated_regular_unit_price_amt == "null"
     And match local_price_linked_offer_details_epc_lkp_row.coupon_id == linked_offer_cd
@@ -476,8 +477,9 @@ Feature: posh consumer
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
     * print local_price_linked_offer_details_epc_lkp_row
+    Then match local_price_linked_offer_details_epc_lkp_row.item_id == upc
     * def actual_effective_date = parser.parseDate(local_price_linked_offer_details_epc_lkp_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
-    Then match actual_effective_date == effective_date
+    And match actual_effective_date == effective_date
     And match local_price_linked_offer_details_epc_lkp_row.calculated_promo_unit_price_amt == "null"
     And match local_price_linked_offer_details_epc_lkp_row.calculated_regular_unit_price_amt == "null"
     And match local_price_linked_offer_details_epc_lkp_row.coupon_id == linked_offer_cd
@@ -684,8 +686,9 @@ Feature: posh consumer
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
     * print local_price_linked_offer_details_epc_lkp_row
+    Then match local_price_linked_offer_details_epc_lkp_row.item_id == upc
     * def actual_effective_date = parser.parseDate(local_price_linked_offer_details_epc_lkp_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
-    Then match actual_effective_date == effective_date
+    And match actual_effective_date == effective_date
     And match local_price_linked_offer_details_epc_lkp_row.calculated_promo_unit_price_amt == "null"
     And match local_price_linked_offer_details_epc_lkp_row.calculated_regular_unit_price_amt == "null"
     And match local_price_linked_offer_details_epc_lkp_row.coupon_id == linked_offer_cd
@@ -892,8 +895,9 @@ Feature: posh consumer
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
     * print local_price_linked_offer_details_epc_lkp_row
+    Then match local_price_linked_offer_details_epc_lkp_row.item_id == upc
     * def actual_effective_date = parser.parseDate(local_price_linked_offer_details_epc_lkp_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
-    Then match actual_effective_date == effective_date
+    And match actual_effective_date == effective_date
     And match local_price_linked_offer_details_epc_lkp_row.calculated_promo_unit_price_amt == "null"
     And match local_price_linked_offer_details_epc_lkp_row.calculated_regular_unit_price_amt == "null"
     And match local_price_linked_offer_details_epc_lkp_row.coupon_id == linked_offer_cd
@@ -1100,8 +1104,9 @@ Feature: posh consumer
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
     * print local_price_linked_offer_details_epc_lkp_row
+    Then match local_price_linked_offer_details_epc_lkp_row.item_id == upc
     * def actual_effective_date = parser.parseDate(local_price_linked_offer_details_epc_lkp_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
-    Then match actual_effective_date == effective_date
+    And match actual_effective_date == effective_date
     And match local_price_linked_offer_details_epc_lkp_row.calculated_promo_unit_price_amt == "null"
     And match local_price_linked_offer_details_epc_lkp_row.calculated_regular_unit_price_amt == "null"
     And match local_price_linked_offer_details_epc_lkp_row.coupon_id == linked_offer_cd
