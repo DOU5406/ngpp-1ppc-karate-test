@@ -1,6 +1,7 @@
 package com.krogerqa.oneppc.utils;
 
 import com.intuit.karate.Logger;
+import com.intuit.karate.StringUtils;
 
 import java.time.*;
 import java.time.format.DateTimeFormatter;
@@ -19,10 +20,12 @@ public class DateUtility {
      */
     public static String parseDate(String date, String sourceFormat, String targetFormat) {
         try {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(sourceFormat);
-            DateTimeFormatter toFormat = DateTimeFormatter.ofPattern(targetFormat);
-            LocalDate dateTime = LocalDate.parse(date, formatter);
-            return dateTime.format(toFormat);
+            if (!StringUtils.isBlank(date)) {
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern(sourceFormat);
+                DateTimeFormatter toFormat = DateTimeFormatter.ofPattern(targetFormat);
+                LocalDate dateTime = LocalDate.parse(date, formatter);
+                return dateTime.format(toFormat);
+            }
         } catch (DateTimeParseException e) {
             log.error("Failed to parse date: {} from format: {} to format: {}. {}", date, sourceFormat, targetFormat, e.getMessage());
         }
