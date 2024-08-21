@@ -264,11 +264,10 @@ Feature: posh consumer
     And match local_price_linked_offer_details_lkp_row.reduced_qty_cnt == 1
 
     #Validate one_ppc_local_price_coupons_epc_lkp table
-    * testUtility.sleep(2)
     * def local_price_linked_offer_details_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
-    * testUtility.sleep(0.5)
+    * print local_price_linked_offer_details_epc_lkp_row
     * def actual_effective_date = parser.parseDate(local_price_linked_offer_details_epc_lkp_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     Then match actual_effective_date == effective_date
     And match local_price_linked_offer_details_epc_lkp_row.calculated_promo_unit_price_amt == "null"
@@ -471,11 +470,9 @@ Feature: posh consumer
     And match local_price_linked_offer_details_lkp_row.reduced_qty_cnt == 1
 
     #Validate one_ppc_local_price_coupons_epc_lkp table
-    * testUtility.sleep(2)
     * def local_price_linked_offer_details_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
-    * testUtility.sleep(0.5)
     * print local_price_linked_offer_details_epc_lkp_row
     * def actual_effective_date = parser.parseDate(local_price_linked_offer_details_epc_lkp_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     Then match actual_effective_date == effective_date
@@ -680,11 +677,10 @@ Feature: posh consumer
     And match local_price_linked_offer_details_lkp_row.reduced_qty_cnt == 1
 
     #Validate one_ppc_local_price_coupons_epc_lkp table
-    * testUtility.sleep(2)
     * def local_price_linked_offer_details_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
-    * testUtility.sleep(0.5)
+    * print local_price_linked_offer_details_epc_lkp_row
     * def actual_effective_date = parser.parseDate(local_price_linked_offer_details_epc_lkp_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     Then match actual_effective_date == effective_date
     And match local_price_linked_offer_details_epc_lkp_row.calculated_promo_unit_price_amt == "null"
@@ -888,11 +884,10 @@ Feature: posh consumer
     And match local_price_linked_offer_details_lkp_row.reduced_qty_cnt == 1
 
     #Validate one_ppc_local_price_coupons_epc_lkp table
-    * testUtility.sleep(2)
     * def local_price_linked_offer_details_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
-    * testUtility.sleep(0.5)
+    * print local_price_linked_offer_details_epc_lkp_row
     * def actual_effective_date = parser.parseDate(local_price_linked_offer_details_epc_lkp_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     Then match actual_effective_date == effective_date
     And match local_price_linked_offer_details_epc_lkp_row.calculated_promo_unit_price_amt == "null"
@@ -1096,11 +1091,10 @@ Feature: posh consumer
     And match local_price_linked_offer_details_lkp_row.reduced_qty_cnt == 2
 
     #Validate one_ppc_local_price_coupons_epc_lkp table
-    * testUtility.sleep(2)
     * def local_price_linked_offer_details_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
-    * testUtility.sleep(0.5)
+    * print local_price_linked_offer_details_epc_lkp_row
     * def actual_effective_date = parser.parseDate(local_price_linked_offer_details_epc_lkp_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     Then match actual_effective_date == effective_date
     And match local_price_linked_offer_details_epc_lkp_row.calculated_promo_unit_price_amt == "null"
