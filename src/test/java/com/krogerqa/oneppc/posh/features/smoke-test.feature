@@ -264,6 +264,7 @@ Feature: posh consumer
     And match local_price_linked_offer_details_lkp_row.reduced_qty_cnt == 1
 
     #Validate one_ppc_local_price_coupons_epc_lkp table
+    * testUtility.sleep(3)
     * def local_price_linked_offer_details_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
@@ -470,6 +471,7 @@ Feature: posh consumer
     And match local_price_linked_offer_details_lkp_row.reduced_qty_cnt == 1
 
     #Validate one_ppc_local_price_coupons_epc_lkp table
+    * testUtility.sleep(3)
     * def local_price_linked_offer_details_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
@@ -677,6 +679,7 @@ Feature: posh consumer
     And match local_price_linked_offer_details_lkp_row.reduced_qty_cnt == 1
 
     #Validate one_ppc_local_price_coupons_epc_lkp table
+    * testUtility.sleep(3)
     * def local_price_linked_offer_details_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
@@ -884,6 +887,7 @@ Feature: posh consumer
     And match local_price_linked_offer_details_lkp_row.reduced_qty_cnt == 1
 
     #Validate one_ppc_local_price_coupons_epc_lkp table
+    * testUtility.sleep(3)
     * def local_price_linked_offer_details_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
@@ -1091,6 +1095,7 @@ Feature: posh consumer
     And match local_price_linked_offer_details_lkp_row.reduced_qty_cnt == 2
 
     #Validate one_ppc_local_price_coupons_epc_lkp table
+    * testUtility.sleep(3)
     * def local_price_linked_offer_details_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def local_price_linked_offer_details_epc_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(local_price_linked_offer_details_epc_lkp_rs)
     * def local_price_linked_offer_details_epc_lkp_row = get[0] local_price_linked_offer_details_epc_lkp_list[0:]
