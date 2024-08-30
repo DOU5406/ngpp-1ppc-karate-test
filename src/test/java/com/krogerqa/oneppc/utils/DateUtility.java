@@ -19,12 +19,30 @@ public class DateUtility {
      * @return
      */
     public static String parseDate(String date, String sourceFormat, String targetFormat) {
+        return parseDate(date, sourceFormat, targetFormat, 0);
+    }
+
+    /**
+     * converts string into date format minus/plus days
+     *
+     * @param date
+     * @return
+     */
+    public static String parseDate(String date, String sourceFormat, String targetFormat, int minusPlusDays) {
         try {
             if (!StringUtils.isBlank(date)) {
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern(sourceFormat);
                 DateTimeFormatter toFormat = DateTimeFormatter.ofPattern(targetFormat);
                 LocalDate dateTime = LocalDate.parse(date, formatter);
-                return dateTime.format(toFormat);
+
+                if (minusPlusDays > 0) {
+                    return dateTime.plusDays(minusPlusDays).format(toFormat);
+                } else if (minusPlusDays < 0) {
+                    int days = minusPlusDays * -1;
+                    return dateTime.minusDays(days).format(toFormat);
+                } else {
+                    return dateTime.format(toFormat);
+                }
             }
         } catch (DateTimeParseException e) {
             log.error("Failed to parse date: {} from format: {} to format: {}. {}", date, sourceFormat, targetFormat, e.getMessage());
