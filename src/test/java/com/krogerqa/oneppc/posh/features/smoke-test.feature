@@ -9,7 +9,7 @@ Feature: posh consumer
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
   @smoke @regression
-  Scenario: upsert_price_info and delete_price_info events for item on regular retail
+  Scenario Outline: upsert_price_info and delete_price_info events for item on regular retail
     * def upsert_price_info_payload =
       """
       {
@@ -32,7 +32,7 @@ Feature: posh consumer
         "promoPrice": null,
         "promoNFor": null,
         "promoEffectiveDate": null,
-        "expDate": null,
+        "promoExpirationDate": null,
         "maxCpnQty": null,
         "cpnNo": null,
         "untFtrAm": 0,
@@ -48,6 +48,7 @@ Feature: posh consumer
         "rstSlsCd": "00",
         "fsaFl": "N",
         "referencePriceAmt": "0.0",
+        "referenceNFor": 5,
         "upcType": "BASE"
       }
       """
@@ -60,7 +61,7 @@ Feature: posh consumer
     * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('upsert-price-info.feature', upsert_price_info_payload)
+    * karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Get facility id
     * def dlt_facility_id_xref_rs = Cassandra_Java.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
@@ -111,9 +112,9 @@ Feature: posh consumer
     And match store_prices_row.epc_regular_price_amt == "null"
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == ""
-    And match store_prices_row.event_type_cd == "STORE_PRICE_UPDATE_EVENT"
-    And match store_prices_row.fee_links_cd == "0000"
-    And match store_prices_row.fsa_flg == "N"
+    And match store_prices_row.event_type_cd == "<type-of-event>"
+    And match store_prices_row.fee_links_cd == "<fee_links_cd>"
+    And match store_prices_row.fsa_flg == "<fsa_flg>"
     And match store_prices_row.get_qty == "null"
     And match store_prices_row.health_saving_account_flg == "null"
     And match store_prices_row.label_cd == "R018"
@@ -162,6 +163,7 @@ Feature: posh consumer
     And match store_prices_row.unit_of_measure == "EA"
     And match store_prices_row.unit_per_cd == "null"
     And match store_prices_row.unit_size_cd == "null"
+    And match store_prices_row.reference_nfor_cnt == 5
     And match store_prices_row.upc_type == "BASE"
     And match store_prices_row.weight_promo_price_required_flg == "null"
     And match store_prices_row.weight_regular_price_required_flg == "null"
@@ -180,8 +182,14 @@ Feature: posh consumer
     * def delete_store_prices_row = get[0] delete_store_prices_list[0:]
     And match delete_store_prices_row.count == 0
 
+    Examples:
+      | api-event-call                        | type-of-event                   | fsa_flg | fee_links_cd |
+      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | N       | 0000         |
+      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | N       | null         |
+      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | null    | 0000         |
+
   @smoke @regression
-  Scenario: upsert_price_info event flow for item linked to percent off promo
+  Scenario Outline: upsert_price_info event flow for item linked to percent off promo
     * def upsert_price_info_payload =
       """
       {
@@ -204,7 +212,7 @@ Feature: posh consumer
         "promoPrice": "24.49",
         "promoNFor": 1,
         "promoEffectiveDate": "01/24/2024",
-        "expDate": "10/16/2024",
+        "promoExpirationDate": "10/16/2024",
         "maxCpnQty": 99,
         "cpnNo": "0010000000001",
         "untFtrAm": 0,
@@ -231,7 +239,7 @@ Feature: posh consumer
     * def effective_date_minus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", -1)
     * def effective_date_plus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def expiration_date = parser.parseDate(upsert_price_info_payload.expDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Get facility id
     * def dlt_facility_id_xref_rs = Cassandra_Java.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
@@ -246,7 +254,7 @@ Feature: posh consumer
     * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
 
     #Produce upsert_price_info in desp
-    * karate.call('upsert-price-info.feature', upsert_price_info_payload)
+    * karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
     * testUtility.sleep(1)
@@ -292,9 +300,9 @@ Feature: posh consumer
     And match store_prices_row.epc_regular_price_amt == "null"
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == ""
-    And match store_prices_row.event_type_cd == "STORE_PRICE_UPDATE_EVENT"
-    And match store_prices_row.fee_links_cd == "0000"
-    And match store_prices_row.fsa_flg == "N"
+    And match store_prices_row.event_type_cd == "<type-of-event>"
+    And match store_prices_row.fee_links_cd == "<fee_links_cd>"
+    And match store_prices_row.fsa_flg == "<fsa_flg>"
     And match store_prices_row.get_qty == "null"
     And match store_prices_row.health_saving_account_flg == "null"
     And match store_prices_row.label_cd == "PFS1"
@@ -359,6 +367,12 @@ Feature: posh consumer
     * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_lkp where facility_id = '" + facility_id + "' and coupon_id = '" + linked_offer_cd + "' and effective_date > '" + effective_date_minus_day + "' and effective_date < '" + effective_date_plus_day + "';")
     * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
 
+    Examples:
+      | api-event-call                        | type-of-event                   | fsa_flg | fee_links_cd |
+      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | N       | 0000         |
+      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | N       | null         |
+      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | null    | 0000         |
+
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to BOGO promo and loyalty flag B
     * def upsert_price_info_payload =
@@ -383,7 +397,7 @@ Feature: posh consumer
         "promoPrice": "8.99",
         "promoNFor": 2,
         "promoEffectiveDate": "08/07/2024",
-        "expDate": "08/14/2030",
+        "promoExpirationDate": "08/14/2030",
         "maxCpnQty": 99,
         "cpnNo": "0010000000002",
         "untFtrAm": 20.8,
@@ -410,7 +424,7 @@ Feature: posh consumer
     * def effective_date_minus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", -1)
     * def effective_date_plus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def expiration_date = parser.parseDate(upsert_price_info_payload.expDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Get facility id
     * def dlt_facility_id_xref_rs = Cassandra_Java.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
@@ -520,7 +534,7 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == "0"
-    And match store_prices_row.unit_factor_amt == 20.799999237060547
+    And match store_prices_row.unit_factor_amt == 20.8
     And match store_prices_row.unit_of_measure == "OZ"
     And match store_prices_row.unit_per_cd == "A"
     And match store_prices_row.unit_size_cd == "A"
@@ -562,7 +576,7 @@ Feature: posh consumer
         "promoPrice": "3.29",
         "promoNFor": 1,
         "promoEffectiveDate": "08/10/2024",
-        "expDate": "09/04/2030",
+        "promoExpirationDate": "09/04/2030",
         "maxCpnQty": 99,
         "cpnNo": "0010000000003",
         "untFtrAm": 1,
@@ -589,7 +603,7 @@ Feature: posh consumer
     * def effective_date_minus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", -1)
     * def effective_date_plus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def expiration_date = parser.parseDate(upsert_price_info_payload.expDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Get facility id
     * def dlt_facility_id_xref_rs = Cassandra_Java.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
@@ -741,7 +755,7 @@ Feature: posh consumer
         "promoPrice": "13.98",
         "promoNFor": 3,
         "promoEffectiveDate": "08/07/2024",
-        "expDate": "08/14/2030",
+        "promoExpirationDate": "08/14/2030",
         "maxCpnQty": 99,
         "cpnNo": "0010000000004",
         "untFtrAm": 9.3,
@@ -768,7 +782,7 @@ Feature: posh consumer
     * def effective_date_minus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", -1)
     * def effective_date_plus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def expiration_date = parser.parseDate(upsert_price_info_payload.expDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Get facility id
     * def dlt_facility_id_xref_rs = Cassandra_Java.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
@@ -878,7 +892,7 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == '0'
-    And match store_prices_row.unit_factor_amt == 9.300000190734863
+    And match store_prices_row.unit_factor_amt == 9.3
     And match store_prices_row.unit_of_measure == "OZ"
     And match store_prices_row.unit_per_cd == "A"
     And match store_prices_row.unit_size_cd == "A"
@@ -920,7 +934,7 @@ Feature: posh consumer
         "promoPrice": "4.0",
         "promoNFor": 2,
         "promoEffectiveDate": "06/26/2024",
-        "expDate": "02/05/2030",
+        "promoExpirationDate": "02/05/2030",
         "maxCpnQty": 99,
         "cpnNo": "0010000000005",
         "untFtrAm": 20,
@@ -947,7 +961,7 @@ Feature: posh consumer
     * def effective_date_minus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", -1)
     * def effective_date_plus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def expiration_date = parser.parseDate(upsert_price_info_payload.expDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Get facility id
     * def dlt_facility_id_xref_rs = Cassandra_Java.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
@@ -1074,3 +1088,672 @@ Feature: posh consumer
     * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
     * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_lkp where facility_id = '" + facility_id + "' and coupon_id = '" + linked_offer_cd + "' and effective_date > '" + effective_date_minus_day + "' and effective_date < '" + effective_date_plus_day + "';")
     * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+
+  @smoke @regression
+  Scenario Outline: Validate that the Azure POSH consumer overwrites record when a request is sent for the same item and effective date
+    * def upsert_price_info_payload =
+      """
+      {
+        "eventHeader": {
+          "id": "75a42326-5732-4a87-b868-93b7fee2fa94",
+          "time": 1725598336616,
+          "type": "UPSERT_PRICE_INFO",
+          "source": "POSH"
+        },
+        "upc": "0073468949241",
+        "division": "014",
+        "store": "00383",
+        "effDate": "08/31/2024",
+        "orderBy": "Unit",
+        "sellBy": "Unit",
+        "loyaltyFlag": "L",
+        "labelCode": "PFS1",
+        "regularPrice": "24.99",
+        "regularNFor": "01",
+        "promoPrice": "12.49",
+        "promoNFor": 1,
+        "promoEffectiveDate": "08/31/2024",
+        "promoExpirationDate": "09/12/2024",
+        "maxCpnQty": 99,
+        "cpnNo": "0010000011689",
+        "untFtrAm": 1.0,
+        "untPrcSizeCd": "D",
+        "untOvdCd": "D",
+        "easCd": null,
+        "wicFl": "N",
+        "depPluNo": "0000",
+        "detLoyWgtCd": "N",
+        "prcReqFl": "N",
+        "itmReqFl": "N",
+        "newTareCd": "0",
+        "rstSlsCd": "00",
+        "fsaFl": "N",
+        "referencePriceAmt": "0.0",
+        "referenceNFor": null,
+        "upcType": "BASE"
+      }
+      """
+    * def division = upsert_price_info_payload.division
+    * def store = upsert_price_info_payload.store
+    * def upc = upsert_price_info_payload.upc
+    * def linked_offer_cd = upsert_price_info_payload.cpnNo
+    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def effective_date_minus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", -1)
+    * def effective_date_plus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
+    * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+
+    #Get facility id
+    * def dlt_facility_id_xref_rs = Cassandra_Java.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
+    * def dlt_facility_id_xref_list = Convert_ResultSet.convertCassandraResultSetToJson(dlt_facility_id_xref_rs)
+    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
+    * def facility_id = dlt_facility_id_xref_row.facility_id
+
+    #Cleaning out the existing data with delete_price_info in desp
+    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
+    * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_lkp where facility_id = '" + facility_id + "' and coupon_id = '" + linked_offer_cd + "' and effective_date > '" + effective_date_minus_day + "' and effective_date < '" + effective_date_plus_day + "';")
+    * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+
+    #Produce upsert_price_info in desp
+    * karate.call('<api-event-call>', upsert_price_info_payload)
+
+    #Validate store_prices record in table
+    * testUtility.sleep(2)
+    * def store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
+    * def store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(store_prices_resultset)
+    * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-31T00:00:00Z')]
+    Then match store_prices_row.item_id == upc
+    * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_effective_date == effective_date
+    And match store_prices_row.average_weight_per_unit_vlu == "null"
+    And match store_prices_row.buy_qty == "null"
+    And match store_prices_row.calculated_promo_unit_price_amt == "null"
+    And match store_prices_row.calculated_regular_unit_price_amt == "null"
+    And match store_prices_row.cents_off_amt == 0.00
+    And match store_prices_row.coupon_type_cd == ""
+    And match store_prices_row.default_promo_desc == "null"
+    And match store_prices_row.display_template_txt == "YellowTag"
+    And match store_prices_row.e_vic_flag == "null"
+    And match store_prices_row.electronic_article_surveillance_cd == "null"
+    And match store_prices_row.epc_calculated_promo_unit_price_amt == "null"
+    And match store_prices_row.epc_calculated_regular_unit_price_amt == "null"
+    And match store_prices_row.epc_default_promo_desc == "null"
+    And match store_prices_row.epc_display_template_txt == "null"
+    And match store_prices_row.epc_linked_offer_cd == "null"
+    And match store_prices_row.epc_loyalty_flg == "null"
+    And match store_prices_row.epc_promo_default_description == "null"
+    And match store_prices_row.epc_promo_effective_ts == "null"
+    And match store_prices_row.epc_promo_equalized_price_amt == "null"
+    And match store_prices_row.epc_promo_equalized_price_denomination == "null"
+    And match store_prices_row.epc_promo_equalized_price_unit == "null"
+    And match store_prices_row.epc_promo_expiration_ts == "null"
+    And match store_prices_row.epc_promo_nfor_cnt == "null"
+    And match store_prices_row.epc_promo_price_amt == "null"
+    And match store_prices_row.epc_promo_quantity_limit_vlu == "null"
+    And match store_prices_row.epc_promo_secondary_description == "null"
+    And match store_prices_row.epc_regular_default_description == "null"
+    And match store_prices_row.epc_regular_effective_ts == "null"
+    And match store_prices_row.epc_regular_equalized_price_amt == "null"
+    And match store_prices_row.epc_regular_equalized_price_denomination == "null"
+    And match store_prices_row.epc_regular_equalized_price_unit == "null"
+    And match store_prices_row.epc_regular_expiration_ts == "null"
+    And match store_prices_row.epc_regular_nfor_cnt == "null"
+    And match store_prices_row.epc_regular_price_amt == "null"
+    And match store_prices_row.epc_regular_secondary_description == "null"
+    And match store_prices_row.epc_type_txt == ""
+    And match store_prices_row.event_type_cd == "<type-of-event>"
+    And match store_prices_row.fee_links_cd == "<fee_links_cd>"
+    And match store_prices_row.fsa_flg == "<fsa_flg>"
+    And match store_prices_row.get_qty == "null"
+    And match store_prices_row.health_saving_account_flg == "null"
+    And match store_prices_row.label_cd == "PFS1"
+    And match store_prices_row.linked_offer_cd == linked_offer_cd
+    And match store_prices_row.loyalty_flg == "L"
+    * def actual_modified_ts = parser.parseDate(store_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
+    And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match store_prices_row.order_by_dsc == "null"
+    And match store_prices_row.pct_off_vlu == 0.0
+    And match store_prices_row.price_required_flg == "N"
+    And match store_prices_row.promo_default_description == "null"
+    * def actual_promo_effective_ts = parser.parseDate(store_prices_row.promo_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_promo_effective_ts == promo_effective_date
+    And match store_prices_row.promo_equalized_price_amt == 12.49
+    And match store_prices_row.promo_equalized_price_denomination == "DOLLAR"
+    And match store_prices_row.promo_equalized_price_unit == "PER EACH"
+    And match store_prices_row.promo_equivalized_unit_price == "null"
+    * def actual_promo_expiration_ts = parser.parseDate(store_prices_row.promo_expiration_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
+    And match actual_promo_expiration_ts == expiration_date
+    And match store_prices_row.promo_nfor_cnt == 1
+    And match store_prices_row.promo_price_amt == 12.49
+    And match store_prices_row.promo_quantity_limit_vlu == 99
+    And match store_prices_row.promo_secondary_description == "null"
+    And match store_prices_row.quantity_required_flg == "N"
+    * def actual_real_time_price_adjustment_effective_ts = parser.parseDate(store_prices_row.real_time_price_adjustment_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_real_time_price_adjustment_effective_ts == "9999-12-31"
+    And match store_prices_row.real_time_price_adjustment_expiration_ts == "null"
+    And match store_prices_row.recall_flg == "null"
+    And match store_prices_row.reduced_price_amt == 0
+    And match store_prices_row.reduced_qty_cnt ==0
+    And match store_prices_row.reference_nfor_cnt =="null"
+    And match store_prices_row.reference_price_amt == "null"
+    And match store_prices_row.regular_default_description == "null"
+    * def actual_regular_effective_ts = parser.parseDate(store_prices_row.regular_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_regular_effective_ts == effective_date
+    And match store_prices_row.regular_equalized_price_amt == 24.99
+    And match store_prices_row.regular_equalized_price_denomination == "DOLLAR"
+    And match store_prices_row.regular_equalized_price_unit == "PER EACH"
+    And match store_prices_row.regular_equivalized_unit_price == "null"
+    And match store_prices_row.regular_expiration_ts == "null"
+    And match store_prices_row.regular_nfor_cnt == 1
+    And match store_prices_row.regular_price_amt == 24.99
+    And match store_prices_row.regular_secondary_description == "null"
+    And match store_prices_row.restricted_sale_item_cd == "00"
+    And match store_prices_row.sell_by_dsc == "null"
+    And match store_prices_row.source_cd == "merchandising-price"
+    And match store_prices_row.tare_weight_cd == '0'
+    And match store_prices_row.unit_factor_amt == 1.0
+    And match store_prices_row.unit_of_measure == "null"
+    And match store_prices_row.unit_per_cd == "D"
+    And match store_prices_row.unit_size_cd == "D"
+    And match store_prices_row.upc_type == "BASE"
+    And match store_prices_row.weight_promo_price_required_flg == "null"
+    And match store_prices_row.weight_regular_price_required_flg == "null"
+    And match store_prices_row.women_infant_child_flg == "N"
+
+    * def overwrite_upsert_price_info_payload =
+      """
+      {
+        "eventHeader": {
+          "id": "75a42326-5732-4a87-b868-93b7fee2fa94",
+          "time": 1725598336616,
+          "type": "UPSERT_PRICE_INFO",
+          "source": "POSH"
+        },
+        "upc": "0073468949241",
+        "division": "014",
+        "store": "00383",
+        "effDate": "08/31/2024",
+        "orderBy": "Unit",
+        "sellBy": "Unit",
+        "loyaltyFlag": "L",
+        "labelCode": "PFS1",
+        "regularPrice": "30.99",
+        "regularNFor": "01",
+        "promoPrice": "15.49",
+        "promoNFor": 1,
+        "promoEffectiveDate": "08/31/2024",
+        "promoExpirationDate": "09/19/2024",
+        "maxCpnQty": 99,
+        "cpnNo": "0010000011689",
+        "untFtrAm": 1.0,
+        "untPrcSizeCd": "D",
+        "untOvdCd": "D",
+        "easCd": null,
+        "wicFl": "N",
+        "depPluNo": "0000",
+        "detLoyWgtCd": "N",
+        "prcReqFl": "N",
+        "itmReqFl": "N",
+        "newTareCd": "0",
+        "rstSlsCd": "00",
+        "fsaFl": "N",
+        "referencePriceAmt": "0.0",
+        "referenceNFor": null,
+        "upcType": "BASE"
+      }
+      """
+    * def overwritten_expiration_date = parser.parseDate(overwrite_upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+
+    #Produce upsert_price_info in desp
+    * karate.call('<api-event-call>',  overwrite_upsert_price_info_payload)
+
+    #Validate store_prices record in table
+    * testUtility.sleep(2)
+    * def store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
+    * def store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(store_prices_resultset)
+    * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-31T00:00:00Z')]
+    Then match store_prices_row.item_id == upc
+    * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_effective_date == effective_date
+    And match store_prices_row.average_weight_per_unit_vlu == "null"
+    And match store_prices_row.buy_qty == "null"
+    And match store_prices_row.calculated_promo_unit_price_amt == "null"
+    And match store_prices_row.calculated_regular_unit_price_amt == "null"
+    And match store_prices_row.cents_off_amt == 0.00
+    And match store_prices_row.coupon_type_cd == ""
+    And match store_prices_row.default_promo_desc == "null"
+    And match store_prices_row.display_template_txt == "YellowTag"
+    And match store_prices_row.e_vic_flag == "null"
+    And match store_prices_row.electronic_article_surveillance_cd == "null"
+    And match store_prices_row.epc_calculated_promo_unit_price_amt == "null"
+    And match store_prices_row.epc_calculated_regular_unit_price_amt == "null"
+    And match store_prices_row.epc_default_promo_desc == "null"
+    And match store_prices_row.epc_display_template_txt == "null"
+    And match store_prices_row.epc_linked_offer_cd == "null"
+    And match store_prices_row.epc_loyalty_flg == "null"
+    And match store_prices_row.epc_promo_default_description == "null"
+    And match store_prices_row.epc_promo_effective_ts == "null"
+    And match store_prices_row.epc_promo_equalized_price_amt == "null"
+    And match store_prices_row.epc_promo_equalized_price_denomination == "null"
+    And match store_prices_row.epc_promo_equalized_price_unit == "null"
+    And match store_prices_row.epc_promo_expiration_ts == "null"
+    And match store_prices_row.epc_promo_nfor_cnt == "null"
+    And match store_prices_row.epc_promo_price_amt == "null"
+    And match store_prices_row.epc_promo_quantity_limit_vlu == "null"
+    And match store_prices_row.epc_promo_secondary_description == "null"
+    And match store_prices_row.epc_regular_default_description == "null"
+    And match store_prices_row.epc_regular_effective_ts == "null"
+    And match store_prices_row.epc_regular_equalized_price_amt == "null"
+    And match store_prices_row.epc_regular_equalized_price_denomination == "null"
+    And match store_prices_row.epc_regular_equalized_price_unit == "null"
+    And match store_prices_row.epc_regular_expiration_ts == "null"
+    And match store_prices_row.epc_regular_nfor_cnt == "null"
+    And match store_prices_row.epc_regular_price_amt == "null"
+    And match store_prices_row.epc_regular_secondary_description == "null"
+    And match store_prices_row.epc_type_txt == ""
+    And match store_prices_row.event_type_cd == "<type-of-event>"
+    And match store_prices_row.fee_links_cd == "<fee_links_cd>"
+    And match store_prices_row.fsa_flg == "<fsa_flg>"
+    And match store_prices_row.get_qty == "null"
+    And match store_prices_row.health_saving_account_flg == "null"
+    And match store_prices_row.label_cd == "PFS1"
+    And match store_prices_row.linked_offer_cd == linked_offer_cd
+    And match store_prices_row.loyalty_flg == "L"
+    * def actual_modified_ts = parser.parseDate(store_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
+    And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match store_prices_row.order_by_dsc == "null"
+    And match store_prices_row.pct_off_vlu == 0.0
+    And match store_prices_row.price_required_flg == "N"
+    And match store_prices_row.promo_default_description == "null"
+    * def actual_promo_effective_ts = parser.parseDate(store_prices_row.promo_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_promo_effective_ts == promo_effective_date
+    And match store_prices_row.promo_equalized_price_amt == 15.49
+    And match store_prices_row.promo_equalized_price_denomination == "DOLLAR"
+    And match store_prices_row.promo_equalized_price_unit == "PER EACH"
+    And match store_prices_row.promo_equivalized_unit_price == "null"
+    * def actual_promo_expiration_ts = parser.parseDate(store_prices_row.promo_expiration_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
+    And match actual_promo_expiration_ts == overwritten_expiration_date
+    And match store_prices_row.promo_nfor_cnt == 1
+    And match store_prices_row.promo_price_amt == 15.49
+    And match store_prices_row.promo_quantity_limit_vlu == 99
+    And match store_prices_row.promo_secondary_description == "null"
+    And match store_prices_row.quantity_required_flg == "N"
+    * def actual_real_time_price_adjustment_effective_ts = parser.parseDate(store_prices_row.real_time_price_adjustment_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_real_time_price_adjustment_effective_ts == "9999-12-31"
+    And match store_prices_row.real_time_price_adjustment_expiration_ts == "null"
+    And match store_prices_row.recall_flg == "null"
+    And match store_prices_row.reduced_price_amt == 0
+    And match store_prices_row.reduced_qty_cnt ==0
+    And match store_prices_row.reference_nfor_cnt =="null"
+    And match store_prices_row.reference_price_amt == "null"
+    And match store_prices_row.regular_default_description == "null"
+    * def actual_regular_effective_ts = parser.parseDate(store_prices_row.regular_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_regular_effective_ts == effective_date
+    And match store_prices_row.regular_equalized_price_amt == 30.99
+    And match store_prices_row.regular_equalized_price_denomination == "DOLLAR"
+    And match store_prices_row.regular_equalized_price_unit == "PER EACH"
+    And match store_prices_row.regular_equivalized_unit_price == "null"
+    And match store_prices_row.regular_expiration_ts == "null"
+    And match store_prices_row.regular_nfor_cnt == 1
+    And match store_prices_row.regular_price_amt == 30.99
+    And match store_prices_row.regular_secondary_description == "null"
+    And match store_prices_row.restricted_sale_item_cd == "00"
+    And match store_prices_row.sell_by_dsc == "null"
+    And match store_prices_row.source_cd == "merchandising-price"
+    And match store_prices_row.tare_weight_cd == '0'
+    And match store_prices_row.unit_factor_amt == 1.0
+    And match store_prices_row.unit_of_measure == "null"
+    And match store_prices_row.unit_per_cd == "D"
+    And match store_prices_row.unit_size_cd == "D"
+    And match store_prices_row.upc_type == "BASE"
+    And match store_prices_row.weight_promo_price_required_flg == "null"
+    And match store_prices_row.weight_regular_price_required_flg == "null"
+    And match store_prices_row.women_infant_child_flg == "N"
+
+    #Cleaning out the existing data with delete_price_info in desp
+    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
+    * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_lkp where facility_id = '" + facility_id + "' and coupon_id = '" + linked_offer_cd + "' and effective_date > '" + effective_date_minus_day + "' and effective_date < '" + effective_date_plus_day + "';")
+    * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+
+    Examples:
+      | api-event-call                        | type-of-event                   | fsa_flg | fee_links_cd |
+      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | N       | 0000         |
+      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | N       | null         |
+      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | null    | 0000         |
+
+  @smoke @regression
+  Scenario Outline: Validate that the Azure POSH consumer DOES NOT overwrite records with requests that are sent for same item but different effective date
+    * def upsert_price_info_payload =
+      """
+      {
+        "eventHeader": {
+          "id": "75a42326-5732-4a87-b868-93b7fee2fa94",
+          "time": 1725598336616,
+          "type": "UPSERT_PRICE_INFO",
+          "source": "POSH"
+        },
+        "upc": "0073468949242",
+        "division": "014",
+        "store": "00383",
+        "effDate": "08/31/2024",
+        "orderBy": "Unit",
+        "sellBy": "Unit",
+        "loyaltyFlag": "L",
+        "labelCode": "PFS1",
+        "regularPrice": "30.99",
+        "regularNFor": "01",
+        "promoPrice": "15.49",
+        "promoNFor": 1,
+        "promoEffectiveDate": "08/31/2024",
+        "promoExpirationDate": "09/19/2024",
+        "maxCpnQty": 99,
+        "cpnNo": "0010000011689",
+        "untFtrAm": 1.0,
+        "untPrcSizeCd": "D",
+        "untOvdCd": "D",
+        "easCd": null,
+        "wicFl": "N",
+        "depPluNo": "0000",
+        "detLoyWgtCd": "N",
+        "prcReqFl": "N",
+        "itmReqFl": "N",
+        "newTareCd": "0",
+        "rstSlsCd": "00",
+        "fsaFl": "N",
+        "referencePriceAmt": "0.0",
+        "referenceNFor": null,
+        "upcType": "BASE"
+      }
+      """
+    * def division = upsert_price_info_payload.division
+    * def store = upsert_price_info_payload.store
+    * def upc = upsert_price_info_payload.upc
+    * def linked_offer_cd = upsert_price_info_payload.cpnNo
+    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def effective_date_minus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", -1)
+    * def effective_date_plus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
+    * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+
+    #Get facility id
+    * def dlt_facility_id_xref_rs = Cassandra_Java.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
+    * def dlt_facility_id_xref_list = Convert_ResultSet.convertCassandraResultSetToJson(dlt_facility_id_xref_rs)
+    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
+    * def facility_id = dlt_facility_id_xref_row.facility_id
+
+    #Cleaning out the existing data with delete_price_info in desp
+    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
+    * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_lkp where facility_id = '" + facility_id + "' and coupon_id = '" + linked_offer_cd + "' and effective_date > '" + effective_date_minus_day + "' and effective_date < '" + effective_date_plus_day + "';")
+    * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+
+    #Produce upsert_price_info in desp
+    * karate.call('<api-event-call>', upsert_price_info_payload)
+
+    #Validate store_prices record in table
+    * testUtility.sleep(2)
+    * def store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
+    * def store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(store_prices_resultset)
+    * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-31T00:00:00Z')]
+    Then match store_prices_row.item_id == upc
+    * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_effective_date == effective_date
+    And match store_prices_row.average_weight_per_unit_vlu == "null"
+    And match store_prices_row.buy_qty == "null"
+    And match store_prices_row.calculated_promo_unit_price_amt == "null"
+    And match store_prices_row.calculated_regular_unit_price_amt == "null"
+    And match store_prices_row.cents_off_amt == 0.00
+    And match store_prices_row.coupon_type_cd == ""
+    And match store_prices_row.default_promo_desc == "null"
+    And match store_prices_row.display_template_txt == "YellowTag"
+    And match store_prices_row.e_vic_flag == "null"
+    And match store_prices_row.electronic_article_surveillance_cd == "null"
+    And match store_prices_row.epc_calculated_promo_unit_price_amt == "null"
+    And match store_prices_row.epc_calculated_regular_unit_price_amt == "null"
+    And match store_prices_row.epc_default_promo_desc == "null"
+    And match store_prices_row.epc_display_template_txt == "null"
+    And match store_prices_row.epc_linked_offer_cd == "null"
+    And match store_prices_row.epc_loyalty_flg == "null"
+    And match store_prices_row.epc_promo_default_description == "null"
+    And match store_prices_row.epc_promo_effective_ts == "null"
+    And match store_prices_row.epc_promo_equalized_price_amt == "null"
+    And match store_prices_row.epc_promo_equalized_price_denomination == "null"
+    And match store_prices_row.epc_promo_equalized_price_unit == "null"
+    And match store_prices_row.epc_promo_expiration_ts == "null"
+    And match store_prices_row.epc_promo_nfor_cnt == "null"
+    And match store_prices_row.epc_promo_price_amt == "null"
+    And match store_prices_row.epc_promo_quantity_limit_vlu == "null"
+    And match store_prices_row.epc_promo_secondary_description == "null"
+    And match store_prices_row.epc_regular_default_description == "null"
+    And match store_prices_row.epc_regular_effective_ts == "null"
+    And match store_prices_row.epc_regular_equalized_price_amt == "null"
+    And match store_prices_row.epc_regular_equalized_price_denomination == "null"
+    And match store_prices_row.epc_regular_equalized_price_unit == "null"
+    And match store_prices_row.epc_regular_expiration_ts == "null"
+    And match store_prices_row.epc_regular_nfor_cnt == "null"
+    And match store_prices_row.epc_regular_price_amt == "null"
+    And match store_prices_row.epc_regular_secondary_description == "null"
+    And match store_prices_row.epc_type_txt == ""
+    And match store_prices_row.event_type_cd == "<type-of-event>"
+    And match store_prices_row.fee_links_cd == "<fee_links_cd>"
+    And match store_prices_row.fsa_flg == "<fsa_flg>"
+    And match store_prices_row.get_qty == "null"
+    And match store_prices_row.health_saving_account_flg == "null"
+    And match store_prices_row.label_cd == "PFS1"
+    And match store_prices_row.linked_offer_cd == linked_offer_cd
+    And match store_prices_row.loyalty_flg == "L"
+    * def actual_modified_ts = parser.parseDate(store_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
+    And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match store_prices_row.order_by_dsc == "null"
+    And match store_prices_row.pct_off_vlu == 0.0
+    And match store_prices_row.price_required_flg == "N"
+    And match store_prices_row.promo_default_description == "null"
+    * def actual_promo_effective_ts = parser.parseDate(store_prices_row.promo_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_promo_effective_ts == promo_effective_date
+    And match store_prices_row.promo_equalized_price_amt == 15.49
+    And match store_prices_row.promo_equalized_price_denomination == "DOLLAR"
+    And match store_prices_row.promo_equalized_price_unit == "PER EACH"
+    And match store_prices_row.promo_equivalized_unit_price == "null"
+    * def actual_promo_expiration_ts = parser.parseDate(store_prices_row.promo_expiration_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
+    And match actual_promo_expiration_ts == expiration_date
+    And match store_prices_row.promo_nfor_cnt == 1
+    And match store_prices_row.promo_price_amt == 15.49
+    And match store_prices_row.promo_quantity_limit_vlu == 99
+    And match store_prices_row.promo_secondary_description == "null"
+    And match store_prices_row.quantity_required_flg == "N"
+    * def actual_real_time_price_adjustment_effective_ts = parser.parseDate(store_prices_row.real_time_price_adjustment_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_real_time_price_adjustment_effective_ts == "9999-12-31"
+    And match store_prices_row.real_time_price_adjustment_expiration_ts == "null"
+    And match store_prices_row.recall_flg == "null"
+    And match store_prices_row.reduced_price_amt == 0
+    And match store_prices_row.reduced_qty_cnt ==0
+    And match store_prices_row.reference_nfor_cnt =="null"
+    And match store_prices_row.reference_price_amt == "null"
+    And match store_prices_row.regular_default_description == "null"
+    * def actual_regular_effective_ts = parser.parseDate(store_prices_row.regular_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_regular_effective_ts == effective_date
+    And match store_prices_row.regular_equalized_price_amt == 30.99
+    And match store_prices_row.regular_equalized_price_denomination == "DOLLAR"
+    And match store_prices_row.regular_equalized_price_unit == "PER EACH"
+    And match store_prices_row.regular_equivalized_unit_price == "null"
+    And match store_prices_row.regular_expiration_ts == "null"
+    And match store_prices_row.regular_nfor_cnt == 1
+    And match store_prices_row.regular_price_amt == 30.99
+    And match store_prices_row.regular_secondary_description == "null"
+    And match store_prices_row.restricted_sale_item_cd == "00"
+    And match store_prices_row.sell_by_dsc == "null"
+    And match store_prices_row.source_cd == "merchandising-price"
+    And match store_prices_row.tare_weight_cd == '0'
+    And match store_prices_row.unit_factor_amt == 1.0
+    And match store_prices_row.unit_of_measure == "EA"
+    And match store_prices_row.unit_per_cd == "D"
+    And match store_prices_row.unit_size_cd == "D"
+    And match store_prices_row.upc_type == "BASE"
+    And match store_prices_row.weight_promo_price_required_flg == "null"
+    And match store_prices_row.weight_regular_price_required_flg == "null"
+    And match store_prices_row.women_infant_child_flg == "N"
+
+    * def overwrite_upsert_price_info_payload =
+      """
+      {
+        "eventHeader": {
+          "id": "75a42326-5732-4a87-b868-93b7fee2fa94",
+          "time": 1725598336616,
+          "type": "UPSERT_PRICE_INFO",
+          "source": "POSH"
+        },
+        "upc": "0073468949242",
+        "division": "014",
+        "store": "00383",
+        "effDate": "08/31/2022",
+        "orderBy": "Unit",
+        "sellBy": "Unit",
+        "loyaltyFlag": "L",
+        "labelCode": "PFS1",
+        "regularPrice": "14.99",
+        "regularNFor": "01",
+        "promoPrice": "7.49",
+        "promoNFor": 1,
+        "promoEffectiveDate": "08/31/2024",
+        "promoExpirationDate": "09/19/2024",
+        "maxCpnQty": 99,
+        "cpnNo": "0010000011689",
+        "untFtrAm": 1.0,
+        "untPrcSizeCd": "D",
+        "untOvdCd": "D",
+        "easCd": null,
+        "wicFl": "N",
+        "depPluNo": "0000",
+        "detLoyWgtCd": "N",
+        "prcReqFl": "N",
+        "itmReqFl": "N",
+        "newTareCd": "0",
+        "rstSlsCd": "00",
+        "fsaFl": "N",
+        "referencePriceAmt": "0.0",
+        "referenceNFor": null,
+        "upcType": "BASE"
+      }
+      """
+
+    #Produce upsert_price_info in desp
+    * karate.call('<api-event-call>',  overwrite_upsert_price_info_payload)
+
+    #Validate store_prices record in table
+    * testUtility.sleep(2)
+    * def store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
+    * def store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(store_prices_resultset)
+    * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-31T00:00:00Z')]
+    * def overwritten_store_prices_row = get[0] store_prices_list[?(@.effective_date == '2022-08-31T00:00:00Z')]
+    Then match store_prices_row.item_id == upc
+    And match overwritten_store_prices_row == []
+    * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_effective_date == effective_date
+    And match store_prices_row.average_weight_per_unit_vlu == "null"
+    And match store_prices_row.buy_qty == "null"
+    And match store_prices_row.calculated_promo_unit_price_amt == "null"
+    And match store_prices_row.calculated_regular_unit_price_amt == "null"
+    And match store_prices_row.cents_off_amt == 0.00
+    And match store_prices_row.coupon_type_cd == ""
+    And match store_prices_row.default_promo_desc == "null"
+    And match store_prices_row.display_template_txt == "YellowTag"
+    And match store_prices_row.e_vic_flag == "null"
+    And match store_prices_row.electronic_article_surveillance_cd == "null"
+    And match store_prices_row.epc_calculated_promo_unit_price_amt == "null"
+    And match store_prices_row.epc_calculated_regular_unit_price_amt == "null"
+    And match store_prices_row.epc_default_promo_desc == "null"
+    And match store_prices_row.epc_display_template_txt == "null"
+    And match store_prices_row.epc_linked_offer_cd == "null"
+    And match store_prices_row.epc_loyalty_flg == "null"
+    And match store_prices_row.epc_promo_default_description == "null"
+    And match store_prices_row.epc_promo_effective_ts == "null"
+    And match store_prices_row.epc_promo_equalized_price_amt == "null"
+    And match store_prices_row.epc_promo_equalized_price_denomination == "null"
+    And match store_prices_row.epc_promo_equalized_price_unit == "null"
+    And match store_prices_row.epc_promo_expiration_ts == "null"
+    And match store_prices_row.epc_promo_nfor_cnt == "null"
+    And match store_prices_row.epc_promo_price_amt == "null"
+    And match store_prices_row.epc_promo_quantity_limit_vlu == "null"
+    And match store_prices_row.epc_promo_secondary_description == "null"
+    And match store_prices_row.epc_regular_default_description == "null"
+    And match store_prices_row.epc_regular_effective_ts == "null"
+    And match store_prices_row.epc_regular_equalized_price_amt == "null"
+    And match store_prices_row.epc_regular_equalized_price_denomination == "null"
+    And match store_prices_row.epc_regular_equalized_price_unit == "null"
+    And match store_prices_row.epc_regular_expiration_ts == "null"
+    And match store_prices_row.epc_regular_nfor_cnt == "null"
+    And match store_prices_row.epc_regular_price_amt == "null"
+    And match store_prices_row.epc_regular_secondary_description == "null"
+    And match store_prices_row.epc_type_txt == ""
+    And match store_prices_row.event_type_cd == "<type-of-event>"
+    And match store_prices_row.fee_links_cd == "<fee_links_cd>"
+    And match store_prices_row.fsa_flg == "<fsa_flg>"
+    And match store_prices_row.get_qty == "null"
+    And match store_prices_row.health_saving_account_flg == "null"
+    And match store_prices_row.label_cd == "PFS1"
+    And match store_prices_row.linked_offer_cd == linked_offer_cd
+    And match store_prices_row.loyalty_flg == "L"
+    * def actual_modified_ts = parser.parseDate(store_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
+    And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match store_prices_row.order_by_dsc == "null"
+    And match store_prices_row.pct_off_vlu == 0.0
+    And match store_prices_row.price_required_flg == "N"
+    And match store_prices_row.promo_default_description == "null"
+    * def actual_promo_effective_ts = parser.parseDate(store_prices_row.promo_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_promo_effective_ts == promo_effective_date
+    And match store_prices_row.promo_equalized_price_amt == 15.49
+    And match store_prices_row.promo_equalized_price_denomination == "DOLLAR"
+    And match store_prices_row.promo_equalized_price_unit == "PER EACH"
+    And match store_prices_row.promo_equivalized_unit_price == "null"
+    * def actual_promo_expiration_ts = parser.parseDate(store_prices_row.promo_expiration_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
+    And match actual_promo_expiration_ts == expiration_date
+    And match store_prices_row.promo_nfor_cnt == 1
+    And match store_prices_row.promo_price_amt == 15.49
+    And match store_prices_row.promo_quantity_limit_vlu == 99
+    And match store_prices_row.promo_secondary_description == "null"
+    And match store_prices_row.quantity_required_flg == "N"
+    * def actual_real_time_price_adjustment_effective_ts = parser.parseDate(store_prices_row.real_time_price_adjustment_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_real_time_price_adjustment_effective_ts == "9999-12-31"
+    And match store_prices_row.real_time_price_adjustment_expiration_ts == "null"
+    And match store_prices_row.recall_flg == "null"
+    And match store_prices_row.reduced_price_amt == 0
+    And match store_prices_row.reduced_qty_cnt ==0
+    And match store_prices_row.reference_nfor_cnt =="null"
+    And match store_prices_row.reference_price_amt == "null"
+    And match store_prices_row.regular_default_description == "null"
+    * def actual_regular_effective_ts = parser.parseDate(store_prices_row.regular_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_regular_effective_ts == effective_date
+    And match store_prices_row.regular_equalized_price_amt == 30.99
+    And match store_prices_row.regular_equalized_price_denomination == "DOLLAR"
+    And match store_prices_row.regular_equalized_price_unit == "PER EACH"
+    And match store_prices_row.regular_equivalized_unit_price == "null"
+    And match store_prices_row.regular_expiration_ts == "null"
+    And match store_prices_row.regular_nfor_cnt == 1
+    And match store_prices_row.regular_price_amt == 30.99
+    And match store_prices_row.regular_secondary_description == "null"
+    And match store_prices_row.restricted_sale_item_cd == "00"
+    And match store_prices_row.sell_by_dsc == "null"
+    And match store_prices_row.source_cd == "merchandising-price"
+    And match store_prices_row.tare_weight_cd == '0'
+    And match store_prices_row.unit_factor_amt == 1.0
+    And match store_prices_row.unit_of_measure == "EA"
+    And match store_prices_row.unit_per_cd == "D"
+    And match store_prices_row.unit_size_cd == "D"
+    And match store_prices_row.upc_type == "BASE"
+    And match store_prices_row.weight_promo_price_required_flg == "null"
+    And match store_prices_row.weight_regular_price_required_flg == "null"
+    And match store_prices_row.women_infant_child_flg == "N"
+
+    #Cleaning out the existing data with delete_price_info in desp
+    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
+    * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_lkp where facility_id = '" + facility_id + "' and coupon_id = '" + linked_offer_cd + "' and effective_date > '" + effective_date_minus_day + "' and effective_date < '" + effective_date_plus_day + "';")
+    * def local_price_coupons_epc_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+
+    Examples:
+      | api-event-call                        | type-of-event                   | fsa_flg | fee_links_cd |
+      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | N       | 0000         |
+      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | N       | null         |
+      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | null    | 0000         |
