@@ -125,7 +125,7 @@ Feature: posh consumer
     And match pos_bad_data_row.women_infant_child_flg == "N"
 
 
-  @regression @regression
+  @regression
   Scenario Outline: Send a payload with a referenceNfor with zero value
     * def upsert_price_info_payload =
       """
@@ -203,7 +203,7 @@ Feature: posh consumer
     | upsert-ace-immediate-event.feature    |
     | upsert-full-load-event.feature        |
 
-  @regression @regression
+  @regression
   Scenario Outline: Validate that DESP consumer returns an error whenever we send an invalid data type in the new parameter "referenceNfor"
     * def upsert_price_info_payload =
       """
@@ -275,7 +275,7 @@ Feature: posh consumer
     | publish/StorePriceFullLoadEvent          |
 
 
-  @regression @regression
+  @regression
   Scenario Outline: Send a null promoExpirationDate
     * def upsert_price_info_payload =
       """
@@ -353,7 +353,7 @@ Feature: posh consumer
       | upsert-ace-immediate-event.feature    |
       | upsert-full-load-event.feature        |
 
-  @regression @regression
+  @regression
   Scenario Outline: Validate DESP consumer is no longer accepting payloads with the "expDate" field in them.
     * def upsert_price_info_payload =
       """
