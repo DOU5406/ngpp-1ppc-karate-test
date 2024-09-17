@@ -12,47 +12,16 @@ Feature: posh consumer
 
   @regression
   Scenario: upsert_price_info event with invalid item_id into pos bad data
-    * def upsert_price_info_payload =
-      """
-      {
-        eventHeader: {
-          id: '94394b8d-d0a2-4348-9e79-45e68e8604a9',
-          time: 1712672870595,
-          type: 'UPSERT_PRICE_INFO',
-          source: 'Store Price Delivery'
-        },
-        upc: '998877459300',
-        division: '014',
-        store: '00406',
-        effDate: '01/10/2024',
-        orderBy: 'Unit',
-        sellBy: 'Unit',
-        loyaltyFlag: null,
-        labelCode: 'R014',
-        regularPrice: '39.99',
-        regularNFor: '01',
-        promoPrice: null,
-        promoNFor: null,
-        promoEffectiveDate: null,
-        promoExpirationDate: null,
-        maxCpnQty: null,
-        cpnNo: null,
-        untFtrAm: 1,
-        untPrcSizeCd: 'D',
-        untOvdCd: 'D',
-        easCd: 'S',
-        wicFl: 'N',
-        depPluNo: '0000',
-        detLoyWgtCd: null,
-        prcReqFl: 'N',
-        itmReqFl: 'N',
-        newTareCd: '0',
-        rstSlsCd: '00',
-        fsaFl: 'N',
-        referencePriceAmt: '0.0',
-        upcType: 'BASE'
-      }
-      """
+    #Read and mock the test payload
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * set upsert_price_info_payload.upc = '998877459300'
+    * set upsert_price_info_payload.effDate = '01/10/2024'
+    * set upsert_price_info_payload.orderBy = 'Unit'
+    * set upsert_price_info_payload.sellBy = 'Unit'
+    * set upsert_price_info_payload.labelCode = 'R014'
+    * set upsert_price_info_payload.regularPrice = '39.99'
+    * set upsert_price_info_payload.regularNFor = '01'
+
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
