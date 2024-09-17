@@ -1,10 +1,11 @@
 Feature: posh consumer
   Background:
     * configure ssl = true
-    * def SqlServer_Java = Java.type('com.krogerqa.karatecentral.db.Sql')
+    #* def SqlServer_Java = Java.type('com.krogerqa.karatecentral.db.Sql')
+    * def sql_utility = Java.type('com.krogerqa.oneppc.utils.SqlUtility')
     #* def Convert_ResultSet = Java.type('com.krogerqa.karatecentral.db.SqlResultSetConverter')
-    * def Convert_ResultSet = Java.type('com.krogerqa.oneppc.utils.SqlResultSetConverter')
-    * def sql_server_session = SqlServer_Java.getSqlConnection( microsoft_sql_db_url, microsoft_sql_db_user,  microsoft_sql_db_password )
+    #* def Convert_ResultSet = Java.type('com.krogerqa.oneppc.utils.SqlResultSetConverter')
+    * def sql_server_session = sql_utility.getSqlConnection( microsoft_sql_db_url, microsoft_sql_db_user,  microsoft_sql_db_password )
     * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
@@ -29,16 +30,18 @@ Feature: posh consumer
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def pos_bad_data_rs = SqlServer_Java.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
 
     #Produce upsert_price_info in desp
     * karate.call('upsert-price-info.feature', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * testUtility.sleep(1)
-    * def pos_bad_data_rs = SqlServer_Java.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
-    * def pos_bad_data_list = Convert_ResultSet.convertSqlResultSetToJson(pos_bad_data_rs)
-    * print pos_bad_data_list
+    #* testUtility.sleep(1)
+    #* configure retry = {count: 3, interval: 1000}
+    #* retry until karate.sizeOf(pos_bad_data_rs) > 0
+    * def pos_bad_data_list = sql_utility.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;", 2, 1)
+    #* def pos_bad_data_rs = SqlServer_Java.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '1" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
+    #* def pos_bad_data_list = Convert_ResultSet.convertSqlResultSetToJson(pos_bad_data_rs)
     * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
 
     Then match pos_bad_data_row.average_weight_per_unit_vlu == "null"

@@ -1,12 +1,14 @@
 Feature: posh consumer
   Background:
     * configure ssl = true
-    * def Cassandra_Java = Java.type('com.krogerqa.karatecentral.db.Cassandra')
-    * def Convert_ResultSet = Java.type('com.krogerqa.karatecentral.db.CassandraResultSetConverter')
-    * def cassandra_session = Cassandra_Java.getCassandraSession( cassandra_db_host, 9042, cassandra_db_name,  cassandra_db_user,  cassandra_db_password )
+    #* def Cassandra_Java = Java.type('com.krogerqa.karatecentral.db.Cassandra')
+    * def cassandra_utility = Java.type('com.krogerqa.oneppc.utils.CassandraUtility')
+    #* def Convert_ResultSet = Java.type('com.krogerqa.karatecentral.db.CassandraResultSetConverter')
+    * def cassandra_session = cassandra_utility.getCassandraSession( cassandra_db_host, 9042, cassandra_db_name,  cassandra_db_user,  cassandra_db_password )
     * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
+
 
   @smoke @regression
   Scenario Outline: upsert_price_info and delete_price_info events for item on regular retail
@@ -64,15 +66,15 @@ Feature: posh consumer
     * karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Get facility id
-    * def dlt_facility_id_xref_rs = Cassandra_Java.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_list = Convert_ResultSet.convertCassandraResultSetToJson(dlt_facility_id_xref_rs)
+    * def dlt_facility_id_xref_list = cassandra_utility.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';", 2, 1)
+    #* def dlt_facility_id_xref_list = Convert_ResultSet.convertCassandraResultSetToJson(dlt_facility_id_xref_rs)
     * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
     * def facility_id = dlt_facility_id_xref_row.facility_id
 
     #Validate store_prices record in table
-    * testUtility.sleep(1)
-    * def store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(store_prices_resultset)
+    #* testUtility.sleep(1)
+    * def store_prices_list = cassandra_utility.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;", 2, 1)
+    #* def store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(store_prices_resultset)
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-01T00:00:00Z')]
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
@@ -176,9 +178,9 @@ Feature: posh consumer
     * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
     #Validate no records found in store_prices
-    * testUtility.sleep(1)
-    * def delete_store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session, "select count(*) from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def delete_store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(delete_store_prices_resultset)
+    #* testUtility.sleep(1)
+    * def delete_store_prices_list = cassandra_utility.executeQuery(cassandra_session, "select count(*) from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;", 2, 1)
+    #* def delete_store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(delete_store_prices_resultset)
     * def delete_store_prices_row = get[0] delete_store_prices_list[0:]
     And match delete_store_prices_row.count == 0
 
