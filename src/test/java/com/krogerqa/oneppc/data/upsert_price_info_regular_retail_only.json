@@ -5,7 +5,7 @@
     "type": "UPSERT_PRICE_INFO",
     "source": "Store Price Delivery"
   },
-  "upc": "998877459300",
+  "upc": "9988774593001",
   "division": "014",
   "store": "00406",
   "effDate": "01/10/2024",
@@ -34,5 +34,6 @@
   "rstSlsCd": "00",
   "fsaFl": "N",
   "referencePriceAmt": "0.0",
+  "referenceNFor": 1,
   "upcType": "BASE"
 }

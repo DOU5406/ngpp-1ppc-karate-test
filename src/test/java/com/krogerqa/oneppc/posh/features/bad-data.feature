@@ -1,10 +1,7 @@
 Feature: posh consumer
   Background:
     * configure ssl = true
-    #* def SqlServer_Java = Java.type('com.krogerqa.karatecentral.db.Sql')
     * def sql_utility = Java.type('com.krogerqa.oneppc.utils.SqlUtility')
-    #* def Convert_ResultSet = Java.type('com.krogerqa.karatecentral.db.SqlResultSetConverter')
-    #* def Convert_ResultSet = Java.type('com.krogerqa.oneppc.utils.SqlResultSetConverter')
     * def sql_server_session = sql_utility.getSqlConnection( microsoft_sql_db_url, microsoft_sql_db_user,  microsoft_sql_db_password )
     * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
@@ -36,12 +33,7 @@ Feature: posh consumer
     * karate.call('upsert-price-info.feature', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    #* testUtility.sleep(1)
-    #* configure retry = {count: 3, interval: 1000}
-    #* retry until karate.sizeOf(pos_bad_data_rs) > 0
     * def pos_bad_data_list = sql_utility.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;", 2, 1)
-    #* def pos_bad_data_rs = SqlServer_Java.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '1" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
-    #* def pos_bad_data_list = Convert_ResultSet.convertSqlResultSetToJson(pos_bad_data_rs)
     * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
 
     Then match pos_bad_data_row.average_weight_per_unit_vlu == "null"
@@ -99,48 +91,14 @@ Feature: posh consumer
 
   @regression
   Scenario Outline: Send a payload with a referenceNfor with zero value
-    * def upsert_price_info_payload =
-      """
-      {
-        "eventHeader": {
-          "id": "75a42326-5732-4a87-b868-93b7fee2fa94",
-          "time": 1725598336616,
-          "type": "UPSERT_PRICE_INFO",
-          "source": "POSH"
-        },
-        "upc": "0073468949234",
-        "division": "014",
-        "store": "00383",
-        "effDate": "08/31/2024",
-        "orderBy": "Unit",
-        "sellBy": "Unit",
-        "loyaltyFlag": "L",
-        "labelCode": "PFS1",
-        "regularPrice": "24.99",
-        "regularNFor": "01",
-        "promoPrice": "12.49",
-        "promoNFor": 1,
-        "promoEffectiveDate": "08/31/2024",
-        "promoExpirationDate": "09/12/2024",
-        "maxCpnQty": 99,
-        "cpnNo": "0010000011689",
-        "untFtrAm": 1.0,
-        "untPrcSizeCd": "D",
-        "untOvdCd": "D",
-        "easCd": null,
-        "wicFl": "N",
-        "depPluNo": "0000",
-        "detLoyWgtCd": "N",
-        "prcReqFl": "N",
-        "itmReqFl": "N",
-        "newTareCd": "0",
-        "rstSlsCd": "00",
-        "fsaFl": "N",
-        "referencePriceAmt": "0.0",
-        "referenceNFor": 0,
-        "upcType": "BASE"
-      }
-      """
+
+    #Read and mock the test payload
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * set upsert_price_info_payload.upc = '0073468949234'
+    * set upsert_price_info_payload.effDate = '08/31/2024'
+    * set upsert_price_info_payload.labelCode = 'PFS1'
+    * set upsert_price_info_payload.regularPrice = '24.99'
+    * set upsert_price_info_payload.referenceNFor = 0
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
@@ -149,16 +107,13 @@ Feature: posh consumer
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def pos_bad_data_rs = SqlServer_Java.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
 
     #Produce upsert_price_info in desp
     * karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * testUtility.sleep(1)
-    * def pos_bad_data_rs = SqlServer_Java.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
-    * def pos_bad_data_list = Convert_ResultSet.convertSqlResultSetToJson(pos_bad_data_rs)
-    * print pos_bad_data_list
+    * def pos_bad_data_list = sql_utility.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;", 2, 1)
     * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
 
     Then match pos_bad_data_row.average_weight_per_unit_vlu == "null"
@@ -177,48 +132,14 @@ Feature: posh consumer
 
   @regression
   Scenario Outline: Validate that DESP consumer returns an error whenever we send an invalid data type in the new parameter "referenceNfor"
-    * def upsert_price_info_payload =
-      """
-      {
-        "eventHeader": {
-          "id": "75a42326-5732-4a87-b868-93b7fee2fa94",
-          "time": 1725598336616,
-          "type": "UPSERT_PRICE_INFO",
-          "source": "POSH"
-        },
-        "upc": "0073468949231",
-        "division": "014",
-        "store": "00383",
-        "effDate": "08/31/2024",
-        "orderBy": "Unit",
-        "sellBy": "Unit",
-        "loyaltyFlag": "L",
-        "labelCode": "PFS1",
-        "regularPrice": "24.99",
-        "regularNFor": "01",
-        "promoPrice": "12.49",
-        "promoNFor": 1,
-        "promoEffectiveDate": "08/31/2024",
-        "promoExpirationDate": "09/11/2025",
-        "maxCpnQty": 99,
-        "cpnNo": "0010000011689",
-        "untFtrAm": 1.0,
-        "untPrcSizeCd": "D",
-        "untOvdCd": "D",
-        "easCd": null,
-        "wicFl": "N",
-        "depPluNo": "0000",
-        "detLoyWgtCd": "N",
-        "prcReqFl": "N",
-        "itmReqFl": "N",
-        "newTareCd": "0",
-        "rstSlsCd": "00",
-        "fsaFl": "N",
-        "referencePriceAmt": "0.0",
-        "referenceNFor": "Test",
-        "upcType": "BASE"
-      }
-      """
+
+    #Read and mock the test payload
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * set upsert_price_info_payload.upc = '0073468949231'
+    * set upsert_price_info_payload.effDate = '08/31/2024'
+    * set upsert_price_info_payload.labelCode = 'PFS1'
+    * set upsert_price_info_payload.regularPrice = '24.99'
+    * set upsert_price_info_payload.referenceNFor = 'Test'
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
@@ -249,48 +170,19 @@ Feature: posh consumer
 
   @regression
   Scenario Outline: Send a null promoExpirationDate
-    * def upsert_price_info_payload =
-      """
-      {
-        "eventHeader": {
-          "id": "75a42326-5732-4a87-b868-93b7fee2fa94",
-          "time": 1725598336616,
-          "type": "UPSERT_PRICE_INFO",
-          "source": "POSH"
-        },
-        "upc": "0073468949232",
-        "division": "014",
-        "store": "00383",
-        "effDate": "08/31/2024",
-        "orderBy": "Unit",
-        "sellBy": "Unit",
-        "loyaltyFlag": "L",
-        "labelCode": "PFS1",
-        "regularPrice": "24.99",
-        "regularNFor": "01",
-        "promoPrice": "12.49",
-        "promoNFor": 1,
-        "promoEffectiveDate": "08/31/2024",
-        "promoExpirationDate": null,
-        "maxCpnQty": 99,
-        "cpnNo": "0010000011689",
-        "untFtrAm": 1.0,
-        "untPrcSizeCd": "D",
-        "untOvdCd": "D",
-        "easCd": null,
-        "wicFl": "N",
-        "depPluNo": "0000",
-        "detLoyWgtCd": "N",
-        "prcReqFl": "N",
-        "itmReqFl": "N",
-        "newTareCd": "0",
-        "rstSlsCd": "00",
-        "fsaFl": "N",
-        "referencePriceAmt": "0.0",
-        "referenceNFor": 5,
-        "upcType": "BASE"
-      }
-      """
+
+    #Read and mock the test payload
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * set upsert_price_info_payload.upc = '0073468949232'
+    * set upsert_price_info_payload.effDate = '08/31/2024'
+    * set upsert_price_info_payload.labelCode = 'PFS1'
+    * set upsert_price_info_payload.regularPrice = '39.99'
+    * set upsert_price_info_payload.regularNFor = '01'
+    * set upsert_price_info_payload.promoPrice = '12.49'
+    * set upsert_price_info_payload.promoNFor = 1
+    * set upsert_price_info_payload.promoEffectiveDate = '08/31/2024'
+    * set upsert_price_info_payload.promoExpirationDate = null
+
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
@@ -298,16 +190,13 @@ Feature: posh consumer
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def pos_bad_data_rs = SqlServer_Java.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
 
     #Produce upsert_price request in desp
     * karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * testUtility.sleep(2)
-    * def pos_bad_data_rs = SqlServer_Java.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
-    * def pos_bad_data_list = Convert_ResultSet.convertSqlResultSetToJson(pos_bad_data_rs)
-    * print pos_bad_data_list
+    * def pos_bad_data_list = sql_utility.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;", 2, 1)
     * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
 
 
@@ -327,47 +216,20 @@ Feature: posh consumer
 
   @regression
   Scenario Outline: Validate DESP consumer is no longer accepting payloads with the "expDate" field in them.
-    * def upsert_price_info_payload =
-      """
-      {
-        "eventHeader": {
-          "id": "75a42326-5732-4a87-b868-93b7fee2fa94",
-          "time": 1725598336616,
-          "type": "UPSERT_PRICE_INFO",
-          "source": "POSH"
-        },
-        "upc": "0073468949225",
-        "division": "014",
-        "store": "00383",
-        "effDate": "08/31/2024",
-        "orderBy": "Unit",
-        "sellBy": "Unit",
-        "loyaltyFlag": "L",
-        "labelCode": "PFS1",
-        "regularPrice": "24.99",
-        "regularNFor": "01",
-        "promoPrice": "12.49",
-        "promoNFor": 1,
-        "promoEffectiveDate": "08/31/2024",
-        "expDate": "09/11/2025",
-        "maxCpnQty": 99,
-        "cpnNo": "0010000011689",
-        "untFtrAm": 1.0,
-        "untPrcSizeCd": "D",
-        "untOvdCd": "D",
-        "easCd": null,
-        "wicFl": "N",
-        "depPluNo": "0000",
-        "detLoyWgtCd": "N",
-        "prcReqFl": "N",
-        "itmReqFl": "N",
-        "newTareCd": "0",
-        "rstSlsCd": "00",
-        "fsaFl": "N",
-        "referencePriceAmt": "0.0",
-        "upcType": "BASE"
-      }
-      """
+
+    #Read and mock the test payload
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * set upsert_price_info_payload.upc = '0073468949225'
+    * set upsert_price_info_payload.effDate = '08/31/2024'
+    * set upsert_price_info_payload.labelCode = 'PFS1'
+    * set upsert_price_info_payload.regularPrice = '24.99'
+    * set upsert_price_info_payload.regularNFor = '01'
+    * set upsert_price_info_payload.promoPrice = '12.49'
+    * set upsert_price_info_payload.promoNFor = 1
+    * set upsert_price_info_payload.promoEffectiveDate = '08/31/2024'
+    * set upsert_price_info_payload.expDate = "09/11/2025"
+
+
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
@@ -375,16 +237,13 @@ Feature: posh consumer
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def pos_bad_data_rs = SqlServer_Java.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
 
     #Produce upsert_price request in desp
     * karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * testUtility.sleep(1)
-    * def pos_bad_data_rs = SqlServer_Java.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
-    * def pos_bad_data_list = Convert_ResultSet.convertSqlResultSetToJson(pos_bad_data_rs)
-    * print pos_bad_data_list
+    * def pos_bad_data_list = sql_utility.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;", 2, 1)
     * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
 
 
