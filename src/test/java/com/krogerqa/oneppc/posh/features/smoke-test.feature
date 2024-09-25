@@ -10,7 +10,6 @@ Feature: posh consumer
 
   @smoke @regression
   Scenario Outline: upsert_price_info and delete_price_info events for item on regular retail
-
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
     * set upsert_price_info_payload.upc = "9988774593001"
@@ -35,12 +34,12 @@ Feature: posh consumer
     * karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';", 2, 1)
+    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
     * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
     * def facility_id = dlt_facility_id_xref_row.facility_id
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;", 3, 3)
+    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-01-10T00:00:00Z')]
     * print store_prices_row
     Then match store_prices_row.item_id == upc
@@ -145,7 +144,7 @@ Feature: posh consumer
     * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
     #Validate no records found in store_prices
-    * def delete_store_prices_list = cassandra_utility.executeQuery(cassandra_session, "select count(*) from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;", 3, 3)
+    * def delete_store_prices_list = cassandra_utility.query(cassandra_session, "select count(*) from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def delete_store_prices_row = get[0] delete_store_prices_list[0:]
     And match delete_store_prices_row.count == 0
 
@@ -157,7 +156,6 @@ Feature: posh consumer
 
   @smoke @regression
   Scenario Outline: upsert_price_info event flow for item linked to percent off promo
-
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
     * set upsert_price_info_payload.effDate = "09/18/2024"
@@ -187,10 +185,8 @@ Feature: posh consumer
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
-
-
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';", 2, 1)
+    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
     * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
     * def facility_id = dlt_facility_id_xref_row.facility_id
 
@@ -204,7 +200,7 @@ Feature: posh consumer
     * karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;", 3, 3)
+    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-09-18T00:00:00Z')]
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
@@ -320,7 +316,6 @@ Feature: posh consumer
 
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to BOGO promo and loyalty flag B
-
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
     * set upsert_price_info_payload.upc = "0007570615100"
@@ -339,8 +334,6 @@ Feature: posh consumer
     * set upsert_price_info_payload.untOvdCd = "A"
     * set upsert_price_info_payload.easCd = null
 
-
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
@@ -352,7 +345,7 @@ Feature: posh consumer
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';", 2, 1)
+    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
     * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
     * def facility_id = dlt_facility_id_xref_row.facility_id
 
@@ -366,7 +359,7 @@ Feature: posh consumer
     * karate.call('upsert-price-info.feature', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;", 3, 3)
+    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-07T00:00:00Z')]
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
@@ -476,7 +469,6 @@ Feature: posh consumer
 
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to Cents promo and loyalty flag L
-
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
     * set upsert_price_info_payload.upc = "0004126000324"
@@ -495,7 +487,6 @@ Feature: posh consumer
     * set upsert_price_info_payload.untOvdCd = "D"
     * set upsert_price_info_payload.easCd = null
 
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
@@ -507,7 +498,7 @@ Feature: posh consumer
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';", 2, 1)
+    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
     * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
     * def facility_id = dlt_facility_id_xref_row.facility_id
 
@@ -521,7 +512,7 @@ Feature: posh consumer
     * karate.call('upsert-price-info.feature', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;", 3, 3)
+    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-26T00:00:00Z')]
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
@@ -631,7 +622,6 @@ Feature: posh consumer
 
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to BOGO promo and loyalty flag L
-
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
     * set upsert_price_info_payload.upc = "0003400029005"
@@ -650,7 +640,6 @@ Feature: posh consumer
     * set upsert_price_info_payload.untOvdCd = "A"
     * set upsert_price_info_payload.easCd = null
 
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
@@ -662,7 +651,7 @@ Feature: posh consumer
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';", 2, 1)
+    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
     * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
     * def facility_id = dlt_facility_id_xref_row.facility_id
 
@@ -676,7 +665,7 @@ Feature: posh consumer
     * karate.call('upsert-price-info.feature', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;", 3, 3)
+    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-12T00:00:00Z')]
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
@@ -786,7 +775,6 @@ Feature: posh consumer
 
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to MUST BUY promo
-
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
     * set upsert_price_info_payload.upc = "0007800001640"
@@ -806,7 +794,6 @@ Feature: posh consumer
     * set upsert_price_info_payload.easCd = null
     * set upsert_price_info_payload.depPluNo = '9740'
 
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
@@ -818,7 +805,7 @@ Feature: posh consumer
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';", 2, 1)
+    * def dlt_facility_id_xref_list = cassandra_utility.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
     * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
     * def facility_id = dlt_facility_id_xref_row.facility_id
 
@@ -832,7 +819,7 @@ Feature: posh consumer
     * karate.call('upsert-price-info.feature', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;", 3, 3)
+    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-21T00:00:00Z')]
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
@@ -942,7 +929,6 @@ Feature: posh consumer
 
   @smoke @regression
   Scenario Outline: Validate that the Azure POSH consumer overwrites record when a request is sent for the same item and effective date
-
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
     * set upsert_price_info_payload.upc = "0073468949241"
@@ -972,7 +958,7 @@ Feature: posh consumer
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';", 2, 1)
+    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
     * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
     * def facility_id = dlt_facility_id_xref_row.facility_id
 
@@ -986,7 +972,7 @@ Feature: posh consumer
     * karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;", 3, 3)
+    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-31T00:00:00Z')]
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
@@ -1111,7 +1097,7 @@ Feature: posh consumer
     * karate.call('<api-event-call>',  overwrite_upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;", 3, 3)
+    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-31T00:00:00Z')]
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
@@ -1225,7 +1211,6 @@ Feature: posh consumer
 
   @smoke @regression
   Scenario Outline: Validate that the Azure POSH consumer DOES NOT overwrite records with requests that are sent for same item but different effective date
-
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
     * set upsert_price_info_payload.upc = "0073468949242"
@@ -1244,7 +1229,6 @@ Feature: posh consumer
     * set upsert_price_info_payload.untOvdCd = "D"
     * set upsert_price_info_payload.easCd = null
 
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
@@ -1256,7 +1240,7 @@ Feature: posh consumer
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';", 2, 1)
+    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
     * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
     * def facility_id = dlt_facility_id_xref_row.facility_id
 
@@ -1270,7 +1254,7 @@ Feature: posh consumer
     * karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;", 3, 3)
+    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-31T00:00:00Z')]
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
@@ -1395,7 +1379,7 @@ Feature: posh consumer
 
     #Validate store_prices record in table
     * testUtility.sleep(2)
-    * def store_prices_list = cassandra_utility.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;", 3, 3)
+    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-31T00:00:00Z')]
     * def overwritten_store_prices_row = get[0] store_prices_list[?(@.effective_date == '2022-08-31T00:00:00Z')]
     Then match store_prices_row.item_id == upc

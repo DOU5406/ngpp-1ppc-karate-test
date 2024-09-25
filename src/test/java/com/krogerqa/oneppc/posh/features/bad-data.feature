@@ -33,7 +33,7 @@ Feature: posh consumer
     * karate.call('upsert-price-info.feature', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def pos_bad_data_list = sql_utility.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;", 3, 1)
+    * def pos_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
     * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
 
     Then match pos_bad_data_row.average_weight_per_unit_vlu == "null"
@@ -113,7 +113,7 @@ Feature: posh consumer
     * karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def pos_bad_data_list = sql_utility.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;", 3, 1)
+    * def pos_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
     * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
 
     Then match pos_bad_data_row.average_weight_per_unit_vlu == "null"
@@ -196,7 +196,7 @@ Feature: posh consumer
     * karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def pos_bad_data_list = sql_utility.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;", 3, 1)
+    * def pos_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
     * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
 
 
@@ -243,7 +243,7 @@ Feature: posh consumer
     * karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def pos_bad_data_list = sql_utility.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;", 3, 1)
+    * def pos_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
     * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
 
 
