@@ -1,57 +1,25 @@
 Feature: posh consumer
   Background:
     * configure ssl = true
-    * def SqlServer_Java = Java.type('com.krogerqa.karatecentral.db.Sql')
-    #* def Convert_ResultSet = Java.type('com.krogerqa.karatecentral.db.SqlResultSetConverter')
-    * def Convert_ResultSet = Java.type('com.krogerqa.oneppc.utils.SqlResultSetConverter')
-    * def sql_server_session = SqlServer_Java.getSqlConnection( microsoft_sql_db_url, microsoft_sql_db_user,  microsoft_sql_db_password )
+    * def sql_utility = Java.type('com.krogerqa.oneppc.utils.SqlUtility')
+    * def sql_server_session = sql_utility.getSqlConnection( microsoft_sql_db_url, microsoft_sql_db_user,  microsoft_sql_db_password )
     * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
+    * def current_timestamp = parser.getTimestamp()
 
   @regression
   Scenario: upsert_price_info event with invalid item_id into pos bad data
-    * def upsert_price_info_payload =
-      """
-      {
-        eventHeader: {
-          id: '94394b8d-d0a2-4348-9e79-45e68e8604a9',
-          time: 1712672870595,
-          type: 'UPSERT_PRICE_INFO',
-          source: 'Store Price Delivery'
-        },
-        upc: '998877459300',
-        division: '014',
-        store: '00406',
-        effDate: '01/10/2024',
-        orderBy: 'Unit',
-        sellBy: 'Unit',
-        loyaltyFlag: null,
-        labelCode: 'R014',
-        regularPrice: '39.99',
-        regularNFor: '01',
-        promoPrice: null,
-        promoNFor: null,
-        promoEffectiveDate: null,
-        expDate: null,
-        maxCpnQty: null,
-        cpnNo: null,
-        untFtrAm: 1,
-        untPrcSizeCd: 'D',
-        untOvdCd: 'D',
-        easCd: 'S',
-        wicFl: 'N',
-        depPluNo: '0000',
-        detLoyWgtCd: null,
-        prcReqFl: 'N',
-        itmReqFl: 'N',
-        newTareCd: '0',
-        rstSlsCd: '00',
-        fsaFl: 'N',
-        referencePriceAmt: '0.0',
-        upcType: 'BASE'
-      }
-      """
+    #Read and mock the test payload
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * set upsert_price_info_payload.upc = '998877459300'
+    * set upsert_price_info_payload.effDate = '01/10/2024'
+    * set upsert_price_info_payload.orderBy = 'Unit'
+    * set upsert_price_info_payload.sellBy = 'Unit'
+    * set upsert_price_info_payload.labelCode = 'R014'
+    * set upsert_price_info_payload.regularPrice = '39.99'
+    * set upsert_price_info_payload.regularNFor = '01'
+
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
@@ -59,16 +27,13 @@ Feature: posh consumer
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def pos_bad_data_rs = SqlServer_Java.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
 
     #Produce upsert_price_info in desp
     * karate.call('upsert-price-info.feature', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * testUtility.sleep(1)
-    * def pos_bad_data_rs = SqlServer_Java.getRowsFromDbTbl(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
-    * def pos_bad_data_list = Convert_ResultSet.convertSqlResultSetToJson(pos_bad_data_rs)
-    * print pos_bad_data_list
+    * def pos_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
     * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
 
     Then match pos_bad_data_row.average_weight_per_unit_vlu == "null"
@@ -122,3 +87,176 @@ Feature: posh consumer
     And match pos_bad_data_row.weight_promo_price_required_flg == "null"
     And match pos_bad_data_row.weight_regular_price_required_flg == "null"
     And match pos_bad_data_row.women_infant_child_flg == "N"
+
+
+  @regression
+  Scenario Outline: Send a payload with a referenceNfor with zero value
+
+    #Read and mock the test payload
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * set upsert_price_info_payload.upc = '0073468949234'
+    * set upsert_price_info_payload.effDate = '08/31/2024'
+    * set upsert_price_info_payload.labelCode = 'PFS1'
+    * set upsert_price_info_payload.regularPrice = '24.99'
+    * set upsert_price_info_payload.referenceNFor = 0
+
+    * def division = upsert_price_info_payload.division
+    * def store = upsert_price_info_payload.store
+    * def upc = upsert_price_info_payload.upc
+    * def id = upsert_price_info_payload.eventHeader.id
+    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+
+    #Cleaning out the existing data in one_ppc_pos_bad_data
+    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+
+    #Produce upsert_price_info in desp
+    * karate.call('<api-event-call>', upsert_price_info_payload)
+
+    #Validate store_prices record in table
+    * def pos_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
+    * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
+
+    Then match pos_bad_data_row.average_weight_per_unit_vlu == "null"
+    * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnn'Z'", "yyyy-MM-dd")
+    And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match pos_bad_data_row.deleted_flg == "null"
+    And match pos_bad_data_row.division_id == division
+    And match pos_bad_data_row.error_message_txt == "C1038 : ZERO REFERENCE NFOR VALUE"
+    And match pos_bad_data_row.ref_nfor_cnt == "null"
+
+    Examples:
+    | api-event-call                        |
+    | upsert-price-info.feature             |
+    | upsert-ace-immediate-event.feature    |
+    | upsert-full-load-event.feature        |
+
+  @regression
+  Scenario Outline: Validate that DESP consumer returns an error whenever we send an invalid data type in the new parameter "referenceNfor"
+
+    #Read and mock the test payload
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * set upsert_price_info_payload.upc = '0073468949231'
+    * set upsert_price_info_payload.effDate = '08/31/2024'
+    * set upsert_price_info_payload.labelCode = 'PFS1'
+    * set upsert_price_info_payload.regularPrice = '24.99'
+    * set upsert_price_info_payload.referenceNFor = 'Test'
+
+    * def division = upsert_price_info_payload.division
+    * def store = upsert_price_info_payload.store
+    * def upc = upsert_price_info_payload.upc
+    * def id = upsert_price_info_payload.eventHeader.id
+    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+
+    #Produce upsert_price_info in desp
+    Given url desp_producer_host + '<api-event-call>'
+    And header Content-Type = 'application/json'
+    * set upsert_price_info_payload.eventHeader.time = current_timestamp
+    And request upsert_price_info_payload
+    When method Post
+    Then match response.status == 400
+
+    #Validate response from the API
+    * def actual_created_ts = parser.parseDate(response.timestamp, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match response.error == "Bad Request"
+    And match response.path == "/"+"<api-event-call>"
+
+    Examples:
+    | api-event-call                           |
+    | publish/StorePriceUpdateEvent            |
+    | publish/StorePriceAceImmediateEvent      |
+    | publish/StorePriceFullLoadEvent          |
+
+
+  @regression
+  Scenario Outline: Send a null promoExpirationDate
+
+    #Read and mock the test payload
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * set upsert_price_info_payload.upc = '0073468949232'
+    * set upsert_price_info_payload.effDate = '08/31/2024'
+    * set upsert_price_info_payload.labelCode = 'PFS1'
+    * set upsert_price_info_payload.regularPrice = '39.99'
+    * set upsert_price_info_payload.regularNFor = '01'
+    * set upsert_price_info_payload.promoPrice = '12.49'
+    * set upsert_price_info_payload.promoNFor = 1
+    * set upsert_price_info_payload.promoEffectiveDate = '08/31/2024'
+    * set upsert_price_info_payload.promoExpirationDate = null
+
+    * def division = upsert_price_info_payload.division
+    * def store = upsert_price_info_payload.store
+    * def upc = upsert_price_info_payload.upc
+    * def id = upsert_price_info_payload.eventHeader.id
+    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+
+    #Cleaning out the existing data in one_ppc_pos_bad_data
+    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+
+    #Produce upsert_price request in desp
+    * karate.call('<api-event-call>', upsert_price_info_payload)
+
+    #Validate store_prices record in table
+    * def pos_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
+    * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
+
+
+    * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnn'Z'", "yyyy-MM-dd")
+    Then match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match pos_bad_data_row.deleted_flg == "null"
+    And match pos_bad_data_row.division_id == division
+    And match pos_bad_data_row.promo_price_amt == 12.49
+    And match pos_bad_data_row.error_message_txt == "NC1011 : EXPIRATION DATE IS NULL OR BLANK"
+    And match pos_bad_data_row.promo_expiration_date == "null"
+
+    Examples:
+      | api-event-call                        |
+      | upsert-price-info.feature             |
+      | upsert-ace-immediate-event.feature    |
+      | upsert-full-load-event.feature        |
+
+  @regression
+  Scenario Outline: Validate DESP consumer is no longer accepting payloads with the "expDate" field in them.
+
+    #Read and mock the test payload
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * set upsert_price_info_payload.upc = '0073468949225'
+    * set upsert_price_info_payload.effDate = '08/31/2024'
+    * set upsert_price_info_payload.labelCode = 'PFS1'
+    * set upsert_price_info_payload.regularPrice = '24.99'
+    * set upsert_price_info_payload.regularNFor = '01'
+    * set upsert_price_info_payload.promoPrice = '12.49'
+    * set upsert_price_info_payload.promoNFor = 1
+    * set upsert_price_info_payload.promoEffectiveDate = '08/31/2024'
+    * set upsert_price_info_payload.expDate = "09/11/2025"
+
+
+    * def division = upsert_price_info_payload.division
+    * def store = upsert_price_info_payload.store
+    * def upc = upsert_price_info_payload.upc
+    * def id = upsert_price_info_payload.eventHeader.id
+    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+
+    #Cleaning out the existing data in one_ppc_pos_bad_data
+    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+
+    #Produce upsert_price request in desp
+    * karate.call('<api-event-call>', upsert_price_info_payload)
+
+    #Validate store_prices record in table
+    * def pos_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
+    * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
+
+
+    * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnn'Z'", "yyyy-MM-dd")
+    Then match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match pos_bad_data_row.deleted_flg == "null"
+    And match pos_bad_data_row.division_id == division
+    And match pos_bad_data_row.regular_price_amt == 24.99
+    And match pos_bad_data_row.error_message_txt == "NC1011 : EXPIRATION DATE IS NULL OR BLANK"
+    And match pos_bad_data_row.promo_expiration_date == "null"
+
+    Examples:
+      | api-event-call                        |
+      | upsert-price-info.feature             |
+      | upsert-ace-immediate-event.feature    |
+      | upsert-full-load-event.feature        |
