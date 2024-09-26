@@ -19,7 +19,7 @@ public class SqlUtility extends Sql {
 
         try {
             do {
-                if (RETRIES > 1)
+                if (RETRIES > 0)
                     TestUtility.sleep(WAIT_TIME);
                 resultSet = getRowsFromDbTbl(conn, query);
 

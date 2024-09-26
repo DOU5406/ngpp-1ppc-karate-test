@@ -805,7 +805,7 @@ Feature: posh consumer
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
+    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
     * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
     * def facility_id = dlt_facility_id_xref_row.facility_id
 
