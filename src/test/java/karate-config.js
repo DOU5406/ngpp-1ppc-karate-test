@@ -12,9 +12,10 @@ function fn() {
 
     if (env === 'stage') {
         config.desp_producer_host = 'https://ngpp-1ppc-desp-utils.oneppc-stage.kpsazc.dgtl.kroger.com/'
+        config.epc_producer_host = 'https://ngpp-1ppc-support-metrics-stage.oneppc.rch-cdc-axnonprod.kroger.com/'
         config.cassandra_db_host = 'lcasoneppc201.kroger.com'
-        config.cassandra_db_user = karate.properties['karate.cassandra_username']
-        config.cassandra_db_password = karate.properties['karate.cassandra_password']
+        config.cassandra_db_user = 'oneppc_stagesvc'
+        config.cassandra_db_password = 'C6Za8fAx'
         config.cassandra_db_name = 'oneppc'
         config.microsoft_sql_db_url = 'jdbc:sqlserver://oneppc-sqlsrvr-stage.database.windows.net:1433;database=oneppc-sqldb;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;authentication=ActiveDirectoryPassword'
         config.microsoft_sql_db_user = karate.properties['karate.msqlserver_username']
