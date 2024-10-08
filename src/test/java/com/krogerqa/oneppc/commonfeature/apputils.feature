@@ -5,7 +5,7 @@ Feature: application level common utilities
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def current_timestamp = parser.getTimestamp()
     * def tes = 10
-    
+
 
   Scenario: common 1ppc application utilities
 
