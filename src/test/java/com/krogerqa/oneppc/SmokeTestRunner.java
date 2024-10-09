@@ -12,10 +12,10 @@ public class SmokeTestRunner extends BaseTestRunner {
 
     @Test
     public void runFeatures() {
-        Results results = Runner.path("classpath:/com/krogerqa/oneppc/nonposh")
+        Results results = Runner.path("classpath:/com/krogerqa/oneppc/")
                 .outputJunitXml(true)
                 .outputHtmlReport(true)
-                .outputCucumberJson(false)
+                .outputCucumberJson(true)
                 .tags("@smoke", "~@maintenance")
                 .parallel(threadCount);
         assertEquals(0, results.getFailCount(), results.getErrorMessages());
