@@ -105,3 +105,16 @@ Feature: application level common utilities
                         return JSON.parse(one_ppc_local_price_linked_offer_details_lkp_list);
                       }
                 """
+
+    * def getEffectiveDate =
+
+        """
+                  function(effective_date,item_id)
+                  {
+                     var ed = parser.parseDate(effective_date,"yyyy-MM-dd\'T\'HH:mm:ss\'Z\'","MM/dd/yyyy");
+                     console.log("effective Date is " + ed);
+                     var record = karate.filter(generatedPayloads,payload => payload.effDate == ed && payload.upc == item_id);
+                     var h = parser.parseDate(record[0].effDate,"MM/dd/yyyy","yyyy-MM-dd").concat("T00:00:00Z");
+                     return h;
+                  }
+        """
