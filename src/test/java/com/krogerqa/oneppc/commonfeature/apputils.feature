@@ -85,3 +85,13 @@ Feature: application level common utilities
                         return JSON.parse(coupon_resultset_list);
                       }
                 """
+
+    * def calculateFacilityID =
+                """
+                      function(store,division)
+                      {
+                        var dlt_facility_id_xref_rs = Cassandra_Java.executeQuery(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';");
+                        var dlt_facility_id_xref_list = Convert_ResultSet.convertCassandraResultSetToJson(dlt_facility_id_xref_rs);
+                        return JSON.parse(dlt_facility_id_xref_list);
+                      }
+                """
