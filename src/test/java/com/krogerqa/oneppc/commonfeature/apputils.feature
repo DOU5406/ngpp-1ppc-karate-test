@@ -130,3 +130,15 @@ Feature: application level common utilities
                      return parsed_promo_expiration_ts_c;
                   }
         """
+
+    * def calculate_equalized_price_denomination =
+
+        """
+                  function(unit_size_cd,unit_per_cd,price_amt,nfor_cnt,unit_factor_amt)
+                  {
+                      var factorCodes = {"AB":0.0625, "AC":0.03125, "AG":0.0625, "DE":0.01, "DF":1, "GC":0.5, "DH":0.02, "AL":0.029577048, "CL":0.943396226, "GL":0.473933649, "ML":0.001, "BA":16, "CA":32, "CG":2, "ED":100, "FD":50, "GA":16, "HD":50};
+                      var unit_size_cd = isNaN(unit_size_cd) ? String(unit_size_cd) : unit_size_cd ;
+                      var equalized_price_amt =(factorCodes[unit_size_cd.concat(unit_per_cd)] != null) ? (price_amt/nfor_cnt) / (factorCodes[unit_size_cd.concat(unit_per_cd)] * unit_factor_amt) : (price_amt/nfor_cnt) / (unit_factor_amt * 1);
+                      return (equalized_price_amt > 0.999944) ? "DOLLAR" : "CENT";
+                  }
+        """
