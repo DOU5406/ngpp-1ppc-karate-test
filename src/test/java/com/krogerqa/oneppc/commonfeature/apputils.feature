@@ -75,3 +75,13 @@ Feature: application level common utilities
                         return JSON.parse(store_prices_list);
                       }
                 """
+
+    * def query_one_ppc_local_price_coupons_epc_lkp =
+                """
+                      function(facilityId,item)
+                      {
+                        var coupon_resultset = Cassandra_Java.executeQuery(cassandra_session, "select * from oneppc.one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facilityId + "' and item_id = '" + item + "';");
+                        var coupon_resultset_list = Convert_ResultSet.convertCassandraResultSetToJson(coupon_resultset);
+                        return JSON.parse(coupon_resultset_list);
+                      }
+                """
