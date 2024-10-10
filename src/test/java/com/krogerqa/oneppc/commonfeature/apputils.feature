@@ -95,3 +95,13 @@ Feature: application level common utilities
                         return JSON.parse(dlt_facility_id_xref_list);
                       }
                 """
+
+    * def query_one_ppc_local_price_linked_offer_details_lkp =
+                """
+                      function(division,linked_offer_cd)
+                      {
+                        var one_ppc_local_price_linked_offer_details_lkp_rs = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "' ALLOW FILTERING;");
+                        var one_ppc_local_price_linked_offer_details_lkp_list = Convert_ResultSet.convertCassandraResultSetToJson(one_ppc_local_price_linked_offer_details_lkp_rs);
+                        return JSON.parse(one_ppc_local_price_linked_offer_details_lkp_list);
+                      }
+                """
