@@ -142,3 +142,49 @@ Feature: application level common utilities
                       return (equalized_price_amt > 0.999944) ? "DOLLAR" : "CENT";
                   }
         """
+
+    * def calculate_display_template_txt =
+
+                    """
+                        function(loyaltyFlag,promoNFor,promoPrice,labelCode,referencePrice)
+                        {
+                          var displayTemplate,label_Code;
+                          displayTemplate = (loyaltyFlag.toUpperCase() && promoNFor != "null" && promoNFor > 1) ? "BOGO-1" : "BOGO";
+                          label_Code = labelCode.match("[Rr][0-9]{3}") != null ? "R014" : labelCode.match("[Nn][0-9]{3}") != null ? "NEWI" : labelCode.toUpperCase();
+                          switch(label_Code)
+                          {
+                            case "NULL":
+                              displayTemplate = promoPrice != "NULL" ? "YellowTag" : "WhiteTag";
+                              break;
+                            case "TWTR":
+                              displayTemplate = referencePrice != "NULL" ? "NewLowPrice" : "EveryDayLowPrice";
+                              break;
+                            case "EDLP":
+                              displayTemplate = "EveryDayLowPrice";
+                              break;
+                            case "ELOA":
+                              displayTemplate = "LowPrice";
+                              break;
+                            case "CLOS":
+                              displayTemplate = "CloseOut";
+                              break;
+                            case "PFS1":
+                            case "ADVT":
+                              displayTemplate = "YellowTag";
+                              break;
+                            case "WQTE":
+                            case "WQTY":
+                              displayTemplate = "MustBuy";
+                              break;
+                            case "NEWI":
+                              displayTemplate = "NewItem";
+                              break;
+                            case "R014":
+                              displayTemplate = "WhiteTag";
+                              break;
+                            default:
+                              displayTemplate = promoPrice != "null" ? "YellowTag" : "WhiteTag";
+                          }
+                          return displayTemplate;
+                        }
+                    """
