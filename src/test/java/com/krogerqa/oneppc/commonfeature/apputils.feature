@@ -9,6 +9,7 @@ Feature: application level common utilities
 
 
   Scenario: creating test data
+
     * def setFacilityID =
           """
              (item) => {
