@@ -118,3 +118,15 @@ Feature: application level common utilities
                      return h;
                   }
         """
+
+    * def getPromoExpirationDate =
+
+        """
+                  function(effective_ts,item_id)
+                  {
+                     var effective_ts_p = parser.parseDate(effective_ts,"yyyy-MM-dd\'T\'HH:mm:ss\'Z\'","MM/dd/yyyy");
+                     var record = karate.filter(generatedPayloads,payload => payload.effDate == effective_ts_p && payload.upc == item_id);
+                     var parsed_promo_expiration_ts_c = record[0].promoExpirationDate !=null ? parser.parseDate(record[0].promoExpirationDate,"MM/dd/yyyy","yyyy-MM-dd").concat("T04:59:59.999Z") : "null";
+                     return parsed_promo_expiration_ts_c;
+                  }
+        """
