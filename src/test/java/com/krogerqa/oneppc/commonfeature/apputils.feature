@@ -55,3 +55,23 @@ Feature: application level common utilities
                           return payload;
                       }
           """
+
+    * def insert_one_ppc_item_attributes =
+                """
+                (itemattributes) =>
+                      {
+                        var query ="insert into oneppc.one_ppc_item_attributes (item_id,division,average_weight_per_unit,fc_sell_by,fc_sell_by_override,gtin_14,inactive_flag,modified_ts,order_by,sell_by,unit_of_measure)values("+"'"+itemattributes.upc + "','CORP',"+itemattributes.averageweightperunit+",null,{},'"+itemattributes.upc+"',null,'2024-09-09 19:18:08.000+0000','"+itemattributes.order_by+"','"+itemattributes.sell_by+"','EA');"
+                        console.log(query);
+                        var store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session,query);
+                      }
+                """
+
+    * def query_one_ppc_store_prices =
+                """
+                      function(item,facilityId)
+                      {
+                        var store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session, "select * from one_ppc_store_prices where facility_id = '"+ facilityId + "' and item_id = '" + item.upc + "' ALLOW FILTERING;");
+                        var store_prices_list = Convert_ResultSet.convertCassandraResultSetToJson(store_prices_resultset);
+                        return JSON.parse(store_prices_list);
+                      }
+                """
