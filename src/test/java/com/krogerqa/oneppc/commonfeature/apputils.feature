@@ -188,3 +188,11 @@ Feature: application level common utilities
                           return displayTemplate;
                         }
                     """
+
+    * def one_ppc_local_price_coupons_epc_lkp =
+            """
+                  function(facility_id,item_id)
+                  {
+                      return app_util.query_one_ppc_local_price_coupons_epc_lkp(facility_id,item_id);
+                  }
+            """
