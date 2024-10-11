@@ -1,9 +1,0 @@
-com/krogerqa/oneppc/utils/DateUtility.class
-com/krogerqa/oneppc/utils/SqlResultSetConverter.class
-com/krogerqa/oneppc/posh/PoshTestRunner.class
-com/krogerqa/oneppc/nonposh/NonPoshTestRunner.class
-com/krogerqa/oneppc/utils/TestUtility.class
-com/krogerqa/oneppc/utils/SqlUtility.class
-com/krogerqa/oneppc/utils/CassandraUtility.class
-com/krogerqa/oneppc/RegressionTestRunner.class
-com/krogerqa/oneppc/SmokeTestRunner.class

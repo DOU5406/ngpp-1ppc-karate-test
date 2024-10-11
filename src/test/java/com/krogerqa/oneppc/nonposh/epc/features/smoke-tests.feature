@@ -47,7 +47,7 @@ Feature: non posh consumer
     * print final_one_ppc_store_prices
     * match each final_one_ppc_store_prices ==
                       """
-                        read('classpath:com/krogerqa/oneppc/payloads/expected_store_price.json');
+                        read('classpath:com/krogerqa/oneppc/expectedpayloads/expected_store_price.json');
                       """
 
     * table emergencyPriceChange
@@ -55,7 +55,7 @@ Feature: non posh consumer
       |'014'   |'00383'|'10375'    |0.7            |'2024-09-30T15:33:29.029Z'|'INSERT_PERCENTOFF_BY_LINKED_OFFER'|
 
     * print emergencyPriceChange
-    * def epc = read('classpath:com/krogerqa/oneppc/payloads/insert_percentoff_by_linked_offer.json');
+    * def epc = read('classpath:com/krogerqa/oneppc/data/epc.json');
     * print epc
     * karate.call('classpath:com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature', epc);
     * testUtility.sleep(10)
@@ -65,5 +65,5 @@ Feature: non posh consumer
     * print generatedPayloads
     * match each final_one_ppc_store_prices ==
         """
-          read('classpath:com/krogerqa/oneppc/payloads/expected_store_price.json');
+          read('classpath:com/krogerqa/oneppc/expectedpayloads/expected_store_price.json');
         """
