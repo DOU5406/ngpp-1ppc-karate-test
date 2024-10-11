@@ -37,7 +37,7 @@ Feature: non posh consumer
     * def generatedPayloads = karate.map(list_of_items,app_util.createNRecordsForNItems)
     * print generatedPayloads
     # cleaning 1ppc local price table
-    * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/delete-price-info.feature', {"upc": payload.upc, "division": payload.division, "store": payload.store}))
+    * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/delete-prices-info.feature', {"upc": payload.upc, "division": payload.division, "store": payload.store}))
 #  2.Post a An event (Upsert Price Info)
     * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/upsert-price-info.feature', payload))
 

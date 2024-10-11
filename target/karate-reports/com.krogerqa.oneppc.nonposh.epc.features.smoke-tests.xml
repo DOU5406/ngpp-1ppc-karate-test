@@ -1,0 +1,51 @@
+<testsuite failures="1" name="com/krogerqa/oneppc/nonposh/epc/features/smoke-tests.feature" skipped="0" tests="1" time="40.74922"><testcase classname="com.krogerqa.oneppc.nonposh.epc.features.smoke-tests" name="3R3Item-Upsert Price Info-INSERT_PERCENTOFF_BY_LINKED_OFFER-Validate Pricing Service" time="40.74922"><failure message="js failed:&#10;&gt;&gt;&gt;&gt;&#10;01: read('classpath:com/krogerqa/oneppc/payloads/expected_store_price.json');&#10;&lt;&lt;&lt;&lt;&#10;org.graalvm.polyglot.PolyglotException: not found: com/krogerqa/oneppc/payloads/expected_store_price.json&#10;- com.intuit.karate.resource.ResourceUtils.getResource(ResourceUtils.java:126)&#10;- com.intuit.karate.core.ScenarioFileReader.toResource(ScenarioFileReader.java:129)&#10;- com.intuit.karate.core.ScenarioFileReader.readFileAsStream(ScenarioFileReader.java:99)&#10;- com.intuit.karate.core.ScenarioFileReader.readFileAsString(ScenarioFileReader.java:95)&#10;- com.intuit.karate.core.ScenarioFileReader.readFile(ScenarioFileReader.java:54)&#10;- com.intuit.karate.core.ScenarioEngine.lambda$new$0(ScenarioEngine.java:124)&#10;- &lt;js&gt;.:program(Unnamed:1)&#10;&#10;classpath:com/krogerqa/oneppc/nonposh/epc/features/smoke-tests.feature:49">* configure ssl = true .................................................... passed
+* def Cassandra_Java = Java.type('com.krogerqa.karatecentral.db.Cassandra') . passed
+* def Convert_ResultSet = Java.type('com.krogerqa.karatecentral.db.CassandraResultSetConverter') . passed
+* def cassandra_session = Cassandra_Java.getCassandraSession( cassandra_db_host, 9042, cassandra_db_name,  cassandra_db_user,  cassandra_db_password ) . passed
+* def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert') . passed
+* def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility') ......... passed
+* def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility') .... passed
+* def setepctimestamp = "2024-07-30T16:24:07.007Z" ........................ passed
+* def app_util = karate.call('classpath:com/krogerqa/oneppc/commonfeatures/apputils.feature') . passed
+* table list_of_items ..................................................... passed
+* table list_of_items_attribute ........................................... passed
+* karate.map(list_of_items_attribute,app_util.insert_one_ppc_item_attributes); . passed
+* def generatedPayloads = karate.map(list_of_items,app_util.createNRecordsForNItems) . passed
+* print generatedPayloads ................................................. passed
+* karate.map(generatedPayloads,payload =&gt; karate.call('classpath:com/krogerqa/oneppc/commonfeatures/delete-prices-info.feature', {"upc": payload.upc, "division": payload.division, "store": payload.store})) . passed
+* karate.map(generatedPayloads,payload =&gt; karate.call('classpath:com/krogerqa/oneppc/commonfeatures/upsert-price-info.feature', payload)) . passed
+* def one_ppc_store_prices = karate.map(generatedPayloads,payload =&gt; app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"])) . passed
+* def final_one_ppc_store_prices = karate.distinct(one_ppc_store_prices).flat(); . passed
+* print final_one_ppc_store_prices ........................................ passed
+* match each final_one_ppc_store_prices == ................................ failed
+
+Stack Trace:
+com.intuit.karate.KarateException: js failed:
+&gt;&gt;&gt;&gt;
+01: read('classpath:com/krogerqa/oneppc/payloads/expected_store_price.json');
+&lt;&lt;&lt;&lt;
+org.graalvm.polyglot.PolyglotException: not found: com/krogerqa/oneppc/payloads/expected_store_price.json
+- com.intuit.karate.resource.ResourceUtils.getResource(ResourceUtils.java:126)
+- com.intuit.karate.core.ScenarioFileReader.toResource(ScenarioFileReader.java:129)
+- com.intuit.karate.core.ScenarioFileReader.readFileAsStream(ScenarioFileReader.java:99)
+- com.intuit.karate.core.ScenarioFileReader.readFileAsString(ScenarioFileReader.java:95)
+- com.intuit.karate.core.ScenarioFileReader.readFile(ScenarioFileReader.java:54)
+- com.intuit.karate.core.ScenarioEngine.lambda$new$0(ScenarioEngine.java:124)
+- &lt;js&gt;.:program(Unnamed:1)
+
+classpath:com/krogerqa/oneppc/nonposh/epc/features/smoke-tests.feature:49
+	at &lt;feature&gt;.: * match each final_one_ppc_store_prices == (classpath:com/krogerqa/oneppc/nonposh/epc/features/smoke-tests.feature:49:49)
+
+* table emergencyPriceChange .............................................. skipped
+* print emergencyPriceChange .............................................. skipped
+* def epc = read('classpath:com/krogerqa/oneppc/payloads/insert_percentoff_by_linked_offer.json'); . skipped
+* print epc ............................................................... skipped
+* karate.call('classpath:com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature', epc); . skipped
+* testUtility.sleep(10) ................................................... skipped
+* def one_ppc_store_pricess = karate.map(generatedPayloads,payload =&gt; app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"])) . skipped
+* def final_one_ppc_store_pricess = karate.distinct(one_ppc_store_pricess).flat(); . skipped
+* print final_one_ppc_store_pricess ....................................... skipped
+* print generatedPayloads ................................................. skipped
+* match each final_one_ppc_store_prices == ................................ skipped
+</failure></testcase>
+</testsuite>
