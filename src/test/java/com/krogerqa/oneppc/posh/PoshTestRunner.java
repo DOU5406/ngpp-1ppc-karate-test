@@ -12,7 +12,7 @@ public class PoshTestRunner extends BaseTestRunner {
 
     @Test
     public void runFeatures() {
-        Results results = Runner.path("classpath:/com/krogerqa/oneppc/posh/com.krogerqa.oneppc.nonposh.features/")
+        Results results = Runner.path("classpath:/com/krogerqa/oneppc/posh/features/")
                 .outputJunitXml(true)
                 .outputHtmlReport(false)
                 .outputCucumberJson(true)
