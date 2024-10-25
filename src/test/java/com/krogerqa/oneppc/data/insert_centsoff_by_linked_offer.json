@@ -1,0 +1,12 @@
+{
+  "emergencyPriceChanges":[
+    {
+      "linkedOffer":"17802",
+      "store":"00802",
+      "division":"703",
+      "eventType":"INSERT_CENTSOFF_BY_LINKED_OFFER",
+      "centsOffAmount":0.5,
+      "timestamp":"2019-09-11T19:51:50.311Z"
+    }
+  ]
+}
