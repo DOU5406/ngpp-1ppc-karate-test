@@ -1,0 +1,118 @@
+Feature: create test payloads
+
+  Scenario: Test data generator
+    # This array will store the collection of final payloads
+    * def final_payloads = []
+
+    # This function removes the '#notpresent' key, value pairs from the table
+    * def removeNotPresent =
+      """
+      function(json) {
+        var cleaned = {};
+        karate.forEach(Object.keys(json), function(key) {
+          if (json[key] != '#notpresent') {
+            cleaned[key] = json[key]}
+        });
+        return cleaned}
+      """
+    # This function merges the json objects created from the table into the required sample event payloads
+    * def merge_payloads =
+      """
+      function(json) {
+        var cleaned = removeNotPresent(json)
+        switch (json.event) {
+          case 'UPSERT_PRICE_INFO':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/upsert_price_info.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
+          case 'DELETE_PRICE_INFO':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/delete_price_info.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
+          case 'INSERT_REGULAR':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/insert_regular.json');
+            var merged_tmp = karate.merge(sample_json.emergencyPriceChanges[0], cleaned);
+            delete merged_tmp.event;
+            sample_json.emergencyPriceChanges[0] = merged_tmp;
+            var merged = sample_json;
+            break;
+          case 'INSERT_REGULAR_WITH_PROMO_DELETE':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/insert_regular_with_promo_delete.json');
+            var merged_tmp = karate.merge(sample_json.emergencyPriceChanges[0], cleaned);
+            delete merged_tmp.event;
+            sample_json.emergencyPriceChanges[0] = merged_tmp;
+            var merged = sample_json;
+            break;
+          case 'INSERT_PROMO':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/insert_promo.json');
+            var merged_tmp = karate.merge(sample_json.emergencyPriceChanges[0], cleaned);
+            delete merged_tmp.event;
+            sample_json.emergencyPriceChanges[0] = merged_tmp;
+            var merged = sample_json;
+            break;
+          case 'INSERT_LINKED_OFFER':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/insert_linked_offer.json');
+            var merged_tmp = karate.merge(sample_json.emergencyPriceChanges[0], cleaned);
+            delete merged_tmp.event;
+            sample_json.emergencyPriceChanges[0] = merged_tmp;
+            var merged = sample_json;
+            break;
+          case 'INSERT_REGULAR_BY_LINKED_OFFER':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/insert_regular_by_linked_offer.json');
+            var merged_tmp = karate.merge(sample_json.emergencyPriceChanges[0], cleaned);
+            delete merged_tmp.event;
+            sample_json.emergencyPriceChanges[0] = merged_tmp;
+            var merged = sample_json;
+            break;
+          case 'INSERT_CENTSOFF_BY_LINKED_OFFER':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/insert_centsoff_by_linked_offer.json');
+            var merged_tmp = karate.merge(sample_json.emergencyPriceChanges[0], cleaned);
+            delete merged_tmp.event;
+            sample_json.emergencyPriceChanges[0] = merged_tmp;
+            var merged = sample_json;
+            break;
+          case 'INSERT_PERCENTOFF_BY_LINKED_OFFER':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/insert_percentoff_by_linked_offer.json');
+            var merged_tmp = karate.merge(sample_json.emergencyPriceChanges[0], cleaned);
+            delete merged_tmp.event;
+            sample_json.emergencyPriceChanges[0] = merged_tmp;
+            var merged = sample_json;
+            break;
+          case 'DELETE_PROMO':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/insert_regular.json');
+            var merged_tmp = karate.merge(sample_json.emergencyPriceChanges[0], cleaned);
+            delete merged_tmp.event;
+            sample_json.emergencyPriceChanges[0] = merged_tmp;
+            var merged = sample_json;
+            break;
+          case 'SPA_EPC_NETVALUE_MODIFY':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/spa_epc_netvalue_modify.json');
+            var merged_tmp = karate.merge(sample_json.jsonPayload, cleaned);
+            delete merged_tmp.event;
+            sample_json.jsonPayload = merged_tmp;
+            var merged = sample_json;
+            break;
+          case 'SPA_EPC_NETVALUE_CREATE':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/spa_epc_netvalue_create.json');
+            var merged_tmp = karate.merge(sample_json.jsonPayload, cleaned);
+            delete merged_tmp.event;
+            sample_json.jsonPayload = merged_tmp;
+            var merged = sample_json;
+            break;
+          case 'PRICING_SERVICE':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/pricing_service.json');
+            var merged_tmp = karate.merge(sample_json.filter, cleaned);
+            delete merged_tmp.event;
+            sample_json.filter = merged_tmp;
+            var merged = sample_json;
+            break;
+          default: karate.log('Event is unknown');
+        }
+        final_payloads.push(merged);
+      }
+      """
+
+    # call the merge function to produce the new payloads from the sample payloads
+    * karate.forEach(events, merge_payloads)

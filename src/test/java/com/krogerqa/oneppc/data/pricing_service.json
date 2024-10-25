@@ -1,0 +1,12 @@
+{
+  "filter": {
+    "transactionDate": "2024-10-29",
+    "giveAllPrices": false,
+    "division": "014",
+    "store": "00383",
+    "level": "store",
+    "itemIds": [
+      "0085003462258"
+    ]
+  }
+}

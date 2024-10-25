@@ -1,0 +1,12 @@
+
+{
+  "emergencyPriceChanges":[
+    { "itemId":"0000000023106",
+      "linkedOffer":"17802",
+      "store":"00497",
+      "division":"025",
+      "eventType":"INSERT_LINKED_OFFER",
+      "timestamp":"2020-06-08T19:51:50.311Z"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "eventHeader": {
+    "id": "dd9e2e4a-3e06-48dd-b792-8b0ebdbc77c6",
+    "time": 1707770957290,
+    "type": "DELETE_PRICE_INFO",
+    "source": "Store Price Delivery"
+  },
+  "upc": "2798182969961",
+  "division": "018",
+  "store": "00366"
+}
