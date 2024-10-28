@@ -7,32 +7,43 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
-
-  @smoke @regression 
-  Scenario: Validate Pricing service returns the correct information from a POSH regular price for the following properties "Price", "regularNFor", "orderBy", "sellBy".
     #Read and mock the test payload
+    * table events
+      | event                               | upc             | division      | store         | regularPrice  | promoPrice    | promoNFor     | maxCpnQty     | cpnNo           | referencePriceAmt | loyaltyFlag   | labelCode    | untFtrAm      | untPrcSizeCd  | untOvdCd      | referenceNFor | easCd         | promoEffectiveDate | promoExpirationDate  | itemIds            | linkedOffer   | effDate       | transactionDate | giveAllPrices |
+      | 'UPSERT_PRICE_INFO'                 | '0019235703709' | '#notpresent' | '#notpresent' | 22.95         | '#notpresent' | '#notpresent' | null          | '0010000010375' | '0.0'             | null          | 'R018'       | 0             | null          | null          | 5             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' |
+      | 'UPSERT_PRICE_INFO'                 | '0019235703710' | '#notpresent' | '#notpresent' | 9.99          | 15.50         | 2             | 99            | '987654322'     | '0.0'             | null          | 'R018'       | 1             | "Y"           | "Y"           | 1             | null          | "10/22/2024"       | "01/22/2025"         | '#notpresent'      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' |
+      | 'UPSERT_PRICE_INFO'                 | '0019235703711' | '#notpresent' | '#notpresent' | 7.50          | 6.50          | 1             | 99            | '987654323'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | null          | "10/22/2024"       | "01/22/2025"         | '#notpresent'      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' |
+      | 'UPSERT_PRICE_INFO'                 | '0019235703711' | '#notpresent' | '#notpresent' | 8.50          | 16            | 2             | 15            | '202410221'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | null          | "01/23/2025"       | "02/22/2025"         | '#notpresent'      | '#notpresent' | "01/10/2025"  | '#notpresent'   | '#notpresent' |
+      | 'UPSERT_PRICE_INFO'                 | '0019235703712' | '#notpresent' | '#notpresent' | 4.5           | 8             | 2             | 99            | '987654324'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | '#notpresent' | "10/22/2024"       | "01/22/2025"         | '#notpresent'      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' |
+      | 'UPSERT_PRICE_INFO'                 | '0019235703712' | '#notpresent' | '#notpresent' | 6             | 5             | 1             | 50            | '202410222'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | '#notpresent' | "01/23/2025"       | "02/22/2025"         | '#notpresent'      | '#notpresent' | "01/10/2025"  | '#notpresent'   | '#notpresent' |
+      | 'UPSERT_PRICE_INFO'                 | '0019235703715' | '#notpresent' | '#notpresent' | 99.99         | '#notpresent' | '#notpresent' | null          | '0010000010375' | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'      | '#notpresent' | "12/01/2025"  | '#notpresent'   | '#notpresent' |
+      | 'UPSERT_PRICE_INFO'                 | '0019235703716' | '#notpresent' | '#notpresent' | 3.99          | 7             | 1             | 25            | '987654479'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | '#notpresent' | "01/22/2025"       | "02/22/2025"         | '#notpresent'      | '#notpresent' | "01/01/2025"  | '#notpresent'   | '#notpresent' |
+      | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703709']  | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' |
+      | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703710']  | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' |
+      | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703711']  | '#notpresent' | '#notpresent' | '#notpresent'   | true          |
+      | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703712']  | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' |
+      | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703715']  | '#notpresent' | '#notpresent' | "2025-12-02"    | '#notpresent' |
+      | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703716']  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' |
+
+    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * print payloads_array
+
+
+
+  @smoke @regression
+  Scenario: Validate Pricing service returns the correct information from a POSH regular price for the following properties "Price", "regularNFor", "orderBy", "sellBy".
     * def upc = "0019235703709"
     * def new_price = 22.95
     * def reg_expected_description = '$' + new_price.toString()
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
-    * set upsert_price_info_payload.upc = upc
-    * set upsert_price_info_payload.labelCode = 'R018'
-    * set upsert_price_info_payload.regularPrice = new_price
-    * set upsert_price_info_payload.untFtrAm = 0
-    * set upsert_price_info_payload.untPrcSizeCd = null
-    * set upsert_price_info_payload.untOvdCd = null
-    * set upsert_price_info_payload.easCd = null
-    * set upsert_price_info_payload.referenceNFor = 5
-
-    * def division = upsert_price_info_payload.division
-    * def store = upsert_price_info_payload.store
-    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def division = payloads_array[0].division
+    * def store = payloads_array[0].store
+    * def effective_date = parser.parseDate(payloads_array[0].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', upsert_price_info_payload)
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[0])
 
     #Get facility id
     * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
@@ -49,14 +60,8 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * def sellBy = sellBy ? sellBy : ''
     * def sellByLowerCase = karate.lowerCase(sellBy)
 
-    #Read and mock the test payload for Pricing Service
-    * def pricing_service_payload = read('classpath:/com/krogerqa/oneppc/data/pricing_service.json')
-    * set pricing_service_payload.filter.itemIds[0] = upc
-    * set pricing_service_payload.filter.division = division
-    * set pricing_service_payload.filter.store = store
-
     #Produce pricing service call and store Pricing Service response in a variable
-    * def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_service_payload
+    * def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') payloads_array[8]
     * def pricingServiceResponse = pricingServiceCall.response
 
     Then match pricingServiceResponse[0].itemId == upc
@@ -88,9 +93,8 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression 
+  @smoke @regression
   Scenario: Validate Pricing service returns the correct information from a POSH price with promo for the following properties "Price", "regularNFor", "orderBy", "sellBy".
-    #Read and mock the test payload
     * def upc = "0019235703710"
     * def new_price = 9.99
     * def reg_expected_description = '$' + new_price.toString()
@@ -103,31 +107,18 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * def maxCpn = 99
     * def cpnNo = "987654322"
 
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
-    * set upsert_price_info_payload.upc = upc
-    * set upsert_price_info_payload.regularPrice = new_price
-    * set upsert_price_info_payload.promoPrice = promoPrice
-    * set upsert_price_info_payload.promoNFor = promoNFor
-    * set upsert_price_info_payload.promoEffectiveDate = promoEffective
-    * set upsert_price_info_payload.promoExpirationDate = promoExpiration
-    * set upsert_price_info_payload.maxCpnQty = maxCpn
-    * set upsert_price_info_payload.cpnNo = cpnNo
-    * set upsert_price_info_payload.untFtrAm = 1
-    * set upsert_price_info_payload.untPrcSizeCd = "Y"
-    * set upsert_price_info_payload.untOvdCd = "Y"
-    * set upsert_price_info_payload.easCd = null
-
-    * def division = upsert_price_info_payload.division
-    * def store = upsert_price_info_payload.store
-    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def division = payloads_array[1].division
+    * def store = payloads_array[1].store
+    * print payloads_array[1].store
+    * def effective_date = parser.parseDate(payloads_array[1].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def promo_effective_date = parser.parseDate(payloads_array[1].promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def expiration_date = parser.parseDate(payloads_array[1].promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', upsert_price_info_payload)
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[1])
 
     #Get facility id
     * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
@@ -144,14 +135,8 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * def sellBy = sellBy ? sellBy : ''
     * def sellByLowerCase = karate.lowerCase(sellBy)
 
-    #Read and mock the test payload for Pricing Service
-    * def pricing_service_payload = read('classpath:/com/krogerqa/oneppc/data/pricing_service.json')
-    * set pricing_service_payload.filter.itemIds[0] = upc
-    * set pricing_service_payload.filter.division = division
-    * set pricing_service_payload.filter.store = store
-
     #Produce pricing service call and store Pricing Service response in a variable
-    * def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_service_payload
+    * def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') payloads_array[9]
     * def pricingServiceResponse = pricingServiceCall.response
 
     Then match pricingServiceResponse[0].itemId == upc
@@ -200,8 +185,9 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression 
+  @smoke @regression
   Scenario: Validate Pricing service returns all active and future prices if we send "true" in the "giveAllPrices" property.
+
     * def upc = "0019235703711"
     * def new_price = 7.50
     * def promoPrice = 6.50
@@ -220,31 +206,17 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * def secondCpnNo = "202410221"
     * def secondRegEffectiveDate = "01/10/2025"
 
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
-    * set upsert_price_info_payload.upc = upc
-    * set upsert_price_info_payload.regularPrice = new_price
-    * set upsert_price_info_payload.promoPrice = promoPrice
-    * set upsert_price_info_payload.promoNFor = promoNFor
-    * set upsert_price_info_payload.promoEffectiveDate = promoEffective
-    * set upsert_price_info_payload.promoExpirationDate = promoExpiration
-    * set upsert_price_info_payload.maxCpnQty = maxCpn
-    * set upsert_price_info_payload.cpnNo = cpnNo
-    * set upsert_price_info_payload.untFtrAm = 0
-    * set upsert_price_info_payload.untPrcSizeCd = null
-    * set upsert_price_info_payload.untOvdCd = null
-    * set upsert_price_info_payload.easCd = null
-
-    * def division = upsert_price_info_payload.division
-    * def store = upsert_price_info_payload.store
-    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def division = payloads_array[2].division
+    * def store = payloads_array[2].store
+    * def effective_date = parser.parseDate(payloads_array[2].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def promo_effective_date = parser.parseDate(payloads_array[2].promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def expiration_date = parser.parseDate(payloads_array[2].promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', upsert_price_info_payload)
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[2])
 
     #Get facility id
     * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
@@ -261,39 +233,17 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * def sellBy = sellBy ? sellBy : ''
     * def sellByLowerCase = karate.lowerCase(sellBy)
 
-    # Setting up the SECOND test-payload
-    * def second_upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
-    * set second_upsert_price_info_payload.upc = upc
-    * set second_upsert_price_info_payload.effDate = secondRegEffectiveDate
-    * set second_upsert_price_info_payload.regularPrice = secondPrice
-    * set second_upsert_price_info_payload.promoPrice = secondPromoPrice
-    * set second_upsert_price_info_payload.promoNFor = secondPromoNFor
-    * set second_upsert_price_info_payload.promoEffectiveDate = secondPromoEffective
-    * set second_upsert_price_info_payload.promoExpirationDate = secondPromoExpiration
-    * set second_upsert_price_info_payload.maxCpnQty = secondMaxCpn
-    * set second_upsert_price_info_payload.cpnNo = secondCpnNo
-    * set second_upsert_price_info_payload.untFtrAm = 0
-    * set second_upsert_price_info_payload.untPrcSizeCd = null
-    * set second_upsert_price_info_payload.untOvdCd = null
-    * set second_upsert_price_info_payload.easCd = null
-
-    * def second_effective_date = parser.parseDate(second_upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def second_promo_effective_date = parser.parseDate(second_upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def second_expiration_date = parser.parseDate(second_upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def second_effective_date = parser.parseDate(payloads_array[3].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def second_promo_effective_date = parser.parseDate(payloads_array[3].promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def second_expiration_date = parser.parseDate(payloads_array[3].promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:com/krogerqa/oneppc/posh/features/upsert-price-info.feature', second_upsert_price_info_payload)
-
-    #Read and mock the test payload for Pricing Service
-    * def pricing_service_payload = read('classpath:/com/krogerqa/oneppc/data/pricing_service.json')
-    * set pricing_service_payload.filter.giveAllPrices = true
-    * set pricing_service_payload.filter.itemIds[0] = upc
-    * set pricing_service_payload.filter.division = division
-    * set pricing_service_payload.filter.store = store
+    * karate.call('classpath:com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[3])
 
     #Produce pricing service call and store Pricing Service response in a variable
-    * def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_service_payload
+    * def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') payloads_array[10]
     * def pricingServiceResponse = pricingServiceCall.response
+    * print pricingServiceResponse
 
     #Validations to confirm information from the FIRST price is correct in PRICING SERVICE
     Then match pricingServiceResponse[0].itemId == upc
@@ -367,8 +317,9 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression 
+  @smoke @regression
   Scenario: Validate Pricing service returns the correct ONLY the current price if we send "false" in the "giveAllPrices" property.
+
     * def upc = "0019235703712"
     * def new_price = 4.5
     * def promoPrice = 8
@@ -387,31 +338,17 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * def secondCpnNo = "202410222"
     * def secondRegEffectiveDate = "01/10/2025"
 
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
-    * set upsert_price_info_payload.upc = upc
-    * set upsert_price_info_payload.regularPrice = new_price
-    * set upsert_price_info_payload.promoPrice = promoPrice
-    * set upsert_price_info_payload.promoNFor = promoNFor
-    * set upsert_price_info_payload.promoEffectiveDate = promoEffective
-    * set upsert_price_info_payload.promoExpirationDate = promoExpiration
-    * set upsert_price_info_payload.maxCpnQty = maxCpn
-    * set upsert_price_info_payload.cpnNo = cpnNo
-    * set upsert_price_info_payload.untFtrAm = 0
-    * set upsert_price_info_payload.untPrcSizeCd = null
-    * set upsert_price_info_payload.untOvdCd = null
-    * set upsert_price_info_payload.easCd = null
-
-    * def division = upsert_price_info_payload.division
-    * def store = upsert_price_info_payload.store
-    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def division = payloads_array[4].division
+    * def store = payloads_array[4].store
+    * def effective_date = parser.parseDate(payloads_array[4].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def promo_effective_date = parser.parseDate(payloads_array[4].promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def expiration_date = parser.parseDate(payloads_array[4].promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', upsert_price_info_payload)
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[4])
 
     #Get facility id
     * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
@@ -428,34 +365,11 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * def sellBy = sellBy ? sellBy : ''
     * def sellByLowerCase = karate.lowerCase(sellBy)
 
-    # Setting up the SECOND test-payload
-    * def second_upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
-    * set second_upsert_price_info_payload.upc = upc
-    * set second_upsert_price_info_payload.effDate = secondRegEffectiveDate
-    * set second_upsert_price_info_payload.regularPrice = secondPrice
-    * set second_upsert_price_info_payload.promoPrice = secondPromoPrice
-    * set second_upsert_price_info_payload.promoNFor = secondPromoNFor
-    * set second_upsert_price_info_payload.promoEffectiveDate = secondPromoEffective
-    * set second_upsert_price_info_payload.promoExpirationDate = secondPromoExpiration
-    * set second_upsert_price_info_payload.maxCpnQty = secondMaxCpn
-    * set second_upsert_price_info_payload.cpnNo = secondCpnNo
-    * set second_upsert_price_info_payload.untFtrAm = 0
-    * set second_upsert_price_info_payload.untPrcSizeCd = null
-    * set second_upsert_price_info_payload.untOvdCd = null
-    * set second_upsert_price_info_payload.easCd = null
-
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', second_upsert_price_info_payload)
-
-    #Read and mock the test payload for Pricing Service
-    * def pricing_service_payload = read('classpath:/com/krogerqa/oneppc/data/pricing_service.json')
-    * set pricing_service_payload.filter.giveAllPrices = false
-    * set pricing_service_payload.filter.itemIds[0] = upc
-    * set pricing_service_payload.filter.division = division
-    * set pricing_service_payload.filter.store = store
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[5])
 
     #Produce pricing service call and store Pricing Service response in a variable
-    * def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_service_payload
+    * def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') payloads_array[11]
     * def pricingServiceResponse = pricingServiceCall.response
 
     #Validations to confirm information from the FIRST price is correct in PRICING SERVICE
@@ -498,32 +412,24 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression 
+  @smoke @regression
   Scenario: Validate Pricing service returns a future regular price if we send a transaction date in the future.
+
     #Read and mock the test payload
     * def upc = "0019235703715"
     * def new_price = 99.99
     * def regular_effective_date = "12/01/2025"
     * def transaction_date = "2025-12-02"
 
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
-    * set upsert_price_info_payload.upc = upc
-    * set upsert_price_info_payload.effDate = regular_effective_date
-    * set upsert_price_info_payload.regularPrice = new_price
-    * set upsert_price_info_payload.untFtrAm = 0
-    * set upsert_price_info_payload.untPrcSizeCd = null
-    * set upsert_price_info_payload.untOvdCd = null
-    * set upsert_price_info_payload.easCd = null
-
-    * def division = upsert_price_info_payload.division
-    * def store = upsert_price_info_payload.store
-    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def division = payloads_array[6].division
+    * def store = payloads_array[6].store
+    * def effective_date = parser.parseDate(payloads_array[6].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', upsert_price_info_payload)
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[6])
 
     #Get facility id
     * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
@@ -540,15 +446,8 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * def sellBy = sellBy ? sellBy : ''
     * def sellByLowerCase = karate.lowerCase(sellBy)
 
-    #Read and mock the test payload for Pricing Service
-    * def pricing_service_payload = read('classpath:/com/krogerqa/oneppc/data/pricing_service.json')
-    * set pricing_service_payload.filter.transactionDate = transaction_date
-    * set pricing_service_payload.filter.itemIds[0] = upc
-    * set pricing_service_payload.filter.division = division
-    * set pricing_service_payload.filter.store = store
-
     #Produce pricing service call and store Pricing Service response in a variable
-    * def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_service_payload
+    * def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') payloads_array[12]
     * def pricingServiceResponse = pricingServiceCall.response
 
     Then match pricingServiceResponse[0].itemId == upc
@@ -579,7 +478,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression 
+  @smoke @regression
   Scenario: Validate Pricing service returns a future promo price if we send a transaction date in the future.
     #Read and mock the test payload
     * def upc = "0019235703716"
@@ -593,32 +492,17 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * def maxCpn = 25
     * def cpnNo = "987654479"
 
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
-    * set upsert_price_info_payload.upc = upc
-    * set upsert_price_info_payload.effDate = regular_effective_date
-    * set upsert_price_info_payload.regularPrice = new_price
-    * set upsert_price_info_payload.promoPrice = promoPrice
-    * set upsert_price_info_payload.promoNFor = promoNFor
-    * set upsert_price_info_payload.promoEffectiveDate = promoEffective
-    * set upsert_price_info_payload.promoExpirationDate = promoExpiration
-    * set upsert_price_info_payload.maxCpnQty = maxCpn
-    * set upsert_price_info_payload.cpnNo = cpnNo
-    * set upsert_price_info_payload.untFtrAm = 0
-    * set upsert_price_info_payload.untPrcSizeCd = null
-    * set upsert_price_info_payload.untOvdCd = null
-    * set upsert_price_info_payload.easCd = null
-
-    * def division = upsert_price_info_payload.division
-    * def store = upsert_price_info_payload.store
-    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def division = payloads_array[7].division
+    * def store = payloads_array[7].store
+    * def effective_date = parser.parseDate(payloads_array[7].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def promo_effective_date = parser.parseDate(payloads_array[7].promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def expiration_date = parser.parseDate(payloads_array[7].promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', upsert_price_info_payload)
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[7])
 
     #Get facility id
     * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
@@ -635,15 +519,8 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * def sellBy = sellBy ? sellBy : ''
     * def sellByLowerCase = karate.lowerCase(sellBy)
 
-    #Read and mock the test payload for Pricing Service
-    * def pricing_service_payload = read('classpath:/com/krogerqa/oneppc/data/pricing_service.json')
-    * set pricing_service_payload.filter.itemIds[0] = upc
-    * set pricing_service_payload.filter.division = division
-    * set pricing_service_payload.filter.store = store
-    * set pricing_service_payload.filter.transactionDate = transaction_date
-
     #Produce pricing service call and store Pricing Service response in a variable
-    * def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_service_payload
+    * def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') payloads_array[13]
     * def pricingServiceResponse = pricingServiceCall.response
 
     #Validations of Pricing Service response
