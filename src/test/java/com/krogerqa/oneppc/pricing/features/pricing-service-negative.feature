@@ -21,7 +21,6 @@ Feature: Negative Scenarios fort Azure Pricing Service
       | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703714']  | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent' |
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
-    * print payloads_array
 
   @smoke @regression
   Scenario Outline: NEGATIVE / Validate Pricing Service correctky handles errors whenever we send invalid data in the request. (fields: "transactionDate", "facilityId", "giveAllPrices", "division", "store", "level", "itemIds"
