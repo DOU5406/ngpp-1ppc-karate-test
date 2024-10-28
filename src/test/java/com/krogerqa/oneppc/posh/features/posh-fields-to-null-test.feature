@@ -10,7 +10,7 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
   @regression
   Scenario Outline: Validate that "loyaltyFlag", "labelCode", "promoPrice", "promoNFor", "promoEffectiveDate", "promoExpirationDate", "referencePriceAmt" and "referenceNFor" can be updated to a null value
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = "9988774593002"
     * set upsert_price_info_payload.store = '014'
     * set upsert_price_info_payload.store = '00406'
@@ -151,7 +151,7 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     #Validate of the json message
 
     #Read and mock the second test payload to overwrite the fields to a "null" value
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = "9988774593002"
     * set upsert_price_info_payload.store = '014'
     * set upsert_price_info_payload.store = '00406'
@@ -301,7 +301,7 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
   @regression
   Scenario Outline: Validate that "cpnNo", "untFtrAm", "untPrcSizeCd"untOvdCd", "easCd", "wicFl", "depPluNo", "prcReqFl", "itmReqFl", "newTareCd",  "rstSlsCd" and "fsaFl" can be updated to a null value
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = "9988774593002"
     * set upsert_price_info_payload.store = '014'
     * set upsert_price_info_payload.store = '00406'
@@ -442,7 +442,7 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     #Validate of the json message
 
     #Read and mock the second test payload to overwrite the fields to a "null" value
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = "9988774593002"
     * set upsert_price_info_payload.store = '014'
     * set upsert_price_info_payload.store = '00406'
