@@ -7,7 +7,7 @@ Feature: Negative Scenarios fort Azure Pricing Service
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
-  @smoke1 @regression @pricing
+  @smoke @regression 
   Scenario Outline: NEGATIVE / Validate Pricing Service correctky handles errors whenever we send invalid data in the request. (fields: "transactionDate", "facilityId", "giveAllPrices", "division", "store", "level", "itemIds"
     #Read and mock the test payload
     * def upc = "0019235703717"
@@ -43,7 +43,7 @@ Feature: Negative Scenarios fort Azure Pricing Service
       | 014              | 00406         | 400                 | 2024-01-11                | false                  | stoPLre         | "Bad Request" | "Failed to read HTTP message" | "/price"         | "about:blank" |
 
 
-  @smoke1 @regression @pricing
+  @smoke @regression 
   Scenario: NEGATIVE / Validate Pricing Service correctly handles errors whenever we send an invalid upc in the request.
 
     #Read and mock the test payload for Pricing Service
@@ -56,7 +56,7 @@ Feature: Negative Scenarios fort Azure Pricing Service
     When method Post
     Then status 204
 
-  @smoke1 @regression @pricing
+  @smoke @regression 
   Scenario Outline: NEGATIVE / Validate Pricing service returns a 204 status code if the price requested doesn't exists.
 
     * def upc = "0019235703713"
@@ -90,7 +90,7 @@ Feature: Negative Scenarios fort Azure Pricing Service
       | true          |
       | false         |
 
-  @smoke1 @regression @pricing
+  @smoke @regression 
   Scenario: NEGATIVE/ Validate Pricing service returns a 400 status code with an error message as response if the transactionDate of our payload is earlier than the oldest effective date of the item
 
     #Read and mock the test payload

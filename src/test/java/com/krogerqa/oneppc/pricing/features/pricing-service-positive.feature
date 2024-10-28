@@ -1,4 +1,4 @@
-Feature: Pricing Service (Azure) Automated smoke1 test suite
+Feature: Pricing Service (Azure) Automated smoke test suite
   Background:
     * configure ssl = true
     * def cassandra_utility = Java.type('com.krogerqa.oneppc.utils.CassandraUtility')
@@ -8,7 +8,7 @@ Feature: Pricing Service (Azure) Automated smoke1 test suite
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
 
-  @smoke1 @regression @pricing
+  @smoke @regression 
   Scenario: Validate Pricing service returns the correct information from a POSH regular price for the following properties "Price", "regularNFor", "orderBy", "sellBy".
     #Read and mock the test payload
     * def upc = "0019235703709"
@@ -88,7 +88,7 @@ Feature: Pricing Service (Azure) Automated smoke1 test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke1 @regression @pricing
+  @smoke @regression 
   Scenario: Validate Pricing service returns the correct information from a POSH price with promo for the following properties "Price", "regularNFor", "orderBy", "sellBy".
     #Read and mock the test payload
     * def upc = "0019235703710"
@@ -200,7 +200,7 @@ Feature: Pricing Service (Azure) Automated smoke1 test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke1 @regression @pricing
+  @smoke @regression 
   Scenario: Validate Pricing service returns all active and future prices if we send "true" in the "giveAllPrices" property.
     * def upc = "0019235703711"
     * def new_price = 7.50
@@ -367,7 +367,7 @@ Feature: Pricing Service (Azure) Automated smoke1 test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke1 @regression @pricing
+  @smoke @regression 
   Scenario: Validate Pricing service returns the correct ONLY the current price if we send "false" in the "giveAllPrices" property.
     * def upc = "0019235703712"
     * def new_price = 4.5
@@ -498,7 +498,7 @@ Feature: Pricing Service (Azure) Automated smoke1 test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke1 @regression @pricing
+  @smoke @regression 
   Scenario: Validate Pricing service returns a future regular price if we send a transaction date in the future.
     #Read and mock the test payload
     * def upc = "0019235703715"
@@ -579,7 +579,7 @@ Feature: Pricing Service (Azure) Automated smoke1 test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke1 @regression @pricing
+  @smoke @regression 
   Scenario: Validate Pricing service returns a future promo price if we send a transaction date in the future.
     #Read and mock the test payload
     * def upc = "0019235703716"
