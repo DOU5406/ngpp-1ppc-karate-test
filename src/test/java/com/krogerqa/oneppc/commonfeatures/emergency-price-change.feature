@@ -15,3 +15,4 @@ Feature: emergency price change event
     And request epc_payload
     When method Post
     Then status 200
+    * def epcFlag = 1;

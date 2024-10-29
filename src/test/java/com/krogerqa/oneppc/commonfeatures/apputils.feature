@@ -16,7 +16,6 @@ Feature: application level common utilities
                         var record= [];
                         let timeGap = 0;var payload;
                         var f = calculateFacilityID(item.store,item.division)[0];
-                        console.log(f);
                         return f;
               }
           """
@@ -62,7 +61,6 @@ Feature: application level common utilities
                 (itemattributes) =>
                       {
                         var query ="insert into oneppc.one_ppc_item_attributes (item_id,division,average_weight_per_unit,fc_sell_by,fc_sell_by_override,gtin_14,inactive_flag,modified_ts,order_by,sell_by,unit_of_measure)values("+"'"+itemattributes.upc + "','CORP',"+itemattributes.averageweightperunit+",null,{},'"+itemattributes.upc+"',null,'2024-09-09 19:18:08.000+0000','"+itemattributes.order_by+"','"+itemattributes.sell_by+"','EA');"
-                        console.log(query);
                         var store_prices_resultset = Cassandra_Java.executeQuery(cassandra_session,query);
                       }
                 """
@@ -196,4 +194,211 @@ Feature: application level common utilities
                   {
                       return app_util.query_one_ppc_local_price_coupons_epc_lkp(facility_id,item_id);
                   }
+            """
+
+    * def calculateEPCFields =
+            """
+              function(epcField,eventType,promo_expiration_ts,promo_price_amt,linked_offer_cd,regular_price_amt,regular_nfor_cnt,regular_effective_ts,item_id)
+              {
+                var expectedEpcFieldvalue;
+                console.log("eventType => " + eventType + "expectedEpcFieldvalue => " + expectedEpcFieldvalue + " EpcFieldName => " + epcField);
+                switch(epcField)
+                                 {
+                                    case "epc_promo_expiration_ts":
+                                            if(eventType == "INSERT_REGULAR_WITH_PROMO_DELETE" || eventType == "INSERT_CENTSOFF_BY_LINKED_OFFER" || eventType == "INSERT_REGULAR_BY_LINKED_OFFER" || eventType == "INSERT_REGULAR" || eventType == "INSERT_PROMO")
+                                            {
+                                                expectedEpcFieldvalue = promo_expiration_ts;
+                                            }
+                                            else if(promo_price_amt != "null" || eventType == "INSERT_PERCENTOFF_BY_LINKED_OFFER" || eventType == "INSERT_LINKED_OFFER")
+                                            {
+                                                expectedEpcFieldvalue = app_util.query_one_ppc_local_price_linked_offer_details_lkp("014",linked_offer_cd)[0].expiration_ts;
+                                            }
+                                            else
+                                            {
+                                                expectedEpcFieldvalue = "null";
+                                            }
+                                    break;
+                                    case "epc_regular_price_amt":
+                                            if(eventType == "INSERT_PERCENTOFF_BY_LINKED_OFFER" || eventType == "INSERT_REGULAR_WITH_PROMO_DELETE" || eventType == "INSERT_CENTSOFF_BY_LINKED_OFFER" || eventType == "INSERT_REGULAR_BY_LINKED_OFFER" || eventType == "INSERT_REGULAR" || eventType == "INSERT_PROMO")
+                                            {
+                                                expectedEpcFieldvalue = app_util.one_ppc_local_price_coupons_epc_lkp("14312",item_id)[0].regular_price_amt;
+                                            }
+                                            else
+                                            {
+                                                expectedEpcFieldvalue = "null";
+                                            }
+                                    break;
+                                    case "epc_linked_offer_cd":
+                                            if(_$.promo_price_amt != "null")
+                                            {
+                                                expectedEpcFieldvalue = app_util.query_one_ppc_local_price_linked_offer_details_lkp("014",_$.linked_offer_cd)[0].linked_offer_cd;
+                                            }
+                                            else if(_$.epc_promo_price_amt != "null")
+                                            {
+                                                expectedEpcFieldvalue = app_util.one_ppc_local_price_coupons_epc_lkp("14312",item_id)[0].original_coupon_id.slice(-5);
+                                            }else
+                                            {
+                                                expectedEpcFieldvalue = "null";
+                                            }
+                                    break;
+                                    case "epc_regular_effective_ts":
+                                            if(eventType == "INSERT_PERCENTOFF_BY_LINKED_OFFER" || eventType == "INSERT_REGULAR_WITH_PROMO_DELETE" || eventType == "INSERT_CENTSOFF_BY_LINKED_OFFER" || eventType == "INSERT_REGULAR_BY_LINKED_OFFER" || eventType == "INSERT_REGULAR" || eventType == "INSERT_PROMO")
+                                            {
+                                                expectedEpcFieldvalue = regular_effective_ts;
+                                            }else
+                                            {
+                                                expectedEpcFieldvalue = "null";
+                                            }
+                                    break;
+                                    case "epc_type_txt":
+                                    case "epc_promo_equalized_price_amt":
+                                            displayTemplate = "YellowTag";
+                                    break;
+                                    case "epc_regular_equalized_price_unit":
+                                      displayTemplate = "NewItem";
+                                      break;
+                                    case "epc_promo_equalized_price_denomination":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_regular_equalized_price_denomination":
+                                      displayTemplate = "WhiteTag";
+                                    case "epc_promo_price_amt":
+                                            if(eventType == "INSERT_PERCENTOFF_BY_LINKED_OFFER" || eventType == "INSERT_REGULAR_WITH_PROMO_DELETE" || eventType == "INSERT_CENTSOFF_BY_LINKED_OFFER" || eventType == "INSERT_REGULAR_BY_LINKED_OFFER" || eventType == "INSERT_REGULAR" || eventType == "INSERT_PROMO")
+                                            {
+                                                console.log(app_util.one_ppc_local_price_coupons_epc_lkp("14312",item_id)[0]);
+                                                expectedEpcFieldvalue = app_util.one_ppc_local_price_coupons_epc_lkp("14312",item_id)[0].promo_price_amt;
+                                            }
+                                            else
+                                            {
+                                                expectedEpcFieldvalue = "null";
+                                            }
+                                    case "epc_regular_nfor_cnt":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_loyalty_flg":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_regular_equalized_price_amt":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_promo_effective_ts":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_promo_quantity_limit_vlu":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_promo_nfor_cnt":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_display_template_txt":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_promo_equalized_price_unit":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "event_type_cd":
+                                            if(coupon_type_cd.isEmpty() && epc_type_txt.isEmpty())
+                                            {
+                                                expectedEpcFieldvalue = "STORE_PRICE_FULL_LOAD_EVENT";
+                                            }
+                                            else if(coupon_type_cd == "P" && promo_price_amt != "null" && epc_promo_price_amt == "null")
+                                            {
+                                                expectedEpcFieldvalue = "STORE_PRICE_FULL_LOAD_EVENT";
+                                            }
+                                            else if(coupon_type_cd == "P" && promo_price_amt != "null" && epc_promo_price_amt != "null" && epc_type_txt == "INSERT_LINKED_OFFER")
+                                            {
+                                                expectedEpcFieldvalue = "INSERT_PERCENTOFF_BY_LINKED_OFFER";
+                                            }
+                                            else if(coupon_type_cd == "P" && promo_price_amt != "null" && epc_promo_price_amt != "null" && epc_type_txt == "INSERT_PROMO")
+                                            {
+                                                expectedEpcFieldvalue = "INSERT_PROMO";
+                                            }
+                                            else
+                                            {
+                                                expectedEpcFieldvalue = "null";
+                                            }
+                                    break;
+                                    default:
+                                      expectedEpcFieldvalue = "null";
+                                }
+                 console.log("eventType => " + eventType + "expectedEpcFieldvalue => " + expectedEpcFieldvalue + " EpcFieldName => " + epcField);
+                 return expectedEpcFieldvalue;
+              }
+            """
+
+    * def calculateGenericFields =
+            """
+              function(epcField,coupon_type_cd,epc_promo_price_amt,epc_type_txt,promo_price_amt)
+              {
+                var expectedEpcFieldvalue;
+                console.log(" epcField => " + epcField + " coupon_type_cd => " + coupon_type_cd + " epc_promo_price_amt => " + epc_promo_price_amt + " epc_type_txt => " + epc_type_txt + " promo_price_amt => " + promo_price_amt);
+                switch(epcField)
+                                 {
+                                    case "event_type_cd":
+                                            if(coupon_type_cd.isEmpty() && epc_type_txt.isEmpty())
+                                            {
+                                                expectedEpcFieldvalue = "STORE_PRICE_FULL_LOAD_EVENT";
+                                            }
+                                            else if(coupon_type_cd == "P" && promo_price_amt != "null" && epc_promo_price_amt == "null")
+                                            {
+                                                expectedEpcFieldvalue = "STORE_PRICE_FULL_LOAD_EVENT";
+                                            }
+                                            else if(coupon_type_cd == "P" && promo_price_amt != "null" && epc_promo_price_amt != "null" && epc_type_txt == "INSERT_LINKED_OFFER")
+                                            {
+                                                expectedEpcFieldvalue = "INSERT_PERCENTOFF_BY_LINKED_OFFER";
+                                            }
+                                            else if(coupon_type_cd == "P" && promo_price_amt != "null" && epc_promo_price_amt != "null" && epc_type_txt == "INSERT_PROMO")
+                                            {
+                                                expectedEpcFieldvalue = "INSERT_PROMO";
+                                            }
+                                            else
+                                            {
+                                                expectedEpcFieldvalue = "null";
+                                            }
+                                    break;
+                                    case "epc_type_txt":
+                                    case "epc_promo_equalized_price_amt":
+                                            displayTemplate = "YellowTag";
+                                    break;
+                                    case "epc_regular_equalized_price_unit":
+                                      displayTemplate = "NewItem";
+                                      break;
+                                    case "epc_promo_equalized_price_denomination":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_regular_equalized_price_denomination":
+                                      displayTemplate = "WhiteTag";
+                                    case "epc_promo_price_amt":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_regular_nfor_cnt":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_loyalty_flg":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_regular_equalized_price_amt":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_promo_effective_ts":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_promo_quantity_limit_vlu":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_promo_nfor_cnt":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_display_template_txt":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    case "epc_promo_equalized_price_unit":
+                                      displayTemplate = "WhiteTag";
+                                      break;
+                                    default:
+                                      expectedEpcFieldvalue = "null";
+                                }
+                 console.log(" expectedEpcFieldvalue => " + expectedEpcFieldvalue + " EpcFieldName => " + epcField);
+                 return expectedEpcFieldvalue;
+              }
             """

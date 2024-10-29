@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="c95edd59-5f8e-4294-818b-a4235c42d52a" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/jarRepositories.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/commonfeatures/apputils.feature" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/commonfeatures/apputils.feature" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/expectedpayloads/expected_store_price.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/expectedpayloads/expected_store_price.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/nonposh/epc/features/smoke-tests.feature" beforeDir="false" afterPath="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/nonposh/epc/features/smoke-tests.feature" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="useMavenConfig" value="true" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="ProjectId" id="2nFGh13SsKbD2KaYhnSD7bzI66D" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "WebServerToolWindowFactoryState": "false",
+    "last_opened_file_path": "/Users/DOU3916/GitHub/ngpp-1ppc-karate-test/src/test/java/com/krogerqa/oneppc/expectedpayloads",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/expectedpayloads" />
+      <recent name="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/commonfeatures" />
+      <recent name="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/data" />
+      <recent name="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/commonfeature" />
+    </key>
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/test/java/com/krogerqa/oneppc/nonposh/epc" />
+    </key>
+    <key name="CopyClassDialog.RECENTS_KEY">
+      <recent name="com.krogerqa.oneppc.nonposh" />
+    </key>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="c95edd59-5f8e-4294-818b-a4235c42d52a" name="Changes" comment="" />
+      <created>1728561526030</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1728561526030</updated>
+      <workItem from="1728561528407" duration="4645000" />
+      <workItem from="1728627645614" duration="48238000" />
+      <workItem from="1729176961507" duration="325000" />
+      <workItem from="1729478276574" duration="37656000" />
+      <workItem from="1729844918770" duration="72843000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>
