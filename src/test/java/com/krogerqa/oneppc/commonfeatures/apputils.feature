@@ -24,7 +24,7 @@ Feature: application level common utilities
           """
              (item) => {
                           var payload;
-                          payload = read('classpath:com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json');
+                          payload = read('classpath:com/krogerqa/oneppc/data/upsert_price_info.json');
                           payload.upc = item.upc;
                           payload.division = item.division;
                           payload.store = item.store;
