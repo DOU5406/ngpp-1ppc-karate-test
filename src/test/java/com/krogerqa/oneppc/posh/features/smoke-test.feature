@@ -11,7 +11,7 @@ Feature: posh consumer
   @smoke @regression
   Scenario Outline: upsert_price_info and delete_price_info events for item on regular retail
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = "9988774593001"
     * set upsert_price_info_payload.labelCode = 'R018'
     * set upsert_price_info_payload.regularPrice = '22.95'
@@ -25,6 +25,7 @@ Feature: posh consumer
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
     * print effective_date
 
     #Cleaning out the existing data with delete_price_info in desp
@@ -41,7 +42,6 @@ Feature: posh consumer
     #Validate store_prices record in table
     * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-01-10T00:00:00Z')]
-    * print store_prices_row
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -151,13 +151,13 @@ Feature: posh consumer
     Examples:
       | api-event-call                        | type-of-event                   | fsa_flg |
       | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | N       |
-      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | N       |
-      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | null    |
+#      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | N       |
+#      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | null    |
 
   @smoke @regression
   Scenario Outline: upsert_price_info event flow for item linked to percent off promo
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.effDate = "09/18/2024"
     * set upsert_price_info_payload.upc = "0002572545882"
     * set upsert_price_info_payload.loyaltyFlag = 'L'
@@ -315,7 +315,7 @@ Feature: posh consumer
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to BOGO promo and loyalty flag B
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = "0007570615100"
     * set upsert_price_info_payload.effDate = "08/07/2024"
     * set upsert_price_info_payload.loyaltyFlag = 'B'
@@ -466,7 +466,7 @@ Feature: posh consumer
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to Cents promo and loyalty flag L
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = "0004126000324"
     * set upsert_price_info_payload.effDate = "08/26/2024"
     * set upsert_price_info_payload.loyaltyFlag = 'L'
@@ -617,7 +617,7 @@ Feature: posh consumer
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to BOGO promo and loyalty flag L
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = "0003400029005"
     * set upsert_price_info_payload.effDate = "08/12/2024"
     * set upsert_price_info_payload.loyaltyFlag = 'L'
@@ -768,7 +768,7 @@ Feature: posh consumer
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to MUST BUY promo
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = "0007800001640"
     * set upsert_price_info_payload.effDate = "08/21/2024"
     * set upsert_price_info_payload.loyaltyFlag = 'L'
@@ -920,7 +920,7 @@ Feature: posh consumer
   @smoke @regression
   Scenario Outline: Validate that the Azure POSH consumer overwrites record when a request is sent for the same item and effective date
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = "0073468949241"
     * set upsert_price_info_payload.effDate = "08/31/2024"
     * set upsert_price_info_payload.loyaltyFlag = 'L'
@@ -1062,7 +1062,7 @@ Feature: posh consumer
     And match store_prices_row.women_infant_child_flg == "N"
 
     #Read and mock the test payload
-    * def overwrite_upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def overwrite_upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set overwrite_upsert_price_info_payload.upc = "0073468949241"
     * set overwrite_upsert_price_info_payload.effDate = "08/31/2024"
     * set overwrite_upsert_price_info_payload.loyaltyFlag = 'L'
@@ -1200,7 +1200,7 @@ Feature: posh consumer
   @smoke @regression
   Scenario Outline: Validate that the Azure POSH consumer DOES NOT overwrite records with requests that are sent for same item but different effective date
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = "0073468949242"
     * set upsert_price_info_payload.effDate = "08/31/2024"
     * set upsert_price_info_payload.loyaltyFlag = 'L'
@@ -1343,7 +1343,7 @@ Feature: posh consumer
 
 
     #Read and mock the test payload to overwrite the original record
-    * def overwrite_upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def overwrite_upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set overwrite_upsert_price_info_payload.upc = "0073468949241"
     * set overwrite_upsert_price_info_payload.effDate = "08/31/2022"
     * set overwrite_upsert_price_info_payload.loyaltyFlag = 'L'

@@ -14,7 +14,7 @@ public class SmokeTestRunner extends BaseTestRunner {
     public void runFeatures() {
         Results results = Runner.path("classpath:/com/krogerqa/oneppc/nonposh/")
                 .outputJunitXml(true)
-                .outputHtmlReport(false)
+                .outputHtmlReport(true)
                 .outputCucumberJson(true)
                 .tags("@smoke", "~@maintenance")
                 .parallel(threadCount);

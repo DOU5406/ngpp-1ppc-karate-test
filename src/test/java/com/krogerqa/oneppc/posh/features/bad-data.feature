@@ -11,7 +11,7 @@ Feature: posh consumer
   @regression
   Scenario: upsert_price_info event with invalid item_id into pos bad data
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = '998877459300'
     * set upsert_price_info_payload.effDate = '01/10/2024'
     * set upsert_price_info_payload.orderBy = 'Unit'
@@ -93,7 +93,7 @@ Feature: posh consumer
   Scenario Outline: Send a payload with a referenceNfor with zero value
 
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = '0073468949234'
     * set upsert_price_info_payload.effDate = '08/31/2024'
     * set upsert_price_info_payload.labelCode = 'PFS1'
@@ -134,7 +134,7 @@ Feature: posh consumer
   Scenario Outline: Validate that DESP consumer returns an error whenever we send an invalid data type in the new parameter "referenceNfor"
 
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = '0073468949231'
     * set upsert_price_info_payload.effDate = '08/31/2024'
     * set upsert_price_info_payload.labelCode = 'PFS1'
@@ -172,7 +172,7 @@ Feature: posh consumer
   Scenario Outline: Send a null promoExpirationDate
 
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = '0073468949232'
     * set upsert_price_info_payload.effDate = '08/31/2024'
     * set upsert_price_info_payload.labelCode = 'PFS1'
@@ -218,7 +218,7 @@ Feature: posh consumer
   Scenario Outline: Validate DESP consumer is no longer accepting payloads with the "expDate" field in them.
 
     #Read and mock the test payload
-    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info_regular_retail_only.json')
+    * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = '0073468949225'
     * set upsert_price_info_payload.effDate = '08/31/2024'
     * set upsert_price_info_payload.labelCode = 'PFS1'
