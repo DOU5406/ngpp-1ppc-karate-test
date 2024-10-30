@@ -1,4 +1,11 @@
 Feature: Validate fields in the Azure POSH can be updated to a null value
+  Background:
+    * configure ssl = true
+    * def cassandra_utility = Java.type('com.krogerqa.oneppc.utils.CassandraUtility')
+    * def cassandra_session = cassandra_utility.getCassandraSession( cassandra_db_host, 9042, cassandra_db_name,  cassandra_db_user,  cassandra_db_password )
+    * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
+    * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
+    * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
   @regression
   Scenario Outline: Validate that "loyaltyFlag", "labelCode", "promoPrice", "promoNFor", "promoEffectiveDate", "promoExpirationDate", "referencePriceAmt" and "referenceNFor" can be updated to a null value
