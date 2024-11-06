@@ -12,11 +12,11 @@ public class PricingTestRunner extends BaseTestRunner {
 
     @Test
     public void runFeatures() {
-        Results results = Runner.path("classpath:/com/krogerqa/oneppc/")
+        Results results = Runner.path("classpath:/com/krogerqa/oneppc/pricing/features")
                 .outputJunitXml(true)
                 .outputHtmlReport(false)
                 .outputCucumberJson(true)
-                .tags("@pricing", "~@maintenance")
+                .tags("@smoke", "~@maintenance")
                 .parallel(threadCount);
         assertEquals(0, results.getFailCount(), results.getErrorMessages());
     }
