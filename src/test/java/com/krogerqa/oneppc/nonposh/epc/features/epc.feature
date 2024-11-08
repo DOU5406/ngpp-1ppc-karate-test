@@ -1,0 +1,14 @@
+Feature: Pricing Service call
+
+  Background:
+    * configure ssl = true
+
+  Scenario: Produce epc call
+    Given url epc_producer_host
+    And header Content-Type = 'application/json'
+    * def epc_payload = __arg
+    And request epc_payload
+    When method Get
+    Then status 200
+    * def responseData = response
+    * def pricingResponse = { response: responseData }
