@@ -13,7 +13,8 @@ function fn() {
     if (env === 'stage') {
 
         config.desp_producer_host = 'https://ngpp-1ppc-desp-utils.oneppc-stage.kpsazc.dgtl.kroger.com/'
-        config.epc_producer_host = 'https://ngpp-1ppc-support-metrics-stage.oneppc.rch-cdc-axnonprod.kroger.com/'
+        config.pricing_service_host = 'https://ngpp-1ppc-pricing-service.oneppc-stage.kpsazc.dgtl.kroger.com/price'
+        config.epc_producer_host = 'https://ngpp-1ppc-support-metrics-stage.oneppc.rch-cdc-axnonprod.kroger.com/epcProducer'
         config.cassandra_db_host = 'lcasoneppc201.kroger.com'
         config.cassandra_db_user = 'oneppc_stagesvc'
         config.cassandra_db_password = 'C6Za8fAx'
