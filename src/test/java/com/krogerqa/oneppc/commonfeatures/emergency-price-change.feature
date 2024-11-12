@@ -11,8 +11,6 @@ Feature: emergency price change event
     Given url epc_producer_host + 'epcProducer'
     And header Content-Type = 'application/json'
     * def epc_payload = __arg
-#    * set upsert_price_info_payload.eventHeader.time = current_timestamp
     And request epc_payload
     When method Post
     Then status 200
-    * def epcFlag = 1;

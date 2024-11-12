@@ -201,7 +201,6 @@ Feature: application level common utilities
               function(epcField,eventType,promo_expiration_ts,promo_price_amt,linked_offer_cd,regular_price_amt,regular_nfor_cnt,regular_effective_ts,item_id)
               {
                 var expectedEpcFieldvalue;
-                console.log("eventType => " + eventType + "expectedEpcFieldvalue => " + expectedEpcFieldvalue + " EpcFieldName => " + epcField);
                 switch(epcField)
                                  {
                                     case "epc_promo_expiration_ts":
@@ -265,7 +264,6 @@ Feature: application level common utilities
                                     case "epc_promo_price_amt":
                                             if(eventType == "INSERT_PERCENTOFF_BY_LINKED_OFFER" || eventType == "INSERT_REGULAR_WITH_PROMO_DELETE" || eventType == "INSERT_CENTSOFF_BY_LINKED_OFFER" || eventType == "INSERT_REGULAR_BY_LINKED_OFFER" || eventType == "INSERT_REGULAR" || eventType == "INSERT_PROMO")
                                             {
-                                                console.log(app_util.one_ppc_local_price_coupons_epc_lkp("14312",item_id)[0]);
                                                 expectedEpcFieldvalue = app_util.one_ppc_local_price_coupons_epc_lkp("14312",item_id)[0].promo_price_amt;
                                             }
                                             else
@@ -402,3 +400,13 @@ Feature: application level common utilities
                  return expectedEpcFieldvalue;
               }
             """
+
+    * def calculateEpcPromoPriceAmt =
+      """
+        function(percentOffItems,epc_regular_price_amt)
+        {
+          var calculated_epc_promo_price
+          calculated_epc_promo_price = (percentOffItems != null) ? epc_regular_price_amt - (epc_regular_price_amt * percentOffItems) : 0
+          return Number(calculated_epc_promo_price.toString().slice(0, 4))
+        }
+      """
