@@ -32,9 +32,10 @@ Feature: Positive test cases for EPC
       | 'DELETE_PROMO'                      | '#notpresent'   | '014'         | '00406'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '2024103100007'  | '0010000018372' | '#notpresent'   | '#notpresent'  | '#notpresent'              |
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
-
+* print payloads_array
   @smoke @regression
   Scenario: Validate event type "INSERT_REGULAR" is working as expected.
+    * print payloads_array[0]
     * def upc = '2024103100000'
     * def division = payloads_array[0].division
     * def store = payloads_array[0].store

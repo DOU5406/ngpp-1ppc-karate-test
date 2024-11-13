@@ -34,7 +34,7 @@ Feature: Negative test cases for EPC
 
   @smoke @regression
   Scenario: Validate 'INSERT_PERCENTOFF_BY_LINKED_OFFER' is not applied to the item in case we didn't send an 'INSERT_LINKED_OFFER' event before it.
-
+    * print payloads_array
     * def upc = '2024110500000'
     * def division = payloads_array[0].division
     * def store = payloads_array[0].store
