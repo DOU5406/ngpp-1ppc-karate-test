@@ -43,7 +43,7 @@ Feature: expected store price schema validation
     * match store_price.promo_expiration_ts == store_price.promo_expiration_ts != "null" ? parser.parseDate(generatedPayload.promoExpirationDate,"MM/dd/yyyy","yyyy-MM-dd").concat("T04:59:59.999Z") : "null"
     * match store_price.epc_promo_equalized_price_denomination == store_price.event_type_cd != "STORE_PRICE_FULL_LOAD_EVENT" ? store_price.promo_equalized_price_denomination : "null"
     * match store_price.epc_regular_equalized_price_denomination == store_price.event_type_cd != "STORE_PRICE_FULL_LOAD_EVENT" ? store_price.regular_equalized_price_denomination : "null"
-    * match store_price.regular_equalized_price_unit == "PER GALLON"
+    * match store_price.regular_equalized_price_unit == "PER OUNCE"
     * match store_price.regular_effective_ts == store_price.effective_date
     * match store_price.label_cd == generatedPayload.labelCode
     * match store_price.epc_promo_price_amt == store_price.event_type_cd != "STORE_PRICE_FULL_LOAD_EVENT" ? app_util.calculateEpcPromoPriceAmt(epc.emergencyPriceChanges[0].percentOffItems,store_price.epc_regular_price_amt) : "null"
@@ -75,7 +75,7 @@ Feature: expected store price schema validation
     * match store_price.unit_per_cd == generatedPayload.untOvdCd
     * match store_price.epc_promo_default_description == "null"
     * match store_price.promo_effective_ts == store_price.linked_offer_cd.isEmpty() ? "null" : store_price.effective_date
-    * match store_price.electronic_article_surveillance_cd == "null"
+    * match store_price.electronic_article_surveillance_cd == generatedPayload.easCd
     * match store_price.buy_qty == store_price.linked_offer_cd.isEmpty() ? "null" : app_util.query_one_ppc_local_price_linked_offer_details_lkp("014",store_price.linked_offer_cd)[0].buy_qty
     * match store_price.pct_off_vlu == (store_price.linked_offer_cd.isEmpty() == false && store_price.event_type_cd == "STORE_PRICE_FULL_LOAD_EVENT") ? app_util.query_one_ppc_local_price_linked_offer_details_lkp("014",store_price.linked_offer_cd)[0].pct_off_vlu : store_price.event_type_cd != "STORE_PRICE_FULL_LOAD_EVENT" ? (epc.emergencyPriceChanges[0].percentOffItems)*100 : 0
     * match store_price.item_id == generatedPayload.upc
@@ -93,7 +93,7 @@ Feature: expected store price schema validation
     * match store_price.reference_price_amt == Number(generatedPayload.referencePriceAmt)
     * match store_price.upc_type == generatedPayload.upcType
     * match store_price.promo_equivalized_unit_price == "null"
-    * match store_price.promo_equalized_price_unit == store_price.epc_type_txt.isEmpty() ? "null" : "PER GALLON"
+    * match store_price.promo_equalized_price_unit == store_price.epc_type_txt.isEmpty() ? "null" : "PER OUNCE"
     * match store_price.epc_display_template_txt == store_price.event_type_cd != "STORE_PRICE_FULL_LOAD_EVENT" ? app_util.calculate_display_template_txt(store_price.epc_loyalty_flg,store_price.epc_promo_nfor_cnt,store_price.epc_promo_price_amt,store_price.label_cd,store_price.reference_price_amt) : "null"
     * match store_price.epc_promo_equalized_price_unit == store_price.event_type_cd != "STORE_PRICE_FULL_LOAD_EVENT" ? store_price.promo_equalized_price_unit : "null"
     * match store_price.reduced_price_amt == store_price.linked_offer_cd.isEmpty() ? 0 : app_util.query_one_ppc_local_price_linked_offer_details_lkp("014",store_price.linked_offer_cd)[0].reduced_price_amt
