@@ -52,6 +52,7 @@ Feature: application level common utilities
                           payload.prcReqFl = (item.newTareCd != null) ? item.newTareCd : '0';
                           payload.rstSlsCd = (item.rstSlsCd != null) ? item.rstSlsCd : '00';
                           payload.fsaFl = (item.fsaFl != null) ? item.fsaFl : 'N';
+                          payload.referenceNFor = item.referenceNFor;
                           return payload;
                       }
           """

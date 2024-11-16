@@ -34,5 +34,6 @@
   "rstSlsCd": "00",
   "fsaFl": "N",
   "referencePriceAmt": '#(referencePriceAmt)',
+  "referenceNFor": '#(referenceNFor)',
   "upcType": "BASE"
 }

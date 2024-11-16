@@ -34,7 +34,7 @@ Feature: expected store price schema validation
     * match store_price.coupon_type_cd == store_price.linked_offer_cd.isEmpty() ? "" : app_util.query_one_ppc_local_price_linked_offer_details_lkp("014",store_price.linked_offer_cd)[0].coupon_type_cd
     * match store_price.default_promo_desc == "null"
     * match store_price.e_vic_flag == "null"
-    * match store_price.reference_nfor_cnt == "null"
+    * match store_price.reference_nfor_cnt == Number(generatedPayload.referenceNFor)
     * match store_price.epc_regular_expiration_ts == "null"
     * match store_price.weight_regular_price_required_flg == "null"
     * match store_price.epc_regular_equalized_price_unit == store_price.event_type_cd != "STORE_PRICE_FULL_LOAD_EVENT" ? store_price.regular_equalized_price_unit : "null"
