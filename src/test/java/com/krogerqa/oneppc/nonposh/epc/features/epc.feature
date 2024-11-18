@@ -4,7 +4,7 @@ Feature: Pricing Service call
     * configure ssl = true
 
   Scenario: Produce epc call
-    Given url epc_producer_host
+    Given url epc_producer_host + 'epcProducer'
     And header Content-Type = 'application/json'
     * def epc_payload = __arg
     And request epc_payload
