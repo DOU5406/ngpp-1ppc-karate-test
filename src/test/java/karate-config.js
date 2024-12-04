@@ -24,6 +24,8 @@ function fn() {
         config.microsoft_sql_db_password = karate.properties['karate.msqlserver_password']
     }
 
+    config.desp_consumer = karate.callSingle('classpath:com/krogerqa/oneppc/common/desp-consumer.feature').desp_consumer;
+
     // don't waste time waiting for a connection or if servers don't respond within 5 seconds
     karate.configure('connectTimeout', 5000);
     karate.configure('readTimeout', 5000);
