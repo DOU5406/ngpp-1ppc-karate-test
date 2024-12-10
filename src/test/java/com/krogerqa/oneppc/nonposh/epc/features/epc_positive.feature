@@ -231,7 +231,7 @@ Feature: Positive test cases for EPC
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression @maintenance
+  @smoke @regression
   Scenario: Validate event type "INSERT_CENTSOFF_BY_LINKED_OFFER" is working as expected.
 
     * def upc = '2024103100003'
@@ -308,7 +308,7 @@ Feature: Positive test cases for EPC
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression @maintenance
+  @smoke @regression
   Scenario: Validate event type "INSERT_PERCENTOFF_BY_LINKED_OFFER" is working as expected.
 
     * def upc = '2024103100004'
@@ -385,7 +385,7 @@ Feature: Positive test cases for EPC
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression @maintenance
+  @smoke @regression
   Scenario: Validate event type "INSERT_REGULAR_BY_LINKED_OFFER" is working as expected.
     * def upc = '2024103100005'
     * def division = payloads_array[12].division
