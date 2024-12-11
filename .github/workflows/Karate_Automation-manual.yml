@@ -35,10 +35,10 @@ jobs:
     name: Karate Test Env:${{ github.event.inputs.env }} Group:${{ github.event.inputs.groups }}
     runs-on: [ gen3-central ]
     container:
-      image: krogertechnology-docker-remote.jfrog.io/maven:3.8.2-jdk-11
+      image: docker-remote.artifactory-edge.kroger.com/maven:3.8.2-jdk-11
       credentials:
-        username: ${{env.ARTIFACTORY_EDGE_USERNAME_REF}}
-        password: ${{env.ARTIFACTORY_EDGE_TOKEN_REF}}
+        username: ${{ env.ARTIFACTORY_EDGE_USERNAME_REF }}
+        password: ${{ env.ARTIFACTORY_EDGE_TOKEN_REF }}
     steps:
       - name: checkout code
         uses: actions/checkout@v2
