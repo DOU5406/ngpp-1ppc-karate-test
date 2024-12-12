@@ -641,7 +641,7 @@ Feature: non posh consumer
   Scenario: 3R3Item-Upsert Price Info-DELETE_PROMO-Validate Pricing Service
 
 #  1.Generate Test Data (Array of Json Object of test data )-> test data json array
-  # Test Insert Regular over an UPSERT event is stored correctly
+  # Test Insert Regular over an DELETE_PROMO event is stored correctly
     * table events
       | event               | upc             | division | store   | regularPrice | regularNFor|promoPrice|promoNFor|maxCpnQty| cpnNo          |referencePriceAmt| loyaltyFlag| labelCode| untFtrAm| untPrcSizeCd| untOvdCd | referenceNFor | easCd| promoEffectiveDate                                                                | promoExpirationDate                                                                | effDate                                                                            | itemId        | linkedOffer  | percentOffItems | centsOffAmount | timestamp    |
       | 'UPSERT_PRICE_INFO' | '6997493844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
@@ -670,7 +670,7 @@ Feature: non posh consumer
 
     * def epc = read('classpath:com/krogerqa/oneppc/data/epc.json')
     * karate.map(list_of_items_attribute,app_util.insert_one_ppc_item_attributes)
-#    * def generatedPayloads = karate.map(list_of_items,app_util.createNRecordsForNItems)
+
     * def generatedPayloads = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
     * print generatedPayloads
     # cleaning 1ppc local price table
@@ -696,6 +696,419 @@ Feature: non posh consumer
       |'6997493844806'   |'014'        |'00383'  |1          |5           |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_REGULAR'|
       |'7997493844806'   |'014'        |'00383'  |1          |5           |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_REGULAR'|
       |'8997493844806'   |'014'        |'00383'  |1          |5           |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_REGULAR'|
+    * print emergencyPriceChange
+    * def epc = read('classpath:com/krogerqa/oneppc/data/epc.json')
+    * print epc
+    * testUtility.sleep(15)
+    * karate.call('classpath:com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature', epc)
+    * testUtility.sleep(15)
+    * def one_ppc_store_pricess = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_pricess = karate.distinct(one_ppc_store_pricess).flat()
+    * print final_one_ppc_store_pricess
+    * print generatedPayloads
+    * final_one_ppc_store_pricess.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+
+
+  @smoke @regression
+  Scenario: 3R3Item-Upsert Price Info-DELETE_PROMO-INSERT_PROMO-Validate Pricing Service
+
+    #  1.Generate Test Data (Array of Json Object of test data )-> test data json array
+    # Test 10 - Insert Promo over an EPC Delete event
+    * table events
+      | event               | upc             | division | store   | regularPrice | regularNFor|promoPrice|promoNFor|maxCpnQty| cpnNo          |referencePriceAmt| loyaltyFlag| labelCode| untFtrAm| untPrcSizeCd| untOvdCd | referenceNFor | easCd| promoEffectiveDate                                                                | promoExpirationDate                                                                | effDate                                                                            | itemId        | linkedOffer  | percentOffItems | centsOffAmount | timestamp    |
+      | 'UPSERT_PRICE_INFO' | '6997494844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '6997494844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '6997494844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997494844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997494844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997494844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997494844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997494844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997494844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+
+    * table list_of_items_attribute
+      |upc            |order_by|sell_by  |averageweightperunit|
+      |'6997494844806'|'Unit'  |'Unit'   |'1'                 |
+      |'7997494844806'|'Unit'  |'Unit'   |'1'                 |
+      |'8997494844806'|'Unit'  |'Unit'   |'1'                 |
+
+    * table emergencyPriceChange
+      |itemId            |division     |store |timestamp                         |eventType     |
+      |'6997494844806'   |'00383'      |'014' |parser.getDate("MM/dd/yyyy","UTC")|'DELETE_PROMO'|
+      |'7997494844806'   |'00383'      |'014' |parser.getDate("MM/dd/yyyy","UTC")|'DELETE_PROMO'|
+      |'8997494844806'   |'00383'      |'014' |parser.getDate("MM/dd/yyyy","UTC")|'DELETE_PROMO'|
+
+    * print emergencyPriceChange
+
+    * def epc = read('classpath:com/krogerqa/oneppc/data/epc.json')
+    * karate.map(list_of_items_attribute,app_util.insert_one_ppc_item_attributes)
+
+    * def generatedPayloads = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * print generatedPayloads
+    # cleaning 1ppc local price table
+    * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/delete-prices-info.feature', {"upc": payload.upc, "division": payload.division, "store": payload.store}))
+    #  2.Post a An event (Upsert Price Info)
+    * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/upsert-price-info.feature', payload))
+    #  3.Extract the Created Data In DB In The JSON Array -> database json array
+
+    * def one_ppc_store_prices = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_prices = karate.distinct(one_ppc_store_prices).flat()
+    * print final_one_ppc_store_prices
+    * final_one_ppc_store_prices.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+    * print epc
+    * karate.call('classpath:com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature', epc)
+    * def one_ppc_store_pricess = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_pricess = karate.distinct(one_ppc_store_pricess).flat()
+    * print final_one_ppc_store_pricess
+    * print generatedPayloads
+    * final_one_ppc_store_pricess.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+
+    * table emergencyPriceChange
+      |itemId            |division     |store    |promoPrice   |promoNFor          |promoExpirationDate                                                                |linkedOffer  |timestamp                         |eventType     |
+      |'6997494844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+      |'7997494844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+      |'8997494844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+    * print emergencyPriceChange
+    * def epc = read('classpath:com/krogerqa/oneppc/data/epc.json')
+    * print epc
+    * testUtility.sleep(15)
+    * karate.call('classpath:com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature', epc)
+    * testUtility.sleep(15)
+    * def one_ppc_store_pricess = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_pricess = karate.distinct(one_ppc_store_pricess).flat()
+    * print final_one_ppc_store_pricess
+    * print generatedPayloads
+    * final_one_ppc_store_pricess.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+
+  @smoke @regression
+  Scenario: 3R3Item-Upsert Price Info-INSERT_LINKED_OFFER-INSERT_PROMO-Validate Pricing Service
+
+    #  1.Generate Test Data (Array of Json Object of test data )-> test data json array
+    # Test 9 - Insert Promo over an Insert Linked Offer event
+    * table events
+      | event               | upc             | division | store   | regularPrice | regularNFor|promoPrice|promoNFor|maxCpnQty| cpnNo          |referencePriceAmt| loyaltyFlag| labelCode| untFtrAm| untPrcSizeCd| untOvdCd | referenceNFor | easCd| promoEffectiveDate                                                                | promoExpirationDate                                                                | effDate                                                                            | itemId        | linkedOffer  | percentOffItems | centsOffAmount | timestamp    |
+      | 'UPSERT_PRICE_INFO' | '6997495844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '6997495844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '6997495844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997495844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997495844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997495844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997495844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997495844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997495844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+
+    * table list_of_items_attribute
+      |upc            |order_by|sell_by  |averageweightperunit|
+      |'6997495844806'|'Unit'  |'Unit'   |'1'                 |
+      |'7997495844806'|'Unit'  |'Unit'   |'1'                 |
+      |'8997495844806'|'Unit'  |'Unit'   |'1'                 |
+
+    * table emergencyPriceChange
+      |itemId            |linkedOffer  |store    |division  |eventType                 |timestamp                         |
+      |'6997495844806'   |'10375'      |'00383'  |'014'     |'INSERT_LINKED_OFFER'     |parser.getDate("MM/dd/yyyy","UTC")|
+      |'7997495844806'   |'10375'      |'00383'  |'014'     |'INSERT_LINKED_OFFER'     |parser.getDate("MM/dd/yyyy","UTC")|
+      |'8997495844806'   |'10375'      |'00383'  |'014'     |'INSERT_LINKED_OFFER'     |parser.getDate("MM/dd/yyyy","UTC")|
+
+    * print emergencyPriceChange
+
+    * def epc = read('classpath:com/krogerqa/oneppc/data/epc.json')
+    * karate.map(list_of_items_attribute,app_util.insert_one_ppc_item_attributes)
+
+    * def generatedPayloads = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * print generatedPayloads
+    # cleaning 1ppc local price table
+    * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/delete-prices-info.feature', {"upc": payload.upc, "division": payload.division, "store": payload.store}))
+    #  2.Post a An event (Upsert Price Info)
+    * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/upsert-price-info.feature', payload))
+    #  3.Extract the Created Data In DB In The JSON Array -> database json array
+
+    * def one_ppc_store_prices = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_prices = karate.distinct(one_ppc_store_prices).flat()
+    * print final_one_ppc_store_prices
+    * final_one_ppc_store_prices.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+    * print epc
+    * karate.call('classpath:com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature', epc)
+    * def one_ppc_store_pricess = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_pricess = karate.distinct(one_ppc_store_pricess).flat()
+    * print final_one_ppc_store_pricess
+    * print generatedPayloads
+    * final_one_ppc_store_pricess.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+
+    * table emergencyPriceChange
+      |itemId            |division     |store    |promoPrice   |promoNFor          |promoExpirationDate                                                                |linkedOffer  |timestamp                         |eventType     |
+      |'6997495844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+      |'7997495844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+      |'8997495844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+    * print emergencyPriceChange
+    * def epc = read('classpath:com/krogerqa/oneppc/data/epc.json')
+    * print epc
+    * testUtility.sleep(15)
+    * karate.call('classpath:com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature', epc)
+    * testUtility.sleep(15)
+    * def one_ppc_store_pricess = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_pricess = karate.distinct(one_ppc_store_pricess).flat()
+    * print final_one_ppc_store_pricess
+    * print generatedPayloads
+    * final_one_ppc_store_pricess.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+
+  @smoke @regression
+  Scenario: 3R3Item-Upsert Price Info-INSERT_PROMO-INSERT_PROMO-Validate Pricing Service
+
+    #  1.Generate Test Data (Array of Json Object of test data )-> test data json array
+    # Test 8 - Insert Promo over an Insert Promo event
+    * table events
+      | event               | upc             | division | store   | regularPrice | regularNFor|promoPrice|promoNFor|maxCpnQty| cpnNo          |referencePriceAmt| loyaltyFlag| labelCode| untFtrAm| untPrcSizeCd| untOvdCd | referenceNFor | easCd| promoEffectiveDate                                                                | promoExpirationDate                                                                | effDate                                                                            | itemId        | linkedOffer  | percentOffItems | centsOffAmount | timestamp    |
+      | 'UPSERT_PRICE_INFO' | '6997496844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '6997496844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '6997496844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997496844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997496844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997496844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997496844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997496844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997496844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+
+    * table list_of_items_attribute
+      |upc            |order_by|sell_by  |averageweightperunit|
+      |'6997496844806'|'Unit'  |'Unit'   |'1'                 |
+      |'7997496844806'|'Unit'  |'Unit'   |'1'                 |
+      |'8997496844806'|'Unit'  |'Unit'   |'1'                 |
+
+    * table emergencyPriceChange
+      |itemId            |division     |store    |promoPrice   |promoNFor          |promoExpirationDate                                                                |linkedOffer  |timestamp                         |eventType     |
+      |'6997496844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+      |'7997496844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+      |'8997496844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+
+    * print emergencyPriceChange
+
+    * def epc = read('classpath:com/krogerqa/oneppc/data/epc.json')
+    * karate.map(list_of_items_attribute,app_util.insert_one_ppc_item_attributes)
+
+    * def generatedPayloads = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * print generatedPayloads
+    # cleaning 1ppc local price table
+    * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/delete-prices-info.feature', {"upc": payload.upc, "division": payload.division, "store": payload.store}))
+    #  2.Post a An event (Upsert Price Info)
+    * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/upsert-price-info.feature', payload))
+    #  3.Extract the Created Data In DB In The JSON Array -> database json array
+
+    * def one_ppc_store_prices = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_prices = karate.distinct(one_ppc_store_prices).flat()
+    * print final_one_ppc_store_prices
+    * final_one_ppc_store_prices.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+    * print epc
+    * karate.call('classpath:com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature', epc)
+    * def one_ppc_store_pricess = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_pricess = karate.distinct(one_ppc_store_pricess).flat()
+    * print final_one_ppc_store_pricess
+    * print generatedPayloads
+    * final_one_ppc_store_pricess.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+
+    * table emergencyPriceChange
+      |itemId            |division     |store    |promoPrice   |promoNFor          |promoExpirationDate                                                                |linkedOffer  |timestamp                         |eventType     |
+      |'6997496844806'   |'014'        |'00383'  |30           |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+      |'7997496844806'   |'014'        |'00383'  |30           |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+      |'8997496844806'   |'014'        |'00383'  |30           |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+
+    * print emergencyPriceChange
+    * def epc = read('classpath:com/krogerqa/oneppc/data/epc.json')
+    * print epc
+    * testUtility.sleep(15)
+    * karate.call('classpath:com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature', epc)
+    * testUtility.sleep(15)
+    * def one_ppc_store_pricess = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_pricess = karate.distinct(one_ppc_store_pricess).flat()
+    * print final_one_ppc_store_pricess
+    * print generatedPayloads
+    * final_one_ppc_store_pricess.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+
+  @smoke @regression
+  Scenario: 3R3Item-Upsert Price Info-INSERT_REGULAR-INSERT_PROMO-Validate Pricing Service
+
+    #  1.Generate Test Data (Array of Json Object of test data )-> test data json array
+    # Test 7 - Insert Promo over an Insert Regular event
+    * table events
+      | event               | upc             | division | store   | regularPrice | regularNFor|promoPrice|promoNFor|maxCpnQty| cpnNo          |referencePriceAmt| loyaltyFlag| labelCode| untFtrAm| untPrcSizeCd| untOvdCd | referenceNFor | easCd| promoEffectiveDate                                                                | promoExpirationDate                                                                | effDate                                                                            | itemId        | linkedOffer  | percentOffItems | centsOffAmount | timestamp    |
+      | 'UPSERT_PRICE_INFO' | '6997497844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '6997497844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '6997497844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997497844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997497844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997497844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997497844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997497844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997497844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+
+    * table list_of_items_attribute
+      |upc            |order_by|sell_by  |averageweightperunit|
+      |'6997497844806'|'Unit'  |'Unit'   |'1'                 |
+      |'7997497844806'|'Unit'  |'Unit'   |'1'                 |
+      |'8997497844806'|'Unit'  |'Unit'   |'1'                 |
+
+    * table emergencyPriceChange
+      |itemId            |store        |division |regularNFor|regularPrice|timestamp                         |eventType       |
+      |'6997497844806'   |'014'        |'00383'  |1          |5           |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_REGULAR'|
+      |'7997497844806'   |'014'        |'00383'  |1          |5           |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_REGULAR'|
+      |'8997497844806'   |'014'        |'00383'  |1          |5           |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_REGULAR'|
+
+    * print emergencyPriceChange
+
+    * def epc = read('classpath:com/krogerqa/oneppc/data/epc.json')
+    * karate.map(list_of_items_attribute,app_util.insert_one_ppc_item_attributes)
+
+    * def generatedPayloads = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * print generatedPayloads
+    # cleaning 1ppc local price table
+    * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/delete-prices-info.feature', {"upc": payload.upc, "division": payload.division, "store": payload.store}))
+    #  2.Post a An event (Upsert Price Info)
+    * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/upsert-price-info.feature', payload))
+    #  3.Extract the Created Data In DB In The JSON Array -> database json array
+
+    * def one_ppc_store_prices = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_prices = karate.distinct(one_ppc_store_prices).flat()
+    * print final_one_ppc_store_prices
+    * final_one_ppc_store_prices.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+    * print epc
+    * karate.call('classpath:com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature', epc)
+    * def one_ppc_store_pricess = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_pricess = karate.distinct(one_ppc_store_pricess).flat()
+    * print final_one_ppc_store_pricess
+    * print generatedPayloads
+    * final_one_ppc_store_pricess.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+
+    * table emergencyPriceChange
+      |itemId            |division     |store    |promoPrice   |promoNFor          |promoExpirationDate                                                                |linkedOffer  |timestamp                         |eventType     |
+      |'6997497844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+      |'7997497844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+      |'8997497844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+
+    * print emergencyPriceChange
+    * def epc = read('classpath:com/krogerqa/oneppc/data/epc.json')
+    * print epc
+    * testUtility.sleep(15)
+    * karate.call('classpath:com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature', epc)
+    * testUtility.sleep(15)
+    * def one_ppc_store_pricess = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_pricess = karate.distinct(one_ppc_store_pricess).flat()
+    * print final_one_ppc_store_pricess
+    * print generatedPayloads
+    * final_one_ppc_store_pricess.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+
+  @smoke @regression
+  Scenario: 3R3Item-Upsert Price Info-INSERT_REGULAR-INSERT_PROMO-Validate Pricing Service
+
+    #  1.Generate Test Data (Array of Json Object of test data )-> test data json array
+    # Test 6 - Insert Promo over an UPSERT event
+    * table events
+      | event               | upc             | division | store   | regularPrice | regularNFor|promoPrice|promoNFor|maxCpnQty| cpnNo          |referencePriceAmt| loyaltyFlag| labelCode| untFtrAm| untPrcSizeCd| untOvdCd | referenceNFor | easCd| promoEffectiveDate                                                                | promoExpirationDate                                                                | effDate                                                                            | itemId        | linkedOffer  | percentOffItems | centsOffAmount | timestamp    |
+      | 'UPSERT_PRICE_INFO' | '6997498844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '6997498844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '6997498844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997498844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997498844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997498844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997498844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997498844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997498844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+
+    * table list_of_items_attribute
+      |upc            |order_by|sell_by  |averageweightperunit|
+      |'6997498844806'|'Unit'  |'Unit'   |'1'                 |
+      |'7997498844806'|'Unit'  |'Unit'   |'1'                 |
+      |'8997498844806'|'Unit'  |'Unit'   |'1'                 |
+
+    * table emergencyPriceChange
+      |itemId            |division     |store    |promoPrice   |promoNFor          |promoExpirationDate                                                                |linkedOffer  |timestamp                         |eventType     |
+      |'6997498844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+      |'7997498844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+      |'8997498844806'   |'014'        |'00383'  |3            |1                  |parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",30)|'10375'      |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_PROMO'|
+
+    * print emergencyPriceChange
+
+    * def epc = read('classpath:com/krogerqa/oneppc/data/epc.json')
+    * karate.map(list_of_items_attribute,app_util.insert_one_ppc_item_attributes)
+
+    * def generatedPayloads = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * print generatedPayloads
+    # cleaning 1ppc local price table
+    * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/delete-prices-info.feature', {"upc": payload.upc, "division": payload.division, "store": payload.store}))
+    #  2.Post a An event (Upsert Price Info)
+    * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/upsert-price-info.feature', payload))
+    #  3.Extract the Created Data In DB In The JSON Array -> database json array
+
+    * def one_ppc_store_prices = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_prices = karate.distinct(one_ppc_store_prices).flat()
+    * print final_one_ppc_store_prices
+    * final_one_ppc_store_prices.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+    * print epc
+    * karate.call('classpath:com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature', epc)
+    * def one_ppc_store_pricess = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_pricess = karate.distinct(one_ppc_store_pricess).flat()
+    * print final_one_ppc_store_pricess
+    * print generatedPayloads
+    * final_one_ppc_store_pricess.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+
+
+  @smoke @regression
+  Scenario: 3R3Item-Upsert Price Info-DELETE_PROMO-INSERT_PROMO-Validate Pricing Service
+
+    #  1.Generate Test Data (Array of Json Object of test data )-> test data json array
+    # Test 10 - Insert Regular over an EPC Delete event
+    * table events
+      | event               | upc             | division | store   | regularPrice | regularNFor|promoPrice|promoNFor|maxCpnQty| cpnNo          |referencePriceAmt| loyaltyFlag| labelCode| untFtrAm| untPrcSizeCd| untOvdCd | referenceNFor | easCd| promoEffectiveDate                                                                | promoExpirationDate                                                                | effDate                                                                            | itemId        | linkedOffer  | percentOffItems | centsOffAmount | timestamp    |
+      | 'UPSERT_PRICE_INFO' | '6997499844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '6997499844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '6997499844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997499844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997499844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '7997499844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997499844806' | '014'    | '00383' | '7.99'       | '01'       | '4'      | '1'     | 90      | '0010000010375'| '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",60)| parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",0) | '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997499844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",61)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+      | 'UPSERT_PRICE_INFO' | '8997499844806' | '014'    | '00383' | '7.99'       | '01'       | null     | null    | null    | null           | '6.29'          | 'L'        | 'PFS1'   | 1       | 'A'         | 'A'      | '1'           | null | null                                                                              | null                                                                               | parser.parseDate(parser.getDate("MM/dd/yyyy","UTC"), "MM/dd/yyyy", "MM/dd/yyyy",91)| '#notpresent' | '#notpresent'| '#notpresent'   | '#notpresent'  | '#notpresent'|
+
+    * table list_of_items_attribute
+      |upc            |order_by|sell_by  |averageweightperunit|
+      |'6997499844806'|'Unit'  |'Unit'   |'1'                 |
+      |'7997499844806'|'Unit'  |'Unit'   |'1'                 |
+      |'8997499844806'|'Unit'  |'Unit'   |'1'                 |
+
+    * table emergencyPriceChange
+      |itemId            |division     |store |timestamp                         |eventType     |
+      |'6997499844806'   |'00383'      |'014' |parser.getDate("MM/dd/yyyy","UTC")|'DELETE_PROMO'|
+      |'7997499844806'   |'00383'      |'014' |parser.getDate("MM/dd/yyyy","UTC")|'DELETE_PROMO'|
+      |'8997499844806'   |'00383'      |'014' |parser.getDate("MM/dd/yyyy","UTC")|'DELETE_PROMO'|
+
+    * print emergencyPriceChange
+
+    * def epc = read('classpath:com/krogerqa/oneppc/data/epc.json')
+    * karate.map(list_of_items_attribute,app_util.insert_one_ppc_item_attributes)
+
+    * def generatedPayloads = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * print generatedPayloads
+    # cleaning 1ppc local price table
+    * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/delete-prices-info.feature', {"upc": payload.upc, "division": payload.division, "store": payload.store}))
+    #  2.Post a An event (Upsert Price Info)
+    * karate.map(generatedPayloads,payload => karate.call('classpath:com/krogerqa/oneppc/commonfeatures/upsert-price-info.feature', payload))
+    #  3.Extract the Created Data In DB In The JSON Array -> database json array
+
+    * def one_ppc_store_prices = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_prices = karate.distinct(one_ppc_store_prices).flat()
+    * print final_one_ppc_store_prices
+    * final_one_ppc_store_prices.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+    * print epc
+    * karate.call('classpath:com/krogerqa/oneppc/commonfeatures/emergency-price-change.feature', epc)
+    * def one_ppc_store_pricess = karate.map(generatedPayloads,payload => app_util.query_one_ppc_store_prices(payload,app_util.calculateFacilityID(payload.store,payload.division)[0]["facility_id"]))
+    * def final_one_ppc_store_pricess = karate.distinct(one_ppc_store_pricess).flat()
+    * print final_one_ppc_store_pricess
+    * print generatedPayloads
+    * final_one_ppc_store_pricess.forEach(store_price => generatedPayloads.forEach(generatedPayload => (generatedPayload.effDate == parser.parseDate(store_price.effective_date,"yyyy-MM-dd'T'HH:mm:ss'Z'","MM/dd/yyyy") && generatedPayload.upc == store_price.item_id) ? karate.call('classpath:com/krogerqa/oneppc/expectedpayloads/validate_1ppc_store_price.feature',{"store_price":store_price,"generatedPayload":generatedPayload}):null))
+
+    * table emergencyPriceChange
+      |itemId            |store        |division |regularNFor|regularPrice|timestamp                         |eventType       |
+      |'6997499844806'   |'014'        |'00383'  |1          |5           |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_REGULAR'|
+      |'7997499844806'   |'014'        |'00383'  |1          |5           |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_REGULAR'|
+      |'8997499844806'   |'014'        |'00383'  |1          |5           |parser.getDate("MM/dd/yyyy","UTC")|'INSERT_REGULAR'|
     * print emergencyPriceChange
     * def epc = read('classpath:com/krogerqa/oneppc/data/epc.json')
     * print epc
