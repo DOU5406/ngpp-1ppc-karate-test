@@ -1,0 +1,23 @@
+package com.krogerqa.oneppc;
+
+import com.intuit.karate.Results;
+import com.intuit.karate.Runner;
+import com.krogerqa.karatecentral.utilities.BaseTestRunner;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+public class NonPoshTestRunner extends BaseTestRunner {
+    public static int threadCount = 1; // 0/1 - Sequential Execution
+
+    @Test
+    public void runFeatures() {
+        Results results = Runner.path("classpath:/com/krogerqa/oneppc/nonposh/epc/features/")
+                .outputJunitXml(true)
+                .outputHtmlReport(false)
+                .outputCucumberJson(true)
+                .tags("@smoke", "~@maintenance")
+                .parallel(threadCount);
+        assertEquals(0, results.getFailCount(), results.getErrorMessages());
+    }
+}
