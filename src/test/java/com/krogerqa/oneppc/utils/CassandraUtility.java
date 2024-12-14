@@ -11,8 +11,8 @@ import org.json.JSONException;
 
 public class CassandraUtility extends Cassandra {
     private static final Logger log = new Logger(CassandraUtility.class);
-    private static final int RETRIES = 3;
-    private static final int WAIT_TIME = 4;
+    private static final int RETRIES = 4;
+    private static final int WAIT_TIME = 3;
 
     public static String query(Session session, String query) {
         ResultSet resultSet = null;
