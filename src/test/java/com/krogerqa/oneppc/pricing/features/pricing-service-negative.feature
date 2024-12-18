@@ -22,7 +22,7 @@ Feature: Negative Scenarios fort Azure Pricing Service
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
 
-  @smoke @regression
+  @regression
   Scenario Outline: NEGATIVE / Validate Pricing Service correctky handles errors whenever we send invalid data in the request. (fields: "transactionDate", "facilityId", "giveAllPrices", "division", "store", "level", "itemIds"
     #Read and mock the test payload
     * def upc = "0019235703717"
@@ -49,7 +49,7 @@ Feature: Negative Scenarios fort Azure Pricing Service
       | 400                 | "Bad Request" | "Failed to read HTTP message" | "/price"         | "about:blank" | 6              |
 
 
-  @smoke @regression
+  @regression
   Scenario: NEGATIVE / Validate Pricing Service correctly handles errors whenever we send an invalid upc in the request.
     Given url pricing_service_host
     And header Content-Type = 'application/json'
@@ -57,7 +57,7 @@ Feature: Negative Scenarios fort Azure Pricing Service
     When method Post
     Then status 204
 
-  @smoke @regression
+  @regression
   Scenario: NEGATIVE / Validate Pricing service returns a 204 status code if the price requested doesn't exists.
 
     * def upc = "0019235703713"
@@ -78,7 +78,7 @@ Feature: Negative Scenarios fort Azure Pricing Service
     When method Post
     Then status 204
 
-  @smoke @regression
+  @regression
   Scenario: NEGATIVE/ Validate Pricing service returns a 400 status code with an error message as response if the transactionDate of our payload is earlier than the oldest effective date of the item
 
     #Read and mock the test payload

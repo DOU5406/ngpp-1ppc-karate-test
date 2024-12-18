@@ -32,7 +32,7 @@ Feature: Negative test cases for EPC
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
 
-  @smoke @regression
+  @regression
   Scenario: Validate 'INSERT_PERCENTOFF_BY_LINKED_OFFER' is not applied to the item in case we didn't send an 'INSERT_LINKED_OFFER' event before it.
 
     * def upc = '2024110500000'
@@ -92,7 +92,7 @@ Feature: Negative test cases for EPC
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression
+  @regression
   Scenario: Validate 'INSERT_LINKED_OFFER' is not applied to the item if we send a non-valid linkedOffer.
 
     * def upc = '2024110500001'
@@ -152,7 +152,7 @@ Feature: Negative test cases for EPC
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression
+  @regression
   Scenario: Validate event type "INSERT_CENTSOFF_BY_LINKED_OFFER" is not applied to the item if we send an invalid storeID in the request..
 
     * def upc = '2024110500002'
@@ -230,7 +230,7 @@ Feature: Negative test cases for EPC
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression
+  @regression
   Scenario: Validate event type "INSERT_REGULAR" is not applied if we send a negative regular price in the epc request.
     * def upc = '2024110500003'
     * def epc_nfor = 2
@@ -292,7 +292,7 @@ Feature: Negative test cases for EPC
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
 
-  @smoke @regression
+  @regression
   Scenario: Validate event type "INSERT_PROMO" is not applied to the item if we send a negative promoNFor in the request.
     * def upc = '2024110500004'
     * def division = payloads_array[9].division
@@ -355,7 +355,7 @@ Feature: Negative test cases for EPC
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression
+  @regression
   Scenario: Validate event type "INSERT_REGULAR_BY_LINKED_OFFER" isn't applied if we send a negative regularNFor in the request.
     * def upc = '2024110500005'
     * def division = payloads_array[11].division
@@ -431,7 +431,7 @@ Feature: Negative test cases for EPC
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression
+  @regression
   Scenario: Validate event type "INSERT_REGULAR_WITH_PROMO_DELETE" isn't applied if we send a negative regularNFor in the request.
 
     * def upc = '2024110500006'
@@ -509,7 +509,7 @@ Feature: Negative test cases for EPC
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression
+  @regression
   Scenario: Validate event type "DELETE_PROMO" isn't applied if we send a null store  in the request.
 
     * def upc = '2024110500007'
