@@ -2,7 +2,7 @@ name: QA Karate API  - Scheduled NON POSH Test
 
 on:
   schedule:
-    - cron: '0 19 * * 3'
+    - cron: '0 23 * * 3'
 
 defaults:
   run:
