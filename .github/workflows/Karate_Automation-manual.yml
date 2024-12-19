@@ -75,7 +75,7 @@ jobs:
 
       - name: Set the test runner name
         run: |
-          selected_value="${{ github.event.inputs.application }}" 
+          selected_value="${{ github.event.inputs.app }}" 
           if [ "$selected_value" = "posh" ]; then
             echo "TEST_RUNNER_NAME=PoshTestRunner" >> $GITHUB_ENV
           elif [ "$selected_value" = "pricing" ]; then
