@@ -7,16 +7,16 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class RegressionTestRunner extends BaseTestRunner {
+public class AllAppsRunner extends BaseTestRunner {
     public static int threadCount = 1; // 0/1 - Sequential Execution
 
     @Test
     public void runFeatures() {
         Results results = Runner.path("classpath:/com/krogerqa/oneppc/")
                 .outputJunitXml(true)
-                .outputHtmlReport(false)
+                .outputHtmlReport(true)
                 .outputCucumberJson(true)
-                .tags("@regression", "~@maintenance")
+                .tags("@smoke", "~@maintenance")
                 .parallel(threadCount);
         assertEquals(0, results.getFailCount(), results.getErrorMessages());
     }

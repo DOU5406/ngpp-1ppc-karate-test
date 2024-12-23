@@ -21,6 +21,16 @@ on:
           - 'regression'
         required: true
         default: 'smoke'
+      app:
+        description: 'application'
+        type: choice
+        options:
+          - 'posh'
+          - 'epc'
+          - 'pricing'
+          - 'all'
+        required: true
+        default: 'all'
 
 env:
   ARTIFACTORY_EDGE_USERNAME_REF: ${{ secrets.ARTIFACTORY_EDGE_USERNAME }}
@@ -65,14 +75,16 @@ jobs:
 
       - name: Set the test runner name
         run: |
-          selected_value="${{ github.event.inputs.groups }}" 
-          if [ "$selected_value" = "smoke" ]; then
-            echo "TEST_RUNNER_NAME=SmokeTestRunner" >> $GITHUB_ENV
-          elif [ "$selected_value" = "regression" ]; then
-            echo "TEST_RUNNER_NAME=RegressionTestRunner" >> $GITHUB_ENV
+          selected_value="${{ github.event.inputs.app }}" 
+          if [ "$selected_value" = "posh" ]; then
+            echo "TEST_RUNNER_NAME=PoshTestRunner" >> $GITHUB_ENV
+          elif [ "$selected_value" = "pricing" ]; then
+            echo "TEST_RUNNER_NAME=PricingTestRunner" >> $GITHUB_ENV
+          elif [ "$selected_value" = "epc" ]; then             
+            echo "TEST_RUNNER_NAME=EpcTestRunner" >> $GITHUB_ENV           
           else
-            echo "TEST_RUNNER_NAME=SmokeTestRunner" >> $GITHUB_ENV
-          fi
+            echo "TEST_RUNNER_NAME=AllAppsRunner" >> $GITHUB_ENV
+          fi 
 
       - name: Run Karate API Test
         run: |
