@@ -108,6 +108,11 @@ Feature: create test payloads
             sample_json.filter = merged_tmp;
             var merged = sample_json;
             break;
+          case 'REGIONAL_REGULAR':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/upsert_regional_regular.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
           default: karate.log('Event is unknown');
         }
         final_payloads.push(merged);
