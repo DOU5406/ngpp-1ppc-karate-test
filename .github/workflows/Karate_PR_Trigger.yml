@@ -126,7 +126,7 @@ jobs:
         if: success() || failure()
         run: >-
           mvn exec:java --settings settings.xml 
-          -DsuiteName=Karate_oneppc_smoke 
+          -DsuiteName=Karate_oneppc_pr_smoke 
           -Denviroment=stage       
 
       - name: Upload Karate Cucumber Reports

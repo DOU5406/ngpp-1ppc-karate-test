@@ -136,7 +136,7 @@ jobs:
         if: success() || failure()
         run: >-
           mvn exec:java --settings settings.xml 
-          -DsuiteName="${{ github.event.inputs.groups }} - 1PPC Postman Test in ${{ github.event.inputs.env }} environment" 
+          -DsuiteName="Karate_oneppc_${{ github.event.inputs.groups }}_${{ github.event.inputs.env }}" 
           -Denviroment="${{ github.event.inputs.env }}"
 
       - name: Upload Karate Cucumber Reports
