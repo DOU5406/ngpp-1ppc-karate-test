@@ -16,7 +16,7 @@ public class RegressionTestRunner extends BaseTestRunner {
                 .outputJunitXml(true)
                 .outputHtmlReport(false)
                 .outputCucumberJson(true)
-                .tags("@regression1", "~@maintenance")
+                .tags("@regression", "~@maintenance")
                 .parallel(threadCount);
         assertEquals(0, results.getFailCount(), results.getErrorMessages());
     }
