@@ -16,6 +16,9 @@ env:
   CASSANDRA_PASSWORD_STAGE: ${{ secrets.CASSANDRA_PASSWORD_STAGE}}
   MSSQLSERVER_USERNAME_STAGE: ${{ secrets.MSSQLSERVER_USERNAME_STAGE}}
   MSSQLSERVER_PASSWORD_STAGE: ${{ secrets.MSSQLSERVER_PASSWORD_STAGE}}
+  AZURE_DESP_CLIENT_ID_REF: ${{ secrets.AZ_DESP_CLIENT_ID_STAGE }}
+  AZURE_DESP_CLIENT_SECRET_REF: ${{ secrets.AZ_DESP_CLIENT_SECRET_STAGE }}
+  AZURE_DESP_TENANT_ID_REF: ${{ secrets.AZ_TENANT_ID_STAGE }}
 
 jobs:
   Verify-PR-Title:
@@ -62,6 +65,18 @@ jobs:
         with:
           java-version: 11
 
+      # Create or append to the properties file dynamically using GitHub Secrets and environment variables
+      - name: Generate Properties File
+        env:
+          AZURE_DESP_CLIENT_ID: ${{ env.AZURE_DESP_CLIENT_ID_REF }}
+          AZURE_DESP_CLIENT_SECRET: ${{ env.AZURE_DESP_CLIENT_SECRET_REF }}
+          AZURE_DESP_TENANT_ID: ${{ env.AZURE_DESP_TENANT_ID_REF }}
+        run: |
+          mkdir -p src/test/resources
+          echo "AZURE_CLIENT_ID=$AZURE_DESP_CLIENT_ID" >> src/test/resources/azure.properties
+          echo "AZURE_CLIENT_SECRET=$AZURE_DESP_CLIENT_SECRET" >> src/test/resources/azure.properties
+          echo "AZURE_TENANT_ID=$AZURE_DESP_TENANT_ID" >> src/test/resources/azure.properties
+
       - name: Cache local Maven repository
         uses: actions/cache@v2
         with:
@@ -78,8 +93,19 @@ jobs:
           utcOffset: "-04:00"
 
       - name: Run Karate API Test
-        run: |
-          mvn clean test --settings settings.xml -Dtest=AllAppsRunner -Dkarate.env=stage "-Dkarate.options=--tags @smoke --tags ~@maintenance" -Dkarate.cassandra_username=${{ env.CASSANDRA_USERNAME_STAGE }} -Dkarate.cassandra_password=${{ env.CASSANDRA_PASSWORD_STAGE }} -Dkarate.msqlserver_username=${{ env.MSSQLSERVER_USERNAME_STAGE }} -Dkarate.msqlserver_password=${{ env.MSSQLSERVER_PASSWORD_STAGE }} -f pom.xml
+        env:
+          DESP_SCHEMA_REGISTRY_PWD_REF: ${{ secrets.DESP_SCHEMA_REGISTRY_PWD }}
+        run: >-
+          mvn clean test --settings settings.xml 
+          -Dtest=AllAppsRunner 
+          -Dkarate.env=stage 
+          "-Dkarate.options=--tags @smoke --tags ~@maintenance" 
+          -Dkarate.cassandra_username=${{ env.CASSANDRA_USERNAME_STAGE }} 
+          -Dkarate.cassandra_password=${{ env.CASSANDRA_PASSWORD_STAGE }} 
+          -Dkarate.msqlserver_username=${{ env.MSSQLSERVER_USERNAME_STAGE }} 
+          -Dkarate.msqlserver_password=${{ env.MSSQLSERVER_PASSWORD_STAGE }}
+          -DschemaRegistryPwd="$DESP_SCHEMA_REGISTRY_PWD_REF"
+          -f pom.xml
 
       - name: Publish Test Report
         uses: mikepenz/action-junit-report@v3
@@ -97,19 +123,21 @@ jobs:
           reporter: java-junit
 
       - name: Upload results to QMetry
-        if: always()
+        if: success() || failure()
         run: >-
-          mvn exec:java --settings settings.xml -DsuiteName=Karate_oneppc_smoke -Denviroment=stage       
+          mvn exec:java --settings settings.xml 
+          -DsuiteName=Karate_oneppc_pr_smoke 
+          -Denviroment=stage       
 
       - name: Upload Karate Cucumber Reports
-        if: always()
+        if: success() || failure()
         uses: actions/upload-artifact@v3
         with:
           name: Karate Cucumber Reports
           path: ./target/cucumber-html-reports
 
       - name: Upload karate reports
-        if: always()
+        if: success() || failure()
         uses: actions/upload-artifact@v3
         with:
           name: Karate karate Reports
