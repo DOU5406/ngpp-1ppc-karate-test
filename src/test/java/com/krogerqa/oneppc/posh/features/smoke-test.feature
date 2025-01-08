@@ -82,7 +82,7 @@ Feature: posh consumer
     And match store_prices_row.epc_type_txt == ""
     And match store_prices_row.event_type_cd == "<type-of-event>"
     And match store_prices_row.fee_links_cd == "0000"
-    And match store_prices_row.fsa_flg == "<fsa_flg>"
+    And match store_prices_row.fsa_flg == "N"
     And match store_prices_row.get_qty == "null"
     And match store_prices_row.health_saving_account_flg == "null"
     And match store_prices_row.label_cd == "R018"
@@ -149,10 +149,10 @@ Feature: posh consumer
     And match delete_store_prices_row.count == 0
 
     Examples:
-      | api-event-call                        | type-of-event                   | fsa_flg |
-      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | N       |
-#      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | N       |
-#      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | null    |
+      | api-event-call                        | type-of-event                   |
+      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        |
+#      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT |
+#      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     |
 
   @smoke @regression
   Scenario Outline: upsert_price_info event flow for item linked to percent off promo
@@ -242,7 +242,7 @@ Feature: posh consumer
     And match store_prices_row.epc_type_txt == ""
     And match store_prices_row.event_type_cd == "<type-of-event>"
     And match store_prices_row.fee_links_cd == "0000"
-    And match store_prices_row.fsa_flg == "<fsa_flg>"
+    And match store_prices_row.fsa_flg == "N"
     And match store_prices_row.get_qty == "null"
     And match store_prices_row.health_saving_account_flg == "null"
     And match store_prices_row.label_cd == "PFS1"
@@ -307,10 +307,10 @@ Feature: posh consumer
     * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
 
     Examples:
-      | api-event-call                        | type-of-event                   | fsa_flg |
-      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | N       |
-      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | N       |
-      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | null    |
+      | api-event-call                        | type-of-event                   |
+      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        |
+      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT |
+      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     |
 
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to BOGO promo and loyalty flag B
@@ -1004,7 +1004,7 @@ Feature: posh consumer
     And match store_prices_row.epc_type_txt == ""
     And match store_prices_row.event_type_cd == "<type-of-event>"
     And match store_prices_row.fee_links_cd == "0000"
-    And match store_prices_row.fsa_flg == "<fsa_flg>"
+    And match store_prices_row.fsa_flg == "N"
     And match store_prices_row.get_qty == "null"
     And match store_prices_row.health_saving_account_flg == "null"
     And match store_prices_row.label_cd == "PFS1"
@@ -1129,7 +1129,7 @@ Feature: posh consumer
     And match store_prices_row.epc_type_txt == ""
     And match store_prices_row.event_type_cd == "<type-of-event>"
     And match store_prices_row.fee_links_cd == "0000"
-    And match store_prices_row.fsa_flg == "<fsa_flg>"
+    And match store_prices_row.fsa_flg == "N"
     And match store_prices_row.get_qty == "null"
     And match store_prices_row.health_saving_account_flg == "null"
     And match store_prices_row.label_cd == "PFS1"
@@ -1192,10 +1192,10 @@ Feature: posh consumer
     * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
 
     Examples:
-      | api-event-call                        | type-of-event                   | fsa_flg |
-      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | N       |
-      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | N       |
-      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | null    |
+      | api-event-call                        | type-of-event                   |
+      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        |
+      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT |
+      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     |
 
   @smoke @regression
   Scenario Outline: Validate that the Azure POSH consumer DOES NOT overwrite records with requests that are sent for same item but different effective date
@@ -1284,7 +1284,7 @@ Feature: posh consumer
     And match store_prices_row.epc_type_txt == ""
     And match store_prices_row.event_type_cd == "<type-of-event>"
     And match store_prices_row.fee_links_cd == "0000"
-    And match store_prices_row.fsa_flg == "<fsa_flg>"
+    And match store_prices_row.fsa_flg == "N"
     And match store_prices_row.get_qty == "null"
     And match store_prices_row.health_saving_account_flg == "null"
     And match store_prices_row.label_cd == "PFS1"
@@ -1411,7 +1411,7 @@ Feature: posh consumer
     And match store_prices_row.epc_type_txt == ""
     And match store_prices_row.event_type_cd == "<type-of-event>"
     And match store_prices_row.fee_links_cd == "0000"
-    And match store_prices_row.fsa_flg == "<fsa_flg>"
+    And match store_prices_row.fsa_flg == "N"
     And match store_prices_row.get_qty == "null"
     And match store_prices_row.health_saving_account_flg == "null"
     And match store_prices_row.label_cd == "PFS1"
@@ -1473,7 +1473,7 @@ Feature: posh consumer
     * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
     * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
     Examples:
-      | api-event-call                        | type-of-event                   | fsa_flg |
-      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | N       |
-      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | N       |
-      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | null    |
+      | api-event-call                        | type-of-event                   |
+      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        |
+      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT |
+      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     |

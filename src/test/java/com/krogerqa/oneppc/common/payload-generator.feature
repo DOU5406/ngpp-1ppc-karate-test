@@ -81,7 +81,7 @@ Feature: create test payloads
             var merged = sample_json;
             break;
           case 'DELETE_PROMO':
-            var sample_json = read('classpath:com/krogerqa/oneppc/data/insert_regular.json');
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/delete_promo.json');
             var merged_tmp = karate.merge(sample_json.emergencyPriceChanges[0], cleaned);
             delete merged_tmp.event;
             sample_json.emergencyPriceChanges[0] = merged_tmp;
@@ -107,6 +107,11 @@ Feature: create test payloads
             delete merged_tmp.event;
             sample_json.filter = merged_tmp;
             var merged = sample_json;
+            break;
+          case 'REGIONAL_REGULAR':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/upsert_regional_regular.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
             break;
           default: karate.log('Event is unknown');
         }

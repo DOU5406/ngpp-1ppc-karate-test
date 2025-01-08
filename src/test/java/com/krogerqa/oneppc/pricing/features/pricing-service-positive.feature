@@ -215,6 +215,9 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Produce upsert_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[2])
 
+    #Produce upsert_price_info in desp for the second price
+    * karate.call('classpath:com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[3])
+
     #Get facility id
     * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
     * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
@@ -233,9 +236,6 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * def second_effective_date = parser.parseDate(payloads_array[3].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def second_promo_effective_date = parser.parseDate(payloads_array[3].promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def second_expiration_date = parser.parseDate(payloads_array[3].promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-
-    #Produce upsert_price_info in desp
-    * karate.call('classpath:com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[3])
 
     #Produce pricing service call and store Pricing Service response in a variable
     * def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') payloads_array[10]

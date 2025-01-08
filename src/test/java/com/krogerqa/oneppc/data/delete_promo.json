@@ -1,0 +1,12 @@
+{
+  "emergencyPriceChanges": [
+    {
+      "itemId": "0019235703711",
+      "linkedOffer": "0010000016153",
+      "store": "00406",
+      "division": "014",
+      "timestamp": "2022-08-01T14:52:32.783Z",
+      "eventType": "DELETE_PROMO"
+    }
+  ]
+}

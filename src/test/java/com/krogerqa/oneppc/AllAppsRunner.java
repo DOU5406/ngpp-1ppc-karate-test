@@ -7,7 +7,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class SmokeTestRunner extends BaseTestRunner {
+public class AllAppsRunner extends BaseTestRunner {
     public static int threadCount = 1; // 0/1 - Sequential Execution
 
     @Test

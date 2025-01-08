@@ -52,7 +52,10 @@ jobs:
     name: Karate Test Env:STAGE Group:SMOKE
     runs-on: [ gen3-central ]
     container:
-      image: docker-remote.registry.kroger.com/maven:3.8.2-jdk-11
+      image: docker-remote.artifactory-edge.kroger.com/maven:3.8.2-jdk-11
+      credentials:
+        username: ${{ env.ARTIFACTORY_EDGE_USERNAME_REF }}
+        password: ${{ env.ARTIFACTORY_EDGE_TOKEN_REF }}
     steps:
       - name: checkout code
         uses: actions/checkout@v2
@@ -94,7 +97,8 @@ jobs:
           DESP_SCHEMA_REGISTRY_PWD_REF: ${{ secrets.DESP_SCHEMA_REGISTRY_PWD }}
         run: >-
           mvn clean test --settings settings.xml 
-          -Dtest=SmokeTestRunner -Dkarate.env=stage 
+          -Dtest=AllAppsRunner 
+          -Dkarate.env=stage 
           "-Dkarate.options=--tags @smoke --tags ~@maintenance" 
           -Dkarate.cassandra_username=${{ env.CASSANDRA_USERNAME_STAGE }} 
           -Dkarate.cassandra_password=${{ env.CASSANDRA_PASSWORD_STAGE }} 
