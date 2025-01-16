@@ -43,9 +43,7 @@ Feature: non posh consumer
   #Produce SPA_EPC_NETVALUE_CREATE
     * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[0])
 
-  #Validate EPC Bad DAta record in table
-    *
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+  #Validate EPC Bad DAta record in table def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
     * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
 
     Then match spa_bad_data_row.ITEM_ID == upc
@@ -87,9 +85,7 @@ Feature: non posh consumer
   #Produce SPA_EPC_NETVALUE_CREATE
     * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[1])
 
-  #Validate EPC Bad DAta record in table
-    *
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+  #Validate EPC Bad DAta record in table def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
     * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
 
     Then match spa_bad_data_row.ITEM_ID == upc
@@ -131,9 +127,7 @@ Feature: non posh consumer
   #Produce SPA_EPC_NETVALUE_CREATE
     * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[2])
 
-  #Validate EPC Bad DAta record in table
-    *
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+  #Validate EPC Bad DAta record in table def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
     * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
 
     Then match spa_bad_data_row.ITEM_ID == upc
@@ -175,9 +169,7 @@ Feature: non posh consumer
   #Produce SPA_EPC_NETVALUE_CREATE
     * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[3])
 
-  #Validate EPC Bad DAta record in table
-    *
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+  #Validate EPC Bad DAta record in table def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
     * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
 
     Then match spa_bad_data_row.ITEM_ID == upc
@@ -219,9 +211,7 @@ Feature: non posh consumer
   #Produce SPA_EPC_NETVALUE_CREATE
     * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[4])
 
-  #Validate EPC Bad DAta record in table
-    *
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+  #Validate EPC Bad DAta record in table def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
     * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
 
     Then match spa_bad_data_row.ITEM_ID == upc
@@ -264,7 +254,6 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[5])
 
   #Validate EPC Bad DAta record in table
-    *
     * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
     * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
 
@@ -308,7 +297,6 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[6])
 
   #Validate EPC Bad DAta record in table
-    *
     * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
     * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
 
@@ -352,7 +340,6 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[7])
 
   #Validate EPC Bad DAta record in table
-    *
     * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
     * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
 
@@ -396,7 +383,6 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[8])
 
   #Validate EPC Bad DAta record in table
-    *
     * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
     * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
 
@@ -440,7 +426,6 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[9])
 
   #Validate EPC Bad DAta record in table
-    *
     * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
     * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
 
@@ -484,7 +469,6 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[10])
 
   #Validate EPC Bad DAta record in table
-    *
     * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
     * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
 
@@ -528,7 +512,6 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[11])
 
   #Validate EPC Bad DAta record in table
-    *
     * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
     * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
 
@@ -572,7 +555,6 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[12])
 
   #Validate EPC Bad DAta record in table
-    *
     * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
     * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
 
@@ -616,7 +598,6 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[13])
 
   #Validate EPC Bad DAta record in table
-    *
     * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
     * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
 
