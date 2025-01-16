@@ -103,14 +103,14 @@ jobs:
 
       - name: Upload Karate Cucumber Reports
         if: success() || failure()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: Karate Cucumber Reports
           path: ./target/cucumber-html-reports
 
       - name: Upload karate reports
         if: success() || failure()
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: Karate karate Reports
           path: ./target/karate-reports
