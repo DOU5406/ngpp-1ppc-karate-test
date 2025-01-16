@@ -16,7 +16,7 @@ public class SpaTestRunner extends BaseTestRunner {
                 .outputJunitXml(true)
                 .outputHtmlReport(false)
                 .outputCucumberJson(true)
-                .tags("@spa", "~@maintenance")
+                .tags("@smoke", "~@maintenance")
                 .parallel(threadCount);
         assertEquals(0, results.getFailCount(), results.getErrorMessages());
     }

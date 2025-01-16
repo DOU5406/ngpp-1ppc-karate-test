@@ -18,7 +18,7 @@ Feature: non posh consumer
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
 
-  @spa @smoke @regression
+   @smoke @regression
   Scenario: spa_net_value_modify events for item on regular retail when prices does not exists
     #Define initial Data
     * def upc = "0004980002399"
@@ -143,7 +143,7 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-OnPrem.feature', {"upc": upc, "division": division, "store": store})
 
-  @spa @smoke @regression
+   @smoke @regression
   Scenario: spa_net_value_modify events over a spa_net_value_create item on regular retail
 
     #Define initial Data
@@ -388,7 +388,7 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-OnPrem.feature', {"upc": upc, "division": division, "store": store})
 
-  @spa @smoke @regression
+   @smoke @regression
   Scenario: spa_net_value_modify events over a upsert_price_info item on regular retail
     * def upc = "0008580513424"
     * payloads_array[4].jsonPayload.itemId[0] = upc

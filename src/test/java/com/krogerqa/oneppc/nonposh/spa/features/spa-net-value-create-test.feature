@@ -20,7 +20,7 @@ Feature: non posh consumer
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
 
-  @spa @smoke @regression
+   @smoke @regression
   Scenario: spa_net_value_create events for item on regular retail
     #Define initial Data
     * def upc = "1117771126750"
@@ -145,7 +145,7 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-OnPrem.feature', {"upc": upc, "division": division, "store": store})
 
-  @spa @regression
+   @regression
   Scenario: spa_net_value_create events for item on with Percent Off Promotion
     * def upc = "1238771126751"
     * payloads_array[1].jsonPayload.itemId[0] = upc
@@ -275,7 +275,7 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-OnPrem.feature', {"upc": upc, "division": division, "store": store})
 
-  @spa @smoke @regression
+   @smoke @regression
   Scenario: spa_net_value_create events for item on with NetValue Promotion
     * def upc = "0063050958518"
     * payloads_array[2].jsonPayload.itemId[0] = upc
@@ -406,7 +406,7 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-OnPrem.feature', {"upc": upc, "division": division, "store": store})
 
-  @spa @regression
+   @regression
   Scenario: spa_net_value_create events over a upsert_price_info for item on regular retail
     * def upc = "0002743403993"
     * payloads_array[4].jsonPayload.itemId[0] = upc
@@ -647,7 +647,7 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-OnPrem.feature', {"upc": upc, "division": division, "store": store})
 
-  @spa @regression
+   @regression
   Scenario: spa_net_value_create events Promo retail over a spa_net_value_create a regular retail get updated
 
        #Define initial Data
