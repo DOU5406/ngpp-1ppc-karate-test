@@ -522,7 +522,6 @@ Feature: non posh consumer
 
     #Validate store_prices record in table
     * def db_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
     * def store_prices_row = karate.eval(db_rs).filter(row => row.effective_date == value)[0]
 
     * def payloadType = payloads_array[4].type
