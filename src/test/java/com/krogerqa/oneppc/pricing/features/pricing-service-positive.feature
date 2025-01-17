@@ -182,7 +182,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-  @smokef @regression
+  @smoke @regression
   Scenario: Validate Pricing service returns all active and future prices if we send "true" in the "giveAllPrices" property.
 
     * def upc = "0019235703711"
