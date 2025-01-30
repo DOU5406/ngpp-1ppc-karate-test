@@ -16,7 +16,7 @@ public class AllAppsRunner extends BaseTestRunner {
                 .outputJunitXml(true)
                 .outputHtmlReport(true)
                 .outputCucumberJson(true)
-                .tags("@smoke1", "~@maintenance")
+                .tags("@smoke", "~@maintenance")
                 .parallel(threadCount);
         assertEquals(0, results.getFailCount(), results.getErrorMessages());
     }

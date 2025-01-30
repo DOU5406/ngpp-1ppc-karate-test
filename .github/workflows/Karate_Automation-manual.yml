@@ -105,7 +105,6 @@ jobs:
         env:
           DESP_SCHEMA_REGISTRY_PWD_REF: ${{ secrets.DESP_SCHEMA_REGISTRY_PWD }}
         run: >-
-          echo ${{ env.TEST_RUNNER_NAME }}
           mvn clean test --settings settings.xml 
           -Dtest=${{ env.TEST_RUNNER_NAME }} 
           -Dkarate.env=${{ github.event.inputs.env }} 
