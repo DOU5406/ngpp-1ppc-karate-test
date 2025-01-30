@@ -11,7 +11,7 @@ Feature: Desp consumer
 
   @sleep
   Scenario: Initiate Desp consumer
-    * testUtils.sleep(3)
+    * testUtils.sleep(5)
 
   @get_message
   Scenario: Get Kafka message from DESP
