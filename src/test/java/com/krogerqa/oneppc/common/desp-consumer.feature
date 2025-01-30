@@ -6,12 +6,12 @@ Feature: Desp consumer
   @init
   Scenario: Initiate Desp consumer
     * def desp_consumer = new DespConsumer()
+    * desp_consumer.start()
 
   @get_message
   Scenario: Get Kafka message from DESP
     * def desp_consumer = karate.get('desp_consumer')
-    And json messages = desp_consumer.getMessages(upc)
-    And json message = karate.filter(messages, msg => msg.division == division && msg.store == store && msg.eventHeader.type == "UPSERT_PRICE_INFO")[0]
+    And json message = desp_consumer.getMessages(upc, division, store, "UPSERT_PRICE_INFO")
     And print message
 
   @validate_upsert_price_info
@@ -62,4 +62,5 @@ Feature: Desp consumer
     And match message.promo.promoEqualizedPriceUnit == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_unit : store_prices_row.promo_equalized_price_unit
     And match message.promo.promoQuantityLimitVlu == !promo_flg ? '#notpresent' : store_prices_row.promo_quantity_limit_vlu + ""
     And match message.promo.couponTypeCd == !promo_flg ? '#notpresent' : store_prices_row.coupon_type_cd
+
 
