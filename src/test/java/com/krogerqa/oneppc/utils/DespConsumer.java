@@ -30,6 +30,7 @@ public class DespConsumer extends Thread {
             this.consumer.subscribe(TOPICS);
             log.debug("Consumer prop: {}", new ArrayList<>(prop.entrySet()));
             consumer.listTopics();
+            poll();
             log.info("Test Consumer initiated successfully.");
         } catch(KafkaException | IllegalArgumentException | IllegalStateException | ArithmeticException e) {
             log.error("Test Consumer is not set successfully. {}", e.getMessage());
