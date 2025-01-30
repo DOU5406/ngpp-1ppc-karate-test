@@ -2,11 +2,16 @@ Feature: Desp consumer
 
   Background:
     * def DespConsumer = Java.type('com.krogerqa.oneppc.utils.DespConsumer')
+    * def testUtils = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
   @init
   Scenario: Initiate Desp consumer
     * def desp_consumer = new DespConsumer()
     * desp_consumer.start()
+
+  @sleep
+  Scenario: Initiate Desp consumer
+    * testUtils.sleep(3)
 
   @get_message
   Scenario: Get Kafka message from DESP
