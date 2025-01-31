@@ -2,6 +2,7 @@ Feature: Desp consumer
 
   Background:
     * def DespConsumer = Java.type('com.krogerqa.oneppc.utils.DespConsumer')
+    * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
   @init
   Scenario: Initiate Desp consumer
@@ -13,6 +14,10 @@ Feature: Desp consumer
     * def desp_consumer = karate.get('desp_consumer')
     And json message = desp_consumer.getMessages(upc, division, store, "UPSERT_PRICE_INFO")
     And print message
+
+  @sleep
+  Scenario: give time for consumer to initiate
+    * testUtility.sleep(5)
 
   @validate_upsert_price_info
   Scenario: validate DESP message based on the store_prices table
