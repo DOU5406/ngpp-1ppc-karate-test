@@ -12,7 +12,7 @@ public class AllAppsRunner extends BaseTestRunner {
 
     @Test
     public void runFeatures() {
-        Results results = Runner.path("classpath:/com/krogerqa/oneppc/common/")
+        Results results = Runner.path("classpath:/com/krogerqa/oneppc/")
                 .outputJunitXml(true)
                 .outputHtmlReport(true)
                 .outputCucumberJson(true)
