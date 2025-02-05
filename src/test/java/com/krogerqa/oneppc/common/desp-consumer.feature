@@ -2,17 +2,22 @@ Feature: Desp consumer
 
   Background:
     * def DespConsumer = Java.type('com.krogerqa.oneppc.utils.DespConsumer')
+    * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
   @init
   Scenario: Initiate Desp consumer
     * def desp_consumer = new DespConsumer()
+    * desp_consumer.start()
 
   @get_message
   Scenario: Get Kafka message from DESP
     * def desp_consumer = karate.get('desp_consumer')
-    And json messages = desp_consumer.getMessages(upc)
-    And json message = karate.filter(messages, msg => msg.division == division && msg.store == store && msg.eventHeader.type == "UPSERT_PRICE_INFO")[0]
-    And print message
+    And json message = desp_consumer.getMessages(upc, division, store, "UPSERT_PRICE_INFO")
+    And karate.log(message)
+
+  @sleep
+  Scenario: give time for consumer to initiate
+    * testUtility.sleep(5)
 
   @validate_upsert_price_info
   Scenario: validate DESP message based on the store_prices table
@@ -51,7 +56,7 @@ Feature: Desp consumer
     And match message.regular.regularEqualizedPriceUnit == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_unit : store_prices_row.regular_equalized_price_unit
 
     #Promo price fields
-    And match message.promo == promo_flg ? '#notnull' : '#notpresent'
+    And match message.promo == promo_flg ? '#notnull' : null
     And match message.promo.promoPriceAmt == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_price_amt : store_prices_row.promo_price_amt
     And match message.promo.promoNForCnt == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_nfor_cnt : store_prices_row.promo_nfor_cnt
     And match message.promo.linkedOfferCd == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_linked_offer_cd : store_prices_row.linked_offer_cd
@@ -62,4 +67,5 @@ Feature: Desp consumer
     And match message.promo.promoEqualizedPriceUnit == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_unit : store_prices_row.promo_equalized_price_unit
     And match message.promo.promoQuantityLimitVlu == !promo_flg ? '#notpresent' : store_prices_row.promo_quantity_limit_vlu + ""
     And match message.promo.couponTypeCd == !promo_flg ? '#notpresent' : store_prices_row.coupon_type_cd
+
 
