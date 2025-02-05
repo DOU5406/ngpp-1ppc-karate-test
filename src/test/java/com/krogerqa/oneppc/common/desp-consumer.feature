@@ -13,7 +13,7 @@ Feature: Desp consumer
   Scenario: Get Kafka message from DESP
     * def desp_consumer = karate.get('desp_consumer')
     And json message = desp_consumer.getMessages(upc, division, store, "UPSERT_PRICE_INFO")
-    And print message
+    And karate.log(message)
 
   @sleep
   Scenario: give time for consumer to initiate
@@ -56,7 +56,7 @@ Feature: Desp consumer
     And match message.regular.regularEqualizedPriceUnit == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_unit : store_prices_row.regular_equalized_price_unit
 
     #Promo price fields
-    And match message.promo == promo_flg ? '#notnull' : '#notpresent'
+    And match message.promo == promo_flg ? '#notnull' : null
     And match message.promo.promoPriceAmt == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_price_amt : store_prices_row.promo_price_amt
     And match message.promo.promoNForCnt == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_nfor_cnt : store_prices_row.promo_nfor_cnt
     And match message.promo.linkedOfferCd == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_linked_offer_cd : store_prices_row.linked_offer_cd

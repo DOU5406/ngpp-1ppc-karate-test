@@ -15,7 +15,7 @@ Feature: posh consumer
 
     Given def payload = karate.call('payload-generator.feature', { data: { events: events } }).final_payloads
     And def upsert_price_info_payload = payload[<payload_no>]
-    And print upsert_price_info_payload
+    And karate.log(upsert_price_info_payload)
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
@@ -37,7 +37,7 @@ Feature: posh consumer
     #Get row from store_prices tables
     And def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     And json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
-    And print store_prices_row
+    And karate.log(store_prices_row)
 
     #Get Desp Kafka message
     And json message = karate.call('desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store}).message

@@ -234,9 +234,9 @@ Feature: Positive test cases for EPC
   @smoke @regression
   Scenario: Validate event type "INSERT_CENTSOFF_BY_LINKED_OFFER" is working as expected.
 
-    Given print payloads_array[6]
-    And print payloads_array[7]
-    And print payloads_array[8]
+    Given karate.log(payloads_array[6])
+    And karate.log(payloads_array[7])
+    And karate.log(payloads_array[8])
     * def upc = '2024103100003'
     * def division = payloads_array[6].division
     * def store = payloads_array[6].store
@@ -248,7 +248,8 @@ Feature: Positive test cases for EPC
     #Get linked offer from 'local_price_linked_offer_details_lkp' table
     * def linked_offer_details_lkp_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + '00100000'+linked_offer_cd + "';")
     * def linked_offer_details_lkp_row = get[0] linked_offer_details_lkp_list[0:]
-    And print linked_offer_details_lkp_row
+    And karate.log(linked_offer_details_lkp_row)
+
     * def lo_expiration_date = parser.parseDate(linked_offer_details_lkp_row.expiration_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     * def coupon_type_cd = linked_offer_details_lkp_row.coupon_type_cd
     * def lo_reduced_qty = linked_offer_details_lkp_row.reduced_qty_cnt
@@ -274,7 +275,7 @@ Feature: Positive test cases for EPC
     And def db_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def value = '2024-01-10T00:00:00Z'
     * def store_prices_row = karate.eval(db_rs).filter(row => row.effective_date == value)[0]
-    And print store_prices_row
+    And karate.log(store_prices_row)
 
     Then match store_prices_row.item_id == upc
     And match store_prices_row.coupon_type_cd == coupon_type_cd
@@ -470,9 +471,9 @@ Feature: Positive test cases for EPC
 
   @smoke @regression
   Scenario: Validate event type "INSERT_REGULAR_WITH_PROMO_DELETE" is working as expected.
-    Given print payloads_array[15]
-    And print payloads_array[16]
-    And print payloads_array[17]
+    Given karate.log(payloads_array[15])
+    And karate.log(payloads_array[16])
+    And karate.log(payloads_array[17])
 
     * def upc = '2024103100006'
     * def division = payloads_array[15].division
@@ -502,7 +503,8 @@ Feature: Positive test cases for EPC
     And def db_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def value = '2024-01-10T00:00:00Z'
     * def store_prices_row = karate.eval(db_rs).filter(row => row.effective_date == value)[0]
-    * print store_prices_row
+    And karate.log(store_prices_row)
+
     Then match store_prices_row.item_id == upc
     And match store_prices_row.coupon_type_cd == "null"
     * def actual_modified_ts = parser.parseDate(store_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
@@ -541,9 +543,9 @@ Feature: Positive test cases for EPC
 
   @smoke @regression
   Scenario: Validate event type "DELETE_PROMO" is working as expected.
-    Given print payloads_array[18]
-    And print payloads_array[19]
-    And print payloads_array[20]
+    Given karate.log(payloads_array[18])
+    And karate.log(payloads_array[19])
+    And karate.log(payloads_array[20])
 
     * def upc = '2024103100007'
     * def division = payloads_array[18].division
@@ -575,7 +577,7 @@ Feature: Positive test cases for EPC
     And def db_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def value = '2024-01-10T00:00:00Z'
     * def store_prices_row = karate.eval(db_rs).filter(row => row.effective_date == value)[0]
-    * print store_prices_row
+    And karate.log(store_prices_row)
 
     Then match store_prices_row.item_id == upc
     And match store_prices_row.coupon_type_cd == "null"
