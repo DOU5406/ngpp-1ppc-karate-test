@@ -1,8 +1,8 @@
-name: QA Karate API  - Scheduled NON POSH Test
+name: 1PPC - NON-POSH Consumer Regression Test
 
 on:
   schedule:
-    - cron: '9 3 * * 6'
+    - cron: '0 6 * * 2'
 
 defaults:
   run:
@@ -98,7 +98,7 @@ jobs:
         if: success() || failure()
         run: >-
           mvn exec:java --settings settings.xml 
-          -DsuiteName=Karate_oneppc_non-posh_regression
+          -DsuiteName=Karate_oneppc_az_non-posh_regression
           -Denviroment=stage          
 
       - name: Upload Karate Cucumber Reports
