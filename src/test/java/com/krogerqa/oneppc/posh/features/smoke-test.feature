@@ -127,6 +127,7 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == "0"
+    And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 0
     And match store_prices_row.unit_of_measure == "null"
     And match store_prices_row.unit_per_cd == "null"
@@ -174,6 +175,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.untOvdCd = null
     * set upsert_price_info_payload.easCd = null
     * set upsert_price_info_payload.referenceNFor = 1
+    * set upsert_price_info_payload.twoTierEligibleFlag = "Y"
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
@@ -289,6 +291,7 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == "0"
+    And match store_prices_row.two_tier_eligible_flag == "Y"
     And match store_prices_row.unit_factor_amt == 0.0
     And match store_prices_row.unit_of_measure == "EA"
     And match store_prices_row.unit_per_cd == "null"
@@ -331,6 +334,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.untPrcSizeCd = "A"
     * set upsert_price_info_payload.untOvdCd = "A"
     * set upsert_price_info_payload.easCd = null
+    * set upsert_price_info_payload.twoTierEligibleFlag = null
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
@@ -446,6 +450,7 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == "0"
+    And match store_prices_row.two_tier_eligible_flag == "null"
     And match store_prices_row.unit_factor_amt == 20.8
     And match store_prices_row.unit_of_measure == "OZ"
     And match store_prices_row.unit_per_cd == "A"
@@ -482,6 +487,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.untPrcSizeCd = "D"
     * set upsert_price_info_payload.untOvdCd = "D"
     * set upsert_price_info_payload.easCd = null
+    * set upsert_price_info_payload.twoTierEligibleFlag = ""
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
@@ -597,6 +603,7 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == '0'
+    And match store_prices_row.two_tier_eligible_flag == ""
     And match store_prices_row.unit_factor_amt == 1.0
     And match store_prices_row.unit_of_measure == "EA"
     And match store_prices_row.unit_per_cd == "D"
@@ -633,6 +640,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.untPrcSizeCd = "A"
     * set upsert_price_info_payload.untOvdCd = "A"
     * set upsert_price_info_payload.easCd = null
+    * remove upsert_price_info_payload.twoTierEligibleFlag
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
@@ -748,6 +756,7 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == '0'
+    And match store_prices_row.two_tier_eligible_flag == "null"
     And match store_prices_row.unit_factor_amt == 9.3
     And match store_prices_row.unit_of_measure == "OZ"
     And match store_prices_row.unit_per_cd == "A"
@@ -900,6 +909,7 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == '0'
+    And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 20.0
     And match store_prices_row.unit_of_measure == "FO"
     And match store_prices_row.unit_per_cd == "W"
@@ -1052,6 +1062,7 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == '0'
+    And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 1.0
     And match store_prices_row.unit_of_measure == "null"
     And match store_prices_row.unit_per_cd == "D"
@@ -1079,6 +1090,7 @@ Feature: posh consumer
     * set overwrite_upsert_price_info_payload.untPrcSizeCd = "D"
     * set overwrite_upsert_price_info_payload.untOvdCd = "D"
     * set overwrite_upsert_price_info_payload.easCd = null
+    * set overwrite_upsert_price_info_payload.twoTierEligibleFlag = "Y"
 
     * def overwritten_expiration_date = parser.parseDate(overwrite_upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
@@ -1177,6 +1189,7 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == '0'
+    And match store_prices_row.two_tier_eligible_flag == "Y"
     And match store_prices_row.unit_factor_amt == 1.0
     And match store_prices_row.unit_of_measure == "null"
     And match store_prices_row.unit_per_cd == "D"
@@ -1332,6 +1345,7 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == '0'
+    And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 1.0
     And match store_prices_row.unit_of_measure == "EA"
     And match store_prices_row.unit_per_cd == "D"
@@ -1360,6 +1374,7 @@ Feature: posh consumer
     * set overwrite_upsert_price_info_payload.untPrcSizeCd = "D"
     * set overwrite_upsert_price_info_payload.untOvdCd = "D"
     * set overwrite_upsert_price_info_payload.easCd = null
+    * set overwrite_upsert_price_info_payload.twoTierEligibleFlag = "Y"
 
     #Produce upsert_price_info in desp
     * karate.call('<api-event-call>',  overwrite_upsert_price_info_payload)
@@ -1459,6 +1474,7 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == '0'
+    And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 1.0
     And match store_prices_row.unit_of_measure == "EA"
     And match store_prices_row.unit_per_cd == "D"
