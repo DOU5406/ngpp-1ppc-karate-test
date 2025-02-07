@@ -14,7 +14,7 @@ function fn() {
 
         config.desp_producer_host = 'https://ngpp-1ppc-desp-utils.oneppc-stage.kpsazc.dgtl.kroger.com/'
         config.pricing_service_host = 'https://ngpp-1ppc-pricing-service.oneppc-stage.kpsazc.dgtl.kroger.com/price'
-        config.epc_producer_host = 'https://ngpp-1ppc-support-metrics-stage.oneppc.rch-cdc-axnonprod.kroger.com/epcProducer'
+        config.support_metrics_producer_host = 'https://ngpp-1ppc-support-metrics-stage.oneppc.rch-cdc-axnonprod.kroger.com/'
         config.cassandra_db_host = 'lcasoneppc201.kroger.com'
         config.cassandra_db_user = karate.properties['karate.cassandra_username']
         config.cassandra_db_password = karate.properties['karate.cassandra_password']
@@ -23,6 +23,9 @@ function fn() {
         config.microsoft_sql_db_user = karate.properties['karate.msqlserver_username']
         config.microsoft_sql_db_password = karate.properties['karate.msqlserver_password']
     }
+
+    config.desp_consumer = karate.callSingle('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@init').desp_consumer;
+    karate.callSingle('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@sleep');
 
     // don't waste time waiting for a connection or if servers don't respond within 5 seconds
     karate.configure('connectTimeout', 5000);
