@@ -26,7 +26,7 @@ Feature: posh consumer
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
-    * print effective_date
+    * karate.log(effective_date)
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
