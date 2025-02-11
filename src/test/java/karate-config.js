@@ -19,6 +19,7 @@ function fn() {
         config.cassandra_db_user = karate.properties['karate.cassandra_username']
         config.cassandra_db_password = karate.properties['karate.cassandra_password']
         config.cassandra_db_name = 'oneppc'
+        config.cassandra_db_host_onPrem = 'u060ppccc202.kroger.com'
         config.microsoft_sql_db_url = 'jdbc:sqlserver://oneppc-sqlsrvr-stage.database.windows.net:1433;database=oneppc-sqldb;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;authentication=ActiveDirectoryPassword'
         config.microsoft_sql_db_user = karate.properties['karate.msqlserver_username']
         config.microsoft_sql_db_password = karate.properties['karate.msqlserver_password']
