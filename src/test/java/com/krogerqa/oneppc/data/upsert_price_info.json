@@ -35,5 +35,6 @@
   "fsaFl": "N",
   "referencePriceAmt": "0.0",
   "referenceNFor": 1,
+  "twoTierEligibleFlag":"N",
   "upcType": "BASE"
 }
