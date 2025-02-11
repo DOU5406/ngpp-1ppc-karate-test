@@ -54,7 +54,7 @@ jobs:
         password: ${{ env.ARTIFACTORY_EDGE_TOKEN_REF }}
     steps:
       - name: checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Setup JDK
         uses: actions/setup-java@v1
@@ -105,7 +105,6 @@ jobs:
         env:
           DESP_SCHEMA_REGISTRY_PWD_REF: ${{ secrets.DESP_SCHEMA_REGISTRY_PWD }}
         run: >-
-          echo ${{ env.TEST_RUNNER_NAME }}
           mvn clean test --settings settings.xml 
           -Dtest=${{ env.TEST_RUNNER_NAME }} 
           -Dkarate.env=${{ github.event.inputs.env }} 

@@ -1,12 +1,7 @@
 package com.krogerqa.oneppc.utils;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import org.apache.avro.AvroRuntimeException;
 import org.apache.avro.specific.SpecificRecord;
 import org.apache.commons.lang3.RandomStringUtils;
-import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.KafkaException;
@@ -17,15 +12,14 @@ import org.slf4j.LoggerFactory;
 
 import java.time.Duration;
 import java.util.*;
-import java.util.stream.Collectors;
 
-public class DespConsumer {
+public class DespConsumer extends Thread {
 
     private static Logger log = LoggerFactory.getLogger(DespConsumer.class);
     private static final List<String> TOPICS = Arrays.asList("merchandising-price-delivery");
-    private static final long CONSUMER_POLL_TIMEOUT = 60000;
+    private static final long CONSUMER_POLL_TIMEOUT = 1000;
     private KafkaConsumer<String, SpecificRecord> consumer = null;
-    private List<ConsumerRecord<String, SpecificRecord>> consumerRecordList = new ArrayList<>();
+    private List<String> consumerRecordList = new ArrayList<>();
 
 
     public DespConsumer() {
@@ -36,10 +30,17 @@ public class DespConsumer {
             this.consumer.subscribe(TOPICS);
             log.debug("Consumer prop: {}", new ArrayList<>(prop.entrySet()));
             consumer.listTopics();
-            log.info("Test Consumer initiated successfully.");
             poll();
+            log.info("Test Consumer initiated successfully.");
         } catch(KafkaException | IllegalArgumentException | IllegalStateException | ArithmeticException e) {
             log.error("Test Consumer is not set successfully. {}", e.getMessage());
+        }
+    }
+
+    @Override
+    public void run() {
+        while (!Thread.currentThread().isInterrupted()) {
+            poll();
         }
     }
 
@@ -60,7 +61,9 @@ public class DespConsumer {
             ConsumerRecords<String, SpecificRecord> consumerRecords;
 
             consumerRecords = this.consumer.poll(Duration.ofMillis(CONSUMER_POLL_TIMEOUT));
-            consumerRecords.forEach(this.consumerRecordList::add);
+            if (!consumerRecords.isEmpty()) {
+                consumerRecords.forEach(record -> consumerRecordList.add(record.value().toString()));
+            }
             this.consumer.commitSync();
             log.debug("Polling messages from test Consumer. Consumed records: {}", consumerRecords.count());
         } catch (SerializationException e) {
@@ -83,75 +86,29 @@ public class DespConsumer {
     }
 
     /**
-     * Gets Topic messages stored in list
-     * @return
-     */
-    private List<ConsumerRecord<String, SpecificRecord>> getConsumerRecordList() {
-        poll();
-        return consumerRecordList.stream()
-                .filter(t -> t.topic().equals(TOPICS.get(0)))
-                .sorted(Comparator.comparing(ConsumerRecord<String, SpecificRecord>::timestamp).reversed())
-                .collect(Collectors.toList());
-    }
-
-
-    /**
-     * Removes message with given offset from the list of messages
-     * @param offset
-     */
-    private void purgeConsumerRecordsByOffset(long offset) {
-        consumerRecordList.removeIf(t -> t.offset() == offset);
-    }
-
-    /**
      * Fetches the latest message in Kafka topic based on upc value
      *
-     * @param upc
+     * @param args
      * @return
      */
-    public String getMessages(String upc) {
-        List<ConsumerRecord<String, SpecificRecord>> removePayloads = new ArrayList<>();;
-        List<String> payloads = new ArrayList<>();
+    public String getMessages(String... args) {
         int retry = 0;
-
+        Optional<String> message;
         do {
             if (retry > 0) {
                 TestUtility.sleep(1);
-                getConsumerRecordList();
             }
-
-            for (ConsumerRecord<String, SpecificRecord> record : consumerRecordList) {
-                String key = record.key().split("-")[1];
-                if (key.equals(upc)) {
-                    //UPC found then remove from collection of message captured from consumer
-                    removePayloads.add(record);
-                    log.info("KAFKA message found {}", record.key());
-                    try {
-                        payloads.add(record.value().toString());
-                    } catch(AvroRuntimeException e) {
-                        log.warn("KAFKA message exception: {}", e.getMessage());
-                    }
-                }
-            }
-        } while(payloads.isEmpty() && retry ++ < 3);
-
-        log.warn("KAFKA message to remove: {}", removePayloads.toArray());
-        removePayloads.forEach(p -> purgeConsumerRecordsByOffset(p.offset()));
-        return !payloads.isEmpty() ? convertIntoJson(payloads) : null;
-    }
-
-    /**
-     * Converts strings to JsonArray
-     * @param payloads
-     */
-    private String convertIntoJson(List<String> payloads) {
-        Gson gson = new Gson();
-        JsonArray jsonArray = new JsonArray();
-        for (String jsonString : payloads) {
-            JsonObject jsonObject = gson.fromJson(jsonString, JsonObject.class);
-            jsonArray.add(jsonObject);
-        }
-        return gson.toJson(jsonArray);
+            message = consumerRecordList.stream()
+                    .filter(payload -> {
+                        for (String value : args) {
+                            if (!payload.contains(value)) {
+                                return false;
+                            }
+                        }
+                        return true;
+                    }).findFirst();
+        } while (message.isEmpty() && retry ++ < 3);
+        return message.orElse(null);
     }
 
     /**
