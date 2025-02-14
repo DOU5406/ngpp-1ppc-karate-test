@@ -12,11 +12,11 @@ public class NonPoshTestRunner extends BaseTestRunner {
 
     @Test
     public void runFeatures() {
-        Results results = Runner.path("classpath:/com/krogerqa/oneppc/nonposh/epc/features/")
+        Results results = Runner.path("classpath:/com/krogerqa/oneppc/nonposh/")
                 .outputJunitXml(true)
                 .outputHtmlReport(false)
                 .outputCucumberJson(true)
-                .tags("@smoke", "~@maintenance")
+                .tags("@regression", "~@maintenance")
                 .parallel(threadCount);
         assertEquals(0, results.getFailCount(), results.getErrorMessages());
     }
