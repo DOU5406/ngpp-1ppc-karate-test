@@ -12,29 +12,37 @@ Feature: epc non posh consumer
       | 'UPSERT_PRICE_INFO'                 | '1702202400000' | '014'         | '00383'       |  9.95        | 1             | '#notpresent' | '#notpresent' | null          | '#notpresent'   |  10.0             | 'L'           | 'R014'        | 0             | null          | null          | 1             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '#notpresent'    | '#notpresent'   | '#notpresent'   | '#notpresent'  | '#notpresent'              |
       | 'INSERT_REGULAR'                    | '#notpresent'   | '014'         | '00383'       |  9.80        | 1             | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400000'  | '#notpresent'   | '#notpresent'   | '#notpresent'  | '2025-02-17T09:50:59.215Z' |
 
-      | 'UPSERT_PRICE_INFO'                 | '1702202400001' | '014'         | '00383'       |  12          | 2             |  10.50        | 2             | 99            | '0010000024198' |  11.50            | null          |  null         | 0             | null          | null          | 1             | '#notpresent' | '02/13/2025'       | '05/13/2027'         | '01/13/2025'  | '#notpresent'    | '#notpresent'   | '#notpresent'   | '#notpresent'  | '#notpresent'              |
+      | 'UPSERT_PRICE_INFO'                 | '1702202400001' | '014'         | '00383'       |  12          | 2             |  10.50        | 2             | 99            | '0010000024198' |  11.50            | null          |  'PSF1'       | 0             | null          | null          | 1             | '#notpresent' | '02/13/2025'       | '05/13/2027'         | '01/13/2025'  | '#notpresent'    | '#notpresent'   | '#notpresent'   | '#notpresent'  | '#notpresent'              |
       | 'INSERT_REGULAR'                    | '#notpresent'   | '014'         | '00383'       |  11.80       | 1             | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400001'  | '#notpresent'   | '#notpresent'   | '#notpresent'  | '2025-02-17T09:50:59.215Z' |
 
       | 'UPSERT_PRICE_INFO'                 | '1702202400002' | '014'         | '00383'       |  10.99       | 1             |  9.50         | 1             | 99            | '0010000024198' |  10.50            | null          | 'PSF1'        | 0             | null          | null          | 1             | '#notpresent' | '02/13/2025'       | '05/13/2027'         | '01/13/2025'  | '#notpresent'    | '#notpresent'   | '#notpresent'   | '#notpresent'  | '#notpresent'              |
       | 'INSERT_PROMO'                      | '#notpresent'   | '014'         | '00383'       |'#notpresent' |'#notpresent'  |  9.10         | 1             | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '2026-12-31'         | '#notpresent' | '1702202400002'  | '24198'         | '#notpresent'   | '#notpresent'  | '2025-02-17T09:50:59.215Z' |
 
       | 'UPSERT_PRICE_INFO'                 | '1702202400003' | '014'         | '00383'       | 5.70         | 1             | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '0.0'             | null          | '#notpresent' | 0             | null          | null          | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '02/10/2025'  | '#notpresent'    | '#notpresent'   | '#notpresent'   | '#notpresent'  | '#notpresent'              |
-      | 'INSERT_LINKED_OFFER'               | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400003'  | '13733'         | '#notpresent'   | '#notpresent'  | '2025-02-16T09:50:19.215Z'              |
-      | 'INSERT_CENTSOFF_BY_LINKED_OFFER'   | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400003'  | '13733'         | '#notpresent'   |  0.80          | '2025-02-16T09:55:29.215Z'              |
+      | 'INSERT_LINKED_OFFER'               | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400003'  | '13733'         | '#notpresent'   | '#notpresent'  | '2025-02-16T09:50:19.215Z' |
+      | 'INSERT_CENTSOFF_BY_LINKED_OFFER'   | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400003'  | '13733'         | '#notpresent'   |  0.80          | '2025-02-16T09:55:29.215Z' |
 
       | 'UPSERT_PRICE_INFO'                 | '1702202400004' | '014'         | '00383'       | 10.00        | 1             | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '0.0'             | null          | '#notpresent' | 0             | null          | null          | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '02/11/2025'  | '#notpresent'    | '#notpresent'   | '#notpresent'   | '#notpresent'  | '#notpresent'              |
-      | 'INSERT_LINKED_OFFER'               | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400004'  | '10375'         | '#notpresent'   | '#notpresent'  | '2025-02-15T08:51:39.215Z'              |
-      | 'INSERT_PERCENTOFF_BY_LINKED_OFFER' | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400004'  | '10375'         | '0.60'          | '#notpresent'  | '2025-02-15T09:52:49.215Z'              |
+      | 'INSERT_LINKED_OFFER'               | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400004'  | '10375'         | '#notpresent'   | '#notpresent'  | '2025-02-15T08:51:39.215Z' |
+      | 'INSERT_PERCENTOFF_BY_LINKED_OFFER' | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400004'  | '10375'         | '0.60'          | '#notpresent'  | '2025-02-15T09:52:49.215Z' |
 
       | 'UPSERT_PRICE_INFO'                 | '1702202400005' | '014'         | '00383'       | 33.12        | 2             | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '0.0'             | null          | '#notpresent' | 0             | null          | null          | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '02/12/2025'  | '#notpresent'    | '#notpresent'   | '#notpresent'   | '#notpresent'  | '#notpresent'              |
-      | 'INSERT_LINKED_OFFER'               | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400005'  | '10257'         | '#notpresent'   | '#notpresent'  | '2025-02-17T11:53:39.215Z'              |
-      | 'INSERT_REGULAR_BY_LINKED_OFFER'    | '#notpresent'   | '014'         | '00383'       | 31.50        | 2             | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400005'  | '10257'         | '#notpresent'   | '#notpresent'  | '2025-02-17T12:54:59.215Z'              |
+      | 'INSERT_LINKED_OFFER'               | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400005'  | '10257'         | '#notpresent'   | '#notpresent'  | '2025-02-17T11:53:39.215Z' |
+      | 'INSERT_REGULAR_BY_LINKED_OFFER'    | '#notpresent'   | '014'         | '00383'       | 31.50        | 2             | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400005'  | '10257'         | '#notpresent'   | '#notpresent'  | '2025-02-17T12:54:59.215Z' |
+
+      | 'UPSERT_PRICE_INFO'                 | '1702202400006' | '014'         | '00383'       | 24           | 4             | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '0.0'             | null          | '#notpresent' | 0             | null          | null          | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '02/15/2025'  | '#notpresent'    | '#notpresent'   | '#notpresent'   | '#notpresent'  | '#notpresent'              |
+      | 'INSERT_LINKED_OFFER'               | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400006'  | '14899'         | '#notpresent'   | '#notpresent'  | '2025-02-17T11:53:39.215Z' |
+
+      | 'UPSERT_PRICE_INFO'                 | '1702202400007' | '014'         | '00383'       | 24           | 1             | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '0.0'             | null          | '#notpresent' | 0             | null          | null          | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '02/15/2025'  | '#notpresent'    | '#notpresent'   | '#notpresent'   | '#notpresent'  | '#notpresent'              |
+      | 'INSERT_LINKED_OFFER'               | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400007'  | '16899'         | '#notpresent'   | '#notpresent'  | '2025-02-17T11:53:39.215Z' |
+      | 'DELETE_PROMO'                      | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400007'  | '16899'         | '#notpresent'   | '#notpresent'  | '#notpresent'              |
+
 
   * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
   @regression1
   Scenario: Validate streaming for "INSERT_REGULAR" after an Regular Retail Upsert
 
-    Given def upsert_price_info_payload = payloads_array[0]
+    * def upsert_price_info_payload = payloads_array[0]
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
@@ -46,27 +54,27 @@ Feature: epc non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[0])
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[0])
 
     #Produce epc's INSERT_REGULAR in desp
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[1])
+    When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[1])
     * def type = payloads_array[1].emergencyPriceChanges[0].eventType
 
     #Get facility id
-    And def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    And def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    And def facility_id = dlt_facility_id_xref_row.facility_id
+    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
+    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
+    * def facility_id = dlt_facility_id_xref_row.facility_id
 
     #Get row from store_prices tables
-    And def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    And json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
+    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
+    * json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
     And karate.log(store_prices_row)
 
     #Get Desp Kafka message
     And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
 
     #Validate DESP Kafka nmessage
-    And karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
   @regression1
   Scenario: Validate streaming for "INSERT_REGULAR" after an Promo Upsert
@@ -239,6 +247,81 @@ Feature: epc non posh consumer
     When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[13])
     And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[14])
     * def type = payloads_array[14].emergencyPriceChanges[0].eventType
+
+    #Get facility id
+    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
+    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
+    * def facility_id = dlt_facility_id_xref_row.facility_id
+
+    #Get row from store_prices tables
+    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
+    * json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
+    And karate.log(store_prices_row)
+
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
+  @regression1
+  Scenario: Validate streaming for "INSERT_LINKED_OFFER" after an Regular Retail Upsert
+
+    * def upsert_price_info_payload = payloads_array[15]
+
+    * def division = upsert_price_info_payload.division
+    * def store = upsert_price_info_payload.store
+    * def upc = upsert_price_info_payload.upc
+    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
+
+     #Cleaning out the existing data with delete_price_info in desp
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+
+    #Produce upsert_price_info in desp
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[15])
+
+    #Produce epc's INSERT_REGULAR in desp
+    When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[16])
+    * def type = payloads_array[16].emergencyPriceChanges[0].eventType
+
+    #Get facility id
+    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
+    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
+    * def facility_id = dlt_facility_id_xref_row.facility_id
+
+    #Get row from store_prices tables
+    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
+    * json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
+    And karate.log(store_prices_row)
+
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
+  @regression1
+  Scenario: Validate streaming for "DELETE_PROMO" after an Regular Retail Upsert
+
+    * def upsert_price_info_payload = payloads_array[17]
+
+    * def division = upsert_price_info_payload.division
+    * def store = upsert_price_info_payload.store
+    * def upc = upsert_price_info_payload.upc
+    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
+
+     #Cleaning out the existing data with delete_price_info in desp
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+
+    #Produce upsert_price_info in desp
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[17])
+
+    #Produce epc's INSERT_REGULAR in desp
+    When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[18])
+    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[19])
+    * def type = payloads_array[19].emergencyPriceChanges[0].eventType
 
     #Get facility id
     * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
