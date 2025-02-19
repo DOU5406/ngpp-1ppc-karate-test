@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class SupportMetricsRunner extends BaseTestRunner {
-    public static int threadCount = 1; // 0/1 - Sequential Execution
+    public static int threadCount = 4; // 0/1 - Sequential Execution
 
     @Test
     public void runFeatures() {
