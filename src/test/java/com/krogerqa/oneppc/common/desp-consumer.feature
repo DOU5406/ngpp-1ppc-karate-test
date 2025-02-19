@@ -12,7 +12,7 @@ Feature: Desp consumer
   @get_message
   Scenario: Get Kafka message from DESP
     * def desp_consumer = karate.get('desp_consumer')
-    And json message = desp_consumer.getMessages(upc, division, store, "UPSERT_PRICE_INFO")
+    And json message = desp_consumer.getMessages(upc, division, store, type)
     And karate.log(message)
 
   @sleep
@@ -24,10 +24,12 @@ Feature: Desp consumer
     Given def message = desp_message
     And def facility_id = message.facilityId
     And def store_price = store_prices_row
+    And def payload_type = type
     * def promo_flg = (store_prices_row.epc_linked_offer_cd != "" && store_prices_row.epc_linked_offer_cd != "null") || (store_prices_row.linked_offer_cd != "" && store_prices_row.linked_offer_cd != "null")
 
     #Header message fields
-    Then match message.eventHeader contains {id:'#notnull', time: '#notnull', type:'UPSERT_PRICE_INFO', source: '1PPC_STORE_PRICE'}
+    Then match message.eventHeader contains {id:'#notnull', time: '#notnull', type:'#notnull', source: '1PPC_STORE_PRICE'}
+    Then match message.eventHeader.type == payload_type
 
     #Overall message fields
     And match message.itemId == store_prices_row.item_id
@@ -60,8 +62,8 @@ Feature: Desp consumer
     And match message.promo.promoPriceAmt == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_price_amt : store_prices_row.promo_price_amt
     And match message.promo.promoNForCnt == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_nfor_cnt : store_prices_row.promo_nfor_cnt
     And match message.promo.linkedOfferCd == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_linked_offer_cd : store_prices_row.linked_offer_cd
-    And match message.promo.promoEffectiveTs == !promo_flg ? '#notpresent' : parser.parseDate(store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_effective_ts : store_prices_row.promo_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd") + "T00:00:00.000Z"
-    And match message.promo.promoExpirationTs == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_expiration_ts : store_prices_row.promo_expiration_ts
+    And match message.promo.promoEffectiveTs == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_effective_ts : parser.parseDate(store_prices_row.promo_effective_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd") + "T00:00:00.000Z"
+    And match message.promo.promoExpirationTs == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? parser.parseDate(store_prices_row.epc_promo_expiration_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd") + "T05:00:00.000Z" : store_prices_row.promo_expiration_ts
     And match message.promo.promoEqualizedPriceAmt == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_amt : store_prices_row.promo_equalized_price_amt
     And match message.promo.promoEqualizedPriceDenomination == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_denomination : store_prices_row.promo_equalized_price_denomination
     And match message.promo.promoEqualizedPriceUnit == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_unit : store_prices_row.promo_equalized_price_unit
