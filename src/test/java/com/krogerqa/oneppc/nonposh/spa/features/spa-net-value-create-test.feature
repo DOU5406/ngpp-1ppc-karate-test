@@ -422,7 +422,7 @@ Feature: non posh consumer
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
 
-    #Produce SPA_EPC_NETVALUE_CREATE
+    #Produce UPSERT_PRICE_INFO
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[3])
 
     #Get facility id

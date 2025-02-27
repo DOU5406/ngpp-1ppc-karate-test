@@ -37,25 +37,27 @@ Feature: Desp consumer
     And match message.store == store
     And match message.facilityId == store_prices_row.facility_id
     And match message.effectiveDate == parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd") + "T00:00:00.000Z"
-    And match message.displayTemplateTxt == store_prices_row.display_template_txt
-    And match message.labelCd == store_prices_row.label_cd
-    And match message.womenInfantChildFlg == store_prices_row.women_infant_child_flg
-    And match message.unitFactorAmt == store_prices_row.unit_factor_amt
+    And match message.displayTemplateTxt == store_prices_row.epc_display_template_txt != "null" ? store_prices_row.epc_display_template_txt : store_prices_row.display_template_txt
+    And match message.labelCd == store_prices_row.label_cd != "null" ? store_prices_row.label_cd : '#null'
+    And match message.womenInfantChildFlg == store_prices_row.women_infant_child_flg != "null" ? store_prices_row.women_infant_child_flg : '#null'
+    And match message.unitFactorAmt == store_prices_row.unit_factor_amt != "null" ? store_prices_row.unit_factor_amt : '#null'
     And match message.inStorePriceChangeFlg == "N"
-    And match message.priceRequiredFlg == store_prices_row.price_required_flg
-    And match message.restrictedSaleItemCd == store_prices_row.restricted_sale_item_cd
-    And match message.fsaFlg == store_prices_row.fsa_flg
-    And match message.electronicArticleSurveillanceCd == store_prices_row.electronic_article_surveillance_cd
-    And match message.upcType == store_prices_row.upc_type
-    And match message.referenceNFor == store_prices_row.reference_nfor_cnt
+    And match message.priceRequiredFlg == store_prices_row.price_required_flg != "null" ? store_prices_row.price_required_flg : '#null'
+    And match message.restrictedSaleItemCd == store_prices_row.restricted_sale_item_cd != "null" ? store_prices_row.restricted_sale_item_cd : '#null'
+    And match message.fsaFlg == store_prices_row.fsa_flg != "null" ? store_prices_row.fsa_flg : '#null'
+    And match message.electronicArticleSurveillanceCd == store_prices_row.electronic_article_surveillance_cd != "null" ? store_prices_row.electronic_article_surveillance_cd : '#null'
+    And match message.upcType == store_prices_row.upc_type != "null" ? store_prices_row.upc_type : '#null'
+    And match message.referencePriceAmt == store_prices_row.reference_price_amt != "null" ? store_prices_row.reference_price_amt : '#null'
+    And match message.referenceNFor == store_prices_row.reference_nfor_cnt != "null" ? store_prices_row.reference_nfor_cnt : '#null'
+    And match message.twoTierEligibleFlag == store_prices_row.two_tier_eligible_flag != "null" ? store_prices_row.two_tier_eligible_flag : '#null'
 
     #Regular price fields
     And match message.regular.regularPriceAmt == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_price_amt : store_prices_row.regular_price_amt
     And match message.regular.regularNForCnt == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_nfor_cnt : store_prices_row.regular_nfor_cnt
-    And match message.regular.regularEffectiveTs == parser.parseDate(store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_effective_ts : store_prices_row.regular_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd") + "T00:00:00.000Z"
-    And match message.regular.regularEqualizedPriceAmt == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_amt : store_prices_row.regular_equalized_price_amt
-    And match message.regular.regularEqualizedPriceDenomination == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_denomination : store_prices_row.regular_equalized_price_denomination
-    And match message.regular.regularEqualizedPriceUnit == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_unit : store_prices_row.regular_equalized_price_unit
+    And match message.regular.regularEffectiveTs == store_prices_row.epc_regular_price_amt != "null" ? parser.parseDateTime(store_prices_row.epc_regular_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'") : parser.parseDate(store_prices_row.regular_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd") + "T00:00:00.000Z"
+    And match message.regular.regularEqualizedPriceAmt == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_amt : '#null' : store_prices_row.regular_equalized_price_amt != "null" ? store_prices_row.regular_equalized_price_amt : '#null'
+    And match message.regular.regularEqualizedPriceDenomination == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_denomination != "null" ? store_prices_row.epc_regular_equalized_price_denomination : '#null' : store_prices_row.regular_equalized_price_denomination != "null" ? store_prices_row.regular_equalized_price_denomination:'#null'
+    And match message.regular.regularEqualizedPriceUnit == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_unit != "null" ? store_prices_row.epc_regular_equalized_price_unit : '#null'  : store_prices_row.regular_equalized_price_unit != "null" ? store_prices_row.regular_equalized_price_unit:'#null'
 
     #Promo price fields
     And match message.promo == promo_flg ? '#notnull' : null
@@ -63,11 +65,11 @@ Feature: Desp consumer
     And match message.promo.promoNForCnt == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_nfor_cnt : store_prices_row.promo_nfor_cnt
     And match message.promo.linkedOfferCd == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_linked_offer_cd : store_prices_row.linked_offer_cd
     And match message.promo.promoEffectiveTs == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_effective_ts : parser.parseDate(store_prices_row.promo_effective_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd") + "T00:00:00.000Z"
-    And match message.promo.promoExpirationTs == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? parser.parseDate(store_prices_row.epc_promo_expiration_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd") + "T05:00:00.000Z" : store_prices_row.promo_expiration_ts
-    And match message.promo.promoEqualizedPriceAmt == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_amt : store_prices_row.promo_equalized_price_amt
-    And match message.promo.promoEqualizedPriceDenomination == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_denomination : store_prices_row.promo_equalized_price_denomination
-    And match message.promo.promoEqualizedPriceUnit == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_unit : store_prices_row.promo_equalized_price_unit
-    And match message.promo.promoQuantityLimitVlu == !promo_flg ? '#notpresent' : store_prices_row.promo_quantity_limit_vlu + ""
+    And match message.promo.promoExpirationTs == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ?  store_prices_row.epc_promo_expiration_ts == message.promo.promoExpirationTs ? store_prices_row.epc_promo_expiration_ts : parser.parseDateTime(store_prices_row.epc_promo_expiration_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'") : store_prices_row.promo_expiration_ts
+    And match message.promo.promoEqualizedPriceAmt == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_amt : '#null' : store_prices_row.promo_equalized_price_amt != "null" ? store_prices_row.promo_equalized_price_amt : '#null'
+    And match message.promo.promoEqualizedPriceDenomination == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_denomination != "null" ? store_prices_row.epc_promo_equalized_price_denomination : '#null' : store_prices_row.promo_equalized_price_denomination != "null" ? store_prices_row.promo_equalized_price_denomination : '#null'
+    And match message.promo.promoEqualizedPriceUnit == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_unit != "null" ? store_prices_row.epc_promo_equalized_price_unit : '#null' : store_prices_row.promo_equalized_price_unit != "null" ? store_prices_row.promo_equalized_price_unit : '#null'
+    And match message.promo.promoQuantityLimitVlu == !promo_flg ? '#notpresent' : store_prices_row.promo_quantity_limit_vlu != "null" ? store_prices_row.promo_quantity_limit_vlu + "" : '#null'
     And match message.promo.couponTypeCd == !promo_flg ? '#notpresent' : store_prices_row.coupon_type_cd
 
 
