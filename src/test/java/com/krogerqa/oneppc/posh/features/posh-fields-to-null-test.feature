@@ -11,7 +11,7 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
   Scenario Outline: Validate that "loyaltyFlag", "labelCode", "promoPrice", "promoNFor", "promoEffectiveDate", "promoExpirationDate", "referencePriceAmt" and "referenceNFor" can be updated to a null value
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set upsert_price_info_payload.upc = "9988774593002"
+    * set upsert_price_info_payload.upc = "<upc>"
     * set upsert_price_info_payload.store = '014'
     * set upsert_price_info_payload.store = '00406'
     * set upsert_price_info_payload.loyaltyFlag = "L"
@@ -33,7 +33,6 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * print effective_date
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
@@ -49,7 +48,6 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     #Validate store_prices record in table
     * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-01-10T00:00:00Z')]
-    * print store_prices_row
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -90,7 +88,7 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     And match store_prices_row.epc_type_txt == ""
     And match store_prices_row.event_type_cd == "<type-of-event>"
     And match store_prices_row.fee_links_cd == "0000"
-    And match store_prices_row.fsa_flg == "<fsa_flg>"
+    And match store_prices_row.fsa_flg == "N"
     And match store_prices_row.get_qty == "null"
     And match store_prices_row.health_saving_account_flg == "null"
     And match store_prices_row.label_cd == "R014"
@@ -152,7 +150,7 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
 
     #Read and mock the second test payload to overwrite the fields to a "null" value
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set upsert_price_info_payload.upc = "9988774593002"
+    * set upsert_price_info_payload.upc = "<upc>"
     * set upsert_price_info_payload.store = '014'
     * set upsert_price_info_payload.store = '00406'
     * set upsert_price_info_payload.loyaltyFlag = null
@@ -172,7 +170,6 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * print effective_date
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
@@ -188,7 +185,6 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     #Validate store_prices record in table
     * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-01-10T00:00:00Z')]
-    * print store_prices_row
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -229,7 +225,7 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     And match store_prices_row.epc_type_txt == ""
     And match store_prices_row.event_type_cd == "<type-of-event>"
     And match store_prices_row.fee_links_cd == "0000"
-    And match store_prices_row.fsa_flg == "<fsa_flg>"
+    And match store_prices_row.fsa_flg == "N"
     And match store_prices_row.get_qty == "null"
     And match store_prices_row.health_saving_account_flg == "null"
     And match store_prices_row.label_cd == "null"
@@ -293,16 +289,16 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     And match delete_store_prices_row.count == 0
 
     Examples:
-      | api-event-call                        | type-of-event                   | fsa_flg |
-      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | N       |
-      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | N       |
-      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | null    |
+      | api-event-call                        | type-of-event                   | upc           |
+      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | 2025022700001 |
+      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | 2025022700002 |
+      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | 2025022700003 |
 
   @regression
   Scenario Outline: Validate that "cpnNo", "untFtrAm", "untPrcSizeCd"untOvdCd", "easCd", "wicFl", "depPluNo", "prcReqFl", "itmReqFl", "newTareCd",  "rstSlsCd" and "fsaFl" can be updated to a null value
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set upsert_price_info_payload.upc = "9988774593002"
+    * set upsert_price_info_payload.upc = "<upc>"
     * set upsert_price_info_payload.store = '014'
     * set upsert_price_info_payload.store = '00406'
     * set upsert_price_info_payload.loyaltyFlag = "L"
@@ -326,7 +322,6 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * print effective_date
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
@@ -342,7 +337,6 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     #Validate store_prices record in table
     * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-01-10T00:00:00Z')]
-    * print store_prices_row
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -383,7 +377,7 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     And match store_prices_row.epc_type_txt == ""
     And match store_prices_row.event_type_cd == "<type-of-event>"
     And match store_prices_row.fee_links_cd == "1234"
-    And match store_prices_row.fsa_flg == "<fsa_flg>"
+    And match store_prices_row.fsa_flg == "N"
     And match store_prices_row.get_qty == "null"
     And match store_prices_row.health_saving_account_flg == "null"
     And match store_prices_row.label_cd == "R014"
@@ -443,7 +437,7 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
 
     #Read and mock the second test payload to overwrite the fields to a "null" value
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set upsert_price_info_payload.upc = "9988774593002"
+    * set upsert_price_info_payload.upc = "<upc>"
     * set upsert_price_info_payload.store = '014'
     * set upsert_price_info_payload.store = '00406'
     * set upsert_price_info_payload.loyaltyFlag = "L"
@@ -466,7 +460,6 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * print effective_date
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
@@ -482,7 +475,6 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     #Validate store_prices record in table
     * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
     * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-01-10T00:00:00Z')]
-    * print store_prices_row
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -587,7 +579,7 @@ Feature: Validate fields in the Azure POSH can be updated to a null value
     And match delete_store_prices_row.count == 0
 
     Examples:
-      | api-event-call                        | type-of-event                   | fsa_flg |
-      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | N       |
-      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | N       |
-      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | null    |
+      | api-event-call                        | type-of-event                   | upc            |
+      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | 2025022700004  |
+      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | 2025022700005  |
+      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | 2025022700006  |

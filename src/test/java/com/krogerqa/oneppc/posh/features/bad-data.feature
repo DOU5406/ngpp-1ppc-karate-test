@@ -90,7 +90,7 @@ Feature: posh consumer
 
 
   @regression
-  Scenario Outline: Send a payload with a referenceNfor with zero value
+  Scenario Outline: Send a payload with a referenceNfor with zero value but a referencePriceAmt with a valud different than zero.
 
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
@@ -99,6 +99,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.labelCode = 'PFS1'
     * set upsert_price_info_payload.regularPrice = '24.99'
     * set upsert_price_info_payload.referenceNFor = 0
+    * set upsert_price_info_payload.referencePriceAmt = 1
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
@@ -121,7 +122,7 @@ Feature: posh consumer
     And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pos_bad_data_row.deleted_flg == "null"
     And match pos_bad_data_row.division_id == division
-    And match pos_bad_data_row.error_message_txt == "C1038 : ZERO REFERENCE NFOR VALUE"
+    And match pos_bad_data_row.error_message_txt == 'NC1005 : REFERENCE PRICE WITHOUT REFERENCE NFOR'
     And match pos_bad_data_row.ref_nfor_cnt == "null"
 
     Examples:
