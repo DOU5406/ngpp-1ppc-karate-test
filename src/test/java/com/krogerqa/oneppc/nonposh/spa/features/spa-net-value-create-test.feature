@@ -36,7 +36,7 @@ Feature: non posh consumer
     * def actual_spa_effective_date = payloads_array[0].jsonPayload.timestamp
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce SPA_EPC_NETVALUE_CREATE
     * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[0])
@@ -142,8 +142,8 @@ Feature: non posh consumer
     And match store_prices_row.women_infant_child_flg == "null"
     
     #Cleaning out the existing data with delete_price_info in desp and onPrem
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-OnPrem.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-op-event.feature', {"upc": upc, "division": division, "store": store})
 
    @regression
   Scenario: spa_net_value_create events for item on with Percent Off Promotion
@@ -161,7 +161,7 @@ Feature: non posh consumer
     * def actual_link_code = payloads_array[1].jsonPayload.linkCode
 
      #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce SPA_EPC_NETVALUE_CREATE
     * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[1])
@@ -272,8 +272,8 @@ Feature: non posh consumer
     And match store_prices_row.women_infant_child_flg == "null"
 
     #Cleaning out the existing data with delete_price_info in desp and onPrem
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-OnPrem.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-op-event.feature', {"upc": upc, "division": division, "store": store})
 
    @smoke @regression
   Scenario: spa_net_value_create events for item on with NetValue Promotion
@@ -291,7 +291,7 @@ Feature: non posh consumer
     * def actual_link_code = payloads_array[2].jsonPayload.linkCode
 
      #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce SPA_EPC_NETVALUE_CREATE
     * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[2])
@@ -403,8 +403,8 @@ Feature: non posh consumer
     And match store_prices_row.women_infant_child_flg == "null"
 
     #Cleaning out the existing data with delete_price_info in desp and onPrem
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-OnPrem.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-op-event.feature', {"upc": upc, "division": division, "store": store})
 
    @regression
   Scenario: spa_net_value_create events over a upsert_price_info for item on regular retail
@@ -420,10 +420,10 @@ Feature: non posh consumer
     * def actual_link_code = payloads_array[4].jsonPayload.linkCode
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[3])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[3])
 
     #Get facility id
     * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
@@ -644,8 +644,8 @@ Feature: non posh consumer
     And match store_prices_row.women_infant_child_flg == "null"
 
     #Cleaning out the existing data with delete_price_info in desp and onPrem
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-OnPrem.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-op-event.feature', {"upc": upc, "division": division, "store": store})
 
    @regression
   Scenario: spa_net_value_create events Promo retail over a spa_net_value_create a regular retail get updated
@@ -664,7 +664,7 @@ Feature: non posh consumer
     * def actual_spa_effective_date = payloads_array[5].jsonPayload.timestamp
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce SPA_EPC_NETVALUE_CREATE
     * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[5])
@@ -885,5 +885,5 @@ Feature: non posh consumer
     And match store_prices_row.women_infant_child_flg == "null"
 
     #Cleaning out the existing data with delete_price_info in desp and onPrem
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-OnPrem.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-op-event.feature', {"upc": upc, "division": division, "store": store})

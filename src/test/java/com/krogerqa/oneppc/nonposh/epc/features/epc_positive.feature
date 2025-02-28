@@ -41,10 +41,10 @@ Feature: Positive test cases for EPC
     * def effective_date = parser.parseDate(payloads_array[0].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[0])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[0])
 
     #Produce epc's INSERT_REGULAR in desp
     * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[1])
@@ -91,7 +91,7 @@ Feature: Positive test cases for EPC
     And match store_prices_row.event_type_cd == payloads_array[1].emergencyPriceChanges[0].eventType
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
   @smoke @regression
   Scenario: Validate event type "INSERT_PROMO" is working as expected.
@@ -103,10 +103,10 @@ Feature: Positive test cases for EPC
     * def epc_promo_expiration = payloads_array[3].emergencyPriceChanges[0].promoExpirationDate
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[2])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[2])
 
     #Produce epc's INSERT_PROMO in desp
     * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[3])
@@ -156,7 +156,7 @@ Feature: Positive test cases for EPC
     And match store_prices_row.event_type_cd == payloads_array[3].emergencyPriceChanges[0].eventType
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
   @smoke @regression
   Scenario: Validate event type "INSERT_LINKED_OFFER" is working as expected.
@@ -176,10 +176,10 @@ Feature: Positive test cases for EPC
 
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[4])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[4])
 
     #Produce epc's INSERT_LINKED_OFFER in desp
     * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[5])
@@ -229,7 +229,7 @@ Feature: Positive test cases for EPC
     And match store_prices_row.event_type_cd == payloads_array[5].emergencyPriceChanges[0].eventType
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
   @smoke @regression
   Scenario: Validate event type "INSERT_CENTSOFF_BY_LINKED_OFFER" is working as expected.
@@ -255,10 +255,10 @@ Feature: Positive test cases for EPC
     * def lo_reduced_qty = linked_offer_details_lkp_row.reduced_qty_cnt
 
     #Cleaning out the existing data with delete_price_info in desp
-    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[6])
+    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[6])
 
     #Produce epc's INSERT_LINKED_OFFER in desp
     And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[7])
@@ -313,7 +313,7 @@ Feature: Positive test cases for EPC
     And match store_prices_row.event_type_cd == payloads_array[8].emergencyPriceChanges[0].eventType
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
   @smoke @regression
   Scenario: Validate event type "INSERT_PERCENTOFF_BY_LINKED_OFFER" is working as expected.
@@ -340,10 +340,10 @@ Feature: Positive test cases for EPC
     * def lo_reduced_qty = linked_offer_details_lkp_row.reduced_qty_cnt
 
     #Cleaning out the existing data with delete_price_info in desp
-    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[9])
+    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[9])
 
     #Produce epc's INSERT_LINKED_OFFER in desp
     And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[10])
@@ -397,7 +397,7 @@ Feature: Positive test cases for EPC
     And match store_prices_row.event_type_cd == payloads_array[11].emergencyPriceChanges[0].eventType
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
   @smoke @regression
   Scenario: Validate event type "INSERT_REGULAR_BY_LINKED_OFFER" is working as expected.
@@ -419,10 +419,10 @@ Feature: Positive test cases for EPC
     * def lo_reduced_qty = linked_offer_details_lkp_row.reduced_qty_cnt
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[12])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[12])
 
     #Produce epc's INSERT_LINKED_OFFER in desp
     * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[13])
@@ -474,7 +474,7 @@ Feature: Positive test cases for EPC
     And match store_prices_row.event_type_cd == payloads_array[14].emergencyPriceChanges[0].eventType
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
   @smoke @regression
   Scenario: Validate event type "INSERT_REGULAR_WITH_PROMO_DELETE" is working as expected.
@@ -490,10 +490,10 @@ Feature: Positive test cases for EPC
     * def payload_regular_nfor = payloads_array[17].emergencyPriceChanges[0].regularNFor
 
     #Cleaning out the existing data with delete_price_info in desp
-    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[15])
+    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[15])
 
     #Produce EPC's INSERT_LINKED_OFFER in desp
     And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[16])
@@ -546,7 +546,7 @@ Feature: Positive test cases for EPC
     And match store_prices_row.event_type_cd == payloads_array[17].emergencyPriceChanges[0].eventType
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
   @smoke @regression
   Scenario: Validate event type "DELETE_PROMO" is working as expected.
@@ -564,10 +564,10 @@ Feature: Positive test cases for EPC
     * def linked_offer_cd = payloads_array[20].emergencyPriceChanges[0].linkedOffer
 
     #Cleaning out the existing data with delete_price_info in desp
-    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[18])
+    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[18])
 
     #Produce epc's INSERT_LINKED_OFFER in desp
     And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[19])
@@ -620,4 +620,4 @@ Feature: Positive test cases for EPC
     And match store_prices_row.event_type_cd == payloads_array[20].emergencyPriceChanges[0].eventType
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})

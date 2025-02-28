@@ -1,10 +1,10 @@
-Feature: delete_price_info event
+Feature: Store Price Delete event
 
   Background:
     * configure ssl = true
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
 
-  Scenario: Produce delete_price_info event in desp
+  Scenario: Produce delete_price_info event (on-prem)
     Given url support_metrics_producer_host + 'posProducer'
     And header Content-Type = 'application/json'
     * def delete_price_info_payload =
