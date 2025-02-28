@@ -3,19 +3,18 @@ Feature: Cassandra database utility
   Background:
     * def cassandra_utility = Java.type('com.krogerqa.oneppc.utils.CassandraUtility')
     * def cassandra_session = cassandra_utility.getCassandraSession( cassandra_db_host, 9042, cassandra_db_name,  cassandra_db_user,  cassandra_db_password )
-    * configure afterScenario =
-      """
-      function() {
-        var msg = "Close DB Cassandra connection " + cassandra_session
-        karate.log(msg)
-        cassandra_utility.close()
-      }
-      """
 
   @select_store_prices
   Scenario: get record from one_ppc_store_prices table
     # get record from one_ppc_store_prices table with facility_id, item_id and effective_date
     Given def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + item_id + "' ALLOW FILTERING;")
+    When json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date)[0]
+    And karate.log(store_prices_row)
+
+  @select_store_prices_w_epc_event
+  Scenario: get record from one_ppc_store_prices table
+    # get record from one_ppc_store_prices table with facility_id, item_id and effective_date
+    Given def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + item_id + "' and event_type_cd = '" + event + "' ALLOW FILTERING;")
     When json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date)[0]
     And karate.log(store_prices_row)
 
@@ -56,3 +55,17 @@ Feature: Cassandra database utility
     And karate.log(item_attribute_list)
     When json item_attribute_row = karate.filter(karate.eval(item_attribute_list), row => row.item_id == item_id)
     And def unit_of_measure = item_attribute_list == null || item_attribute_list == '[]' ? 'null' : item_attribute_row[0].unit_of_measure
+
+  @select_regional_regular_reference_stage
+  Scenario: get record from one_ppc_regional_regular_reference_stage table
+    # get record from one_ppc_regional_regular_reference_stage table with cluster_code and item_id
+    Given def regional_regular_reference_stage_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_regional_regular_reference_stage where cluster_code = '" + cluster_code + "' and item_id = '" + item_id + "' ALLOW FILTERING;")
+    And def regional_regular_reference_stage_row = karate.eval(regional_regular_reference_stage_list).filter(row => row.regular_effective_ts == effective_date)[0]
+    And karate.log(regional_regular_reference_stage_row)
+
+  @select_regional_combined_prices
+  Scenario: get record from one_ppc_regional_combined_prices table
+    # get record from one_ppc_regional_combined_prices table with cluster_code and item_id
+    Given def regional_combined_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_regional_combined_prices where cluster_code = '" + cluster_code + "' and item_id = '" + item_id + "' ALLOW FILTERING;")
+    And def regional_combined_prices_row = karate.eval(regional_combined_prices_list).filter(row => row.effective_ts == effective_date)[0]
+    And karate.log(regional_combined_prices_row)
