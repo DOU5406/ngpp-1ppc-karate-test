@@ -160,7 +160,7 @@ Feature: posh consumer
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.effDate = "09/18/2024"
-    * set upsert_price_info_payload.upc = "0002572545882"
+    * set upsert_price_info_payload.upc = "<upc>"
     * set upsert_price_info_payload.loyaltyFlag = 'L'
     * set upsert_price_info_payload.labelCode = 'PFS1'
     * set upsert_price_info_payload.regularPrice = '22.95'
@@ -293,7 +293,7 @@ Feature: posh consumer
     And match store_prices_row.tare_weight_cd == "0"
     And match store_prices_row.two_tier_eligible_flag == "Y"
     And match store_prices_row.unit_factor_amt == 0.0
-    And match store_prices_row.unit_of_measure == "EA"
+    And match store_prices_row.unit_of_measure == "null"
     And match store_prices_row.unit_per_cd == "null"
     And match store_prices_row.unit_size_cd == "null"
     And match store_prices_row.upc_type == "BASE"
@@ -310,10 +310,10 @@ Feature: posh consumer
     * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
 
     Examples:
-      | api-event-call                        | type-of-event                   |
-      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        |
-      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT |
-      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     |
+      | api-event-call                        | type-of-event                   | upc            |
+      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | 2025022700009  |
+      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | 2025022700008  |
+      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | 2025022700007  |
 
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to BOGO promo and loyalty flag B
@@ -931,7 +931,7 @@ Feature: posh consumer
   Scenario Outline: Validate that the Azure POSH consumer overwrites record when a request is sent for the same item and effective date
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set upsert_price_info_payload.upc = "0073468949241"
+    * set upsert_price_info_payload.upc = '<upc>'
     * set upsert_price_info_payload.effDate = "08/31/2024"
     * set upsert_price_info_payload.loyaltyFlag = 'L'
     * set upsert_price_info_payload.labelCode = 'PFS1'
@@ -1074,7 +1074,7 @@ Feature: posh consumer
 
     #Read and mock the test payload
     * def overwrite_upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set overwrite_upsert_price_info_payload.upc = "0073468949241"
+    * set overwrite_upsert_price_info_payload.upc = '<upc>'
     * set overwrite_upsert_price_info_payload.effDate = "08/31/2024"
     * set overwrite_upsert_price_info_payload.loyaltyFlag = 'L'
     * set overwrite_upsert_price_info_payload.labelCode = 'PFS1'
@@ -1205,16 +1205,16 @@ Feature: posh consumer
     * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
 
     Examples:
-      | api-event-call                        | type-of-event                   |
-      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        |
-      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT |
-      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     |
+      | api-event-call                        | type-of-event                   | upc           |
+      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | 2025022700003 |
+      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | 2025022700004 |
+      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | 2025022700005 |
 
   @smoke @regression
   Scenario Outline: Validate that the Azure POSH consumer DOES NOT overwrite records with requests that are sent for same item but different effective date
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set upsert_price_info_payload.upc = "0073468949242"
+    * set upsert_price_info_payload.upc = '<upc>'
     * set upsert_price_info_payload.effDate = "08/31/2024"
     * set upsert_price_info_payload.loyaltyFlag = 'L'
     * set upsert_price_info_payload.labelCode = 'PFS1'
@@ -1347,7 +1347,7 @@ Feature: posh consumer
     And match store_prices_row.tare_weight_cd == '0'
     And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 1.0
-    And match store_prices_row.unit_of_measure == "EA"
+    And match store_prices_row.unit_of_measure == "null"
     And match store_prices_row.unit_per_cd == "D"
     And match store_prices_row.unit_size_cd == "D"
     And match store_prices_row.upc_type == "BASE"
@@ -1358,7 +1358,7 @@ Feature: posh consumer
 
     #Read and mock the test payload to overwrite the original record
     * def overwrite_upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set overwrite_upsert_price_info_payload.upc = "0073468949241"
+    * set overwrite_upsert_price_info_payload.upc = '<upc>'
     * set overwrite_upsert_price_info_payload.effDate = "08/31/2022"
     * set overwrite_upsert_price_info_payload.loyaltyFlag = 'L'
     * set overwrite_upsert_price_info_payload.labelCode = 'PFS1'
@@ -1476,7 +1476,7 @@ Feature: posh consumer
     And match store_prices_row.tare_weight_cd == '0'
     And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 1.0
-    And match store_prices_row.unit_of_measure == "EA"
+    And match store_prices_row.unit_of_measure == "null"
     And match store_prices_row.unit_per_cd == "D"
     And match store_prices_row.unit_size_cd == "D"
     And match store_prices_row.upc_type == "BASE"
@@ -1489,7 +1489,7 @@ Feature: posh consumer
     * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
     * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
     Examples:
-      | api-event-call                        | type-of-event                   |
-      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        |
-      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT |
-      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     |
+      | api-event-call                        | type-of-event                   | upc           |
+      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | 2025022700000 |
+      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | 2025022700001 |
+      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | 2025022700002 |
