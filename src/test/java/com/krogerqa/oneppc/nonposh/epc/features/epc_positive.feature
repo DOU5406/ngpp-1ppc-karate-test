@@ -167,8 +167,9 @@ Feature: Positive test cases for EPC
     * def effective_date = parser.parseDate(payloads_array[4].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Get linked offer from 'local_price_linked_offer_details_lkp' table
-    * def linked_offer_details_lkp_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + '00100000'+linked_offer_cd + "';")
-    * def linked_offer_details_lkp_row = get[0] linked_offer_details_lkp_list[0:]
+    * def linked_offer_cd_13_digits = '00100000' + linked_offer_cd
+    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd_13_digits}).linked_offer_details_lkp_row
+
     * def lo_reduced_price = linked_offer_details_lkp_row.reduced_price_amt
     * def lo_reduced_qty = linked_offer_details_lkp_row.reduced_qty_cnt
     * def epc_promo_effective = parser.parseDate(payloads_array[5].emergencyPriceChanges[0].timestamp, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
@@ -242,9 +243,8 @@ Feature: Positive test cases for EPC
     * def payload_cents_off_amt = payloads_array[8].emergencyPriceChanges[0].centsOffAmount
 
     #Get linked offer from 'local_price_linked_offer_details_lkp' table
-    * def linked_offer_details_lkp_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + '00100000'+linked_offer_cd + "';")
-    * def linked_offer_details_lkp_row = get[0] linked_offer_details_lkp_list[0:]
-    And karate.log(linked_offer_details_lkp_row)
+    * def linked_offer_cd_13_digits = '00100000' + linked_offer_cd
+    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd_13_digits}).linked_offer_details_lkp_row
 
     * def lo_expiration_date = parser.parseDate(linked_offer_details_lkp_row.expiration_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     * def coupon_type_cd = linked_offer_details_lkp_row.coupon_type_cd
@@ -323,9 +323,8 @@ Feature: Positive test cases for EPC
     * def linked_offer_cd = payloads_array[11].emergencyPriceChanges[0].linkedOffer
 
     #Get linked offer from 'local_price_linked_offer_details_lkp' table
-    And def linked_offer_details_lkp_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + '00100000'+linked_offer_cd + "';")
-    * def linked_offer_details_lkp_row = get[0] linked_offer_details_lkp_list[0:]
-    And karate.log(linked_offer_details_lkp_row)
+    * def linked_offer_cd_13_digits = '00100000' + linked_offer_cd
+    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd_13_digits}).linked_offer_details_lkp_row
 
     * def lo_expiration_date = parser.parseDate(linked_offer_details_lkp_row.expiration_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     * def coupon_type_cd = linked_offer_details_lkp_row.coupon_type_cd
@@ -404,8 +403,9 @@ Feature: Positive test cases for EPC
     * def linked_offer_cd = payloads_array[14].emergencyPriceChanges[0].linkedOffer
 
     #Get linked offer from 'local_price_linked_offer_details_lkp' table
-    * def linked_offer_details_lkp_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + '00100000'+linked_offer_cd + "';")
-    * def linked_offer_details_lkp_row = get[0] linked_offer_details_lkp_list[0:]
+    * def linked_offer_cd_13_digits = '00100000' + linked_offer_cd
+    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd_13_digits}).linked_offer_details_lkp_row
+
     * def lo_expiration_date = parser.parseDate(linked_offer_details_lkp_row.expiration_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     * def coupon_type_cd = linked_offer_details_lkp_row.coupon_type_cd
     * def lo_reduced_qty = linked_offer_details_lkp_row.reduced_qty_cnt

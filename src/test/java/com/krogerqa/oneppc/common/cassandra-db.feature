@@ -43,6 +43,13 @@ Feature: Cassandra database utility
     # delete record from one_ppc_local_price_coupons_epc_lkp table with division and store
     Given cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
 
+  @select_local_price_linked_offer_details_lkp
+  Scenario: delete record from one_ppc_local_price_coupons_epc_lkp table
+    # delete record from one_ppc_local_price_coupons_epc_lkp table with division and linked_offer_cd
+    Given def linked_offer_details_lkp_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    And def linked_offer_details_lkp_row = get[0] linked_offer_details_lkp_list[0:]
+    And karate.log(linked_offer_details_lkp_row)
+
   @delete_local_price_linked_offer_details_lkp
   Scenario: delete record from one_ppc_local_price_coupons_epc_lkp table
     # delete record from one_ppc_local_price_coupons_epc_lkp table with division and linked_offer_cd
