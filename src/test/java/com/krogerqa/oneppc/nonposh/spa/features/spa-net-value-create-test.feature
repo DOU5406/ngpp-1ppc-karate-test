@@ -9,14 +9,14 @@ Feature: non posh consumer
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
     * table events
-      | event                               | division  | store   | price         | quantity       | linkCode         | promoCode     | timestamp                   | regularPrice | regularNFor   | referencePriceAmt | effDate
-      | 'SPA_EPC_NETVALUE_CREATE'           | '014'     | '00383' | 7.99          | 1              | ''               | ''            | '2025-01-07T09:50:59.215Z'  |'#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent'
-      | 'SPA_EPC_NETVALUE_CREATE'           | '014'     | '00383' | 10.19         | 1              | '0010000031960'  | '31960'       | '2025-01-08T10:50:59.215Z'  |'#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent'
-      | 'SPA_EPC_NETVALUE_CREATE'           | '014'     | '00383' | 10.89         | 1              | '0010000010408'  | '10408'       | '2025-01-09T10:50:59.215Z'  |'#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent'
-      | 'UPSERT_PRICE_INFO'                 | '014'     | '00383' | '#notpresent' | '#notpresent'  | '#notpresent'    | '#notpresent' | '2025-01-09T10:50:59.215Z'  | 19.10        | 2             | 15.00             | '01/10/2025'
-      | 'SPA_EPC_NETVALUE_CREATE'           | '014'     | '00383' | 7.00          | 1              | '0010000010408'  | '10408'       | '2025-01-09T10:50:59.215Z'  |'#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent'
-      | 'SPA_EPC_NETVALUE_CREATE'           | '014'     | '00383' | 15.00         | 1              | ''               | ''            | '2025-01-09T10:50:59.215Z'  |'#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent'
-      | 'SPA_EPC_NETVALUE_CREATE'           | '014'     | '00383' | 19.00         | 1              | '0010000031970'  | '31970'       | '2025-01-09T10:50:59.215Z'  |'#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent'
+      | event                     | division | store   | price         | quantity      | linkCode        | promoCode     | timestamp                  | regularPrice  | regularNFor   | referencePriceAmt | effDate       |
+      | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 7.99          | 1             | ''              | ''            | '2025-01-07T09:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
+      | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 10.19         | 1             | '0010000031960' | '31960'       | '2025-01-08T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
+      | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 10.89         | 1             | '0010000010408' | '10408'       | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
+      | 'UPSERT_PRICE_INFO'       | '014'    | '00383' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '2025-01-09T10:50:59.215Z' | 19.10         | 2             | 15.00             | '01/10/2025'  |
+      | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 7.00          | 1             | '0010000010408' | '10408'       | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
+      | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 15.00         | 1             | ''              | ''            | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
+      | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 19.00         | 1             | '0010000031970' | '31970'       | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
 
@@ -34,22 +34,20 @@ Feature: non posh consumer
     * def expectedSource = "NGPP.PPCREALTIMEPRICE"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[0].jsonPayload.timestamp
+    And karate.log(payloads_array[0])
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce SPA_EPC_NETVALUE_CREATE
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[0])
+    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[0])
 
-    #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+     #Get facility id
+     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Validate record was successfully inserted into store_prices table
-    * def db_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
-    * def store_prices_row = karate.eval(db_rs).filter(row => row.effective_date == value)[0]
+     * def effective_date_tmp = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd", "yyyy-MM-dd'T'00:00:00'Z'")
+     And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "SPA_EPC_NETVALUE_CREATE"}).store_prices_row
 
     Then match store_prices_row.item_id == upc
     And match store_prices_row.average_weight_per_unit_vlu == "null"
