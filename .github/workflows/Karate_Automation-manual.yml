@@ -28,7 +28,7 @@ on:
           - 'posh'
           - 'epc'
           - 'pricing'
-          - 'regional_regular'
+          - 'regional'
           - 'spa'
           - 'nonposh'
           - 'all'
@@ -100,8 +100,8 @@ jobs:
             echo "TEST_RUNNER_NAME=PricingTestRunner" >> $GITHUB_ENV
           elif [ "$selected_value" = "epc" ]; then             
             echo "TEST_RUNNER_NAME=EpcTestRunner" >> $GITHUB_ENV
-          elif [ "$selected_value" = "regional_regular" ]; then             
-            echo "TEST_RUNNER_NAME=RegionalRegularRunner" >> $GITHUB_ENV  
+          elif [ "$selected_value" = "regional" ]; then             
+            echo "TEST_RUNNER_NAME=RegionalTestRunner" >> $GITHUB_ENV  
           elif [ "$selected_value" = "spa" ]; then             
             echo "TEST_RUNNER_NAME=SpaTestRunner" >> $GITHUB_ENV  
           elif [ "$selected_value" = "nonposh" ]; then             

@@ -31,10 +31,10 @@ Feature: Linked Offer (Azure) Positive test cases
     * def effective_date = parser.parseDate(payloads_array[0].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[0])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[0])
 
     #Validate record was successfully inserted into one_ppc_local_price_linked_offer_details_lkp table
     * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
@@ -57,7 +57,7 @@ Feature: Linked Offer (Azure) Positive test cases
     And match linked_offer_lkp_row.reduced_qty_cnt == +payloads_array[0].cpurRedQty
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Validation to confirm LINKED_OFFER_DELETE_DETAILS deletes the record as expected
     * def deleted_linked_offer_list = cassandra_utility.query(cassandra_session, "select count(*) from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
@@ -75,10 +75,10 @@ Feature: Linked Offer (Azure) Positive test cases
     * def effective_date = parser.parseDate(payloads_array[1].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[1])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[1])
 
     #Validate record was successfully inserted into regional_regular_reference_stage table
     * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
@@ -101,7 +101,7 @@ Feature: Linked Offer (Azure) Positive test cases
     And match linked_offer_lkp_row.reduced_qty_cnt == +payloads_array[1].cpurRedQty
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
   #----------------------------------------------------Scenario 3----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
@@ -113,10 +113,10 @@ Feature: Linked Offer (Azure) Positive test cases
     * def effective_date = parser.parseDate(payloads_array[2].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[2])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[2])
 
     #Validate record was successfully inserted into regional_regular_reference_stage table
     * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
@@ -139,7 +139,7 @@ Feature: Linked Offer (Azure) Positive test cases
     And match linked_offer_lkp_row.reduced_qty_cnt == +payloads_array[2].cpurRedQty
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
   #----------------------------------------------------Scenario 4----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
@@ -151,10 +151,10 @@ Feature: Linked Offer (Azure) Positive test cases
     * def effective_date = parser.parseDate(payloads_array[3].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[3])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[3])
 
     #Validate record was successfully inserted into regional_regular_reference_stage table
     * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
@@ -177,7 +177,7 @@ Feature: Linked Offer (Azure) Positive test cases
     And match linked_offer_lkp_row.reduced_qty_cnt == +payloads_array[3].cpurRedQty
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
   #----------------------------------------------------Scenario 5----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
@@ -189,10 +189,10 @@ Feature: Linked Offer (Azure) Positive test cases
     * def effective_date = parser.parseDate(payloads_array[4].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[4])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[4])
 
     #Validate record was successfully inserted into regional_regular_reference_stage table
     * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
@@ -215,7 +215,7 @@ Feature: Linked Offer (Azure) Positive test cases
     And match linked_offer_lkp_row.reduced_qty_cnt == +payloads_array[4].cpurRedQty
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
   #----------------------------------------------------Scenario 6----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
@@ -227,10 +227,10 @@ Feature: Linked Offer (Azure) Positive test cases
     * def effective_date = parser.parseDate(payloads_array[5].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[5])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[5])
 
     #Validate record was successfully inserted into regional_regular_reference_stage table
     * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
@@ -253,7 +253,7 @@ Feature: Linked Offer (Azure) Positive test cases
     And match linked_offer_lkp_row.reduced_qty_cnt == +payloads_array[5].cpurRedQty
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
   #----------------------------------------------------Scenario 7----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
@@ -265,10 +265,10 @@ Feature: Linked Offer (Azure) Positive test cases
     * def effective_date = parser.parseDate(payloads_array[6].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[6])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[6])
 
     #Validate record was successfully inserted into regional_regular_reference_stage table
     * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
@@ -291,7 +291,7 @@ Feature: Linked Offer (Azure) Positive test cases
     And match linked_offer_lkp_row.reduced_qty_cnt == +payloads_array[6].cpurRedQty
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
   #----------------------------------------------------Scenario 8----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
@@ -303,10 +303,10 @@ Feature: Linked Offer (Azure) Positive test cases
     * def effective_date = parser.parseDate(payloads_array[7].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[7])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[7])
 
     #Validate record was successfully inserted into regional_regular_reference_stage table
     * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
@@ -329,5 +329,5 @@ Feature: Linked Offer (Azure) Positive test cases
     And match linked_offer_lkp_row.reduced_qty_cnt == +payloads_array[7].cpurRedQty
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 

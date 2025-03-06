@@ -33,7 +33,7 @@ Feature: Linked Offer (Azure) Negative test cases
     * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[0])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[0])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
     * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
@@ -69,7 +69,7 @@ Feature: Linked Offer (Azure) Negative test cases
     * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[1])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[1])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
     * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
@@ -105,7 +105,7 @@ Feature: Linked Offer (Azure) Negative test cases
     * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[2])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[2])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
     * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
@@ -141,7 +141,7 @@ Feature: Linked Offer (Azure) Negative test cases
     * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[3])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[3])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
     * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
@@ -178,7 +178,7 @@ Feature: Linked Offer (Azure) Negative test cases
     * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[4])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[4])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
     * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
@@ -214,7 +214,7 @@ Feature: Linked Offer (Azure) Negative test cases
     * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[5])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[5])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
     * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
@@ -250,7 +250,7 @@ Feature: Linked Offer (Azure) Negative test cases
     * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[6])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[6])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
     * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
@@ -286,7 +286,7 @@ Feature: Linked Offer (Azure) Negative test cases
     * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert.feature', payloads_array[7])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[7])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
     * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
