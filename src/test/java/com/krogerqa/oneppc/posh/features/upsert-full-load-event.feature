@@ -1,4 +1,4 @@
-Feature: upsert_price_info event
+Feature: Store Price full load event
 
   Background:
     * configure ssl = true

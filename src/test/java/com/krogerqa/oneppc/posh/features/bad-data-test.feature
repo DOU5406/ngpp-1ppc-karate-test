@@ -1,9 +1,5 @@
 Feature: posh consumer
   Background:
-    * configure ssl = true
-    * def sql_utility = Java.type('com.krogerqa.oneppc.utils.SqlUtility')
-    * def sql_server_session = sql_utility.getSqlConnection( microsoft_sql_db_url, microsoft_sql_db_user,  microsoft_sql_db_password )
-    * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
     * def current_timestamp = parser.getTimestamp()
@@ -19,6 +15,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.labelCode = 'R014'
     * set upsert_price_info_payload.regularPrice = '39.99'
     * set upsert_price_info_payload.regularNFor = '01'
+    Given karate.log(upsert_price_info_payload)
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
@@ -27,14 +24,13 @@ Feature: posh consumer
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    * karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@delete_pos_bad_data', {"division": division, "store": store, "upc": upc})
 
     #Produce upsert_price_info in desp
-    * karate.call('upsert-price-info.feature', upsert_price_info_payload)
+    When karate.call('upsert-price-info-event.feature', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def pos_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
-    * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
+    And def pos_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_pos_bad_data', {"division": division, "store": store, "upc": upc}).pos_bad_data_row
 
     Then match pos_bad_data_row.average_weight_per_unit_vlu == "null"
     * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnn'Z'", "yyyy-MM-dd")
@@ -88,10 +84,8 @@ Feature: posh consumer
     And match pos_bad_data_row.weight_regular_price_required_flg == "null"
     And match pos_bad_data_row.women_infant_child_flg == "N"
 
-
-  @regression
-  Scenario Outline: Send a payload with a referenceNfor with zero value but a referencePriceAmt with a valud different than zero.
-
+  @regression @maintenance
+  Scenario Outline: upsert_price_info event with referenceNfor equal to zero
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = '0073468949234'
@@ -99,7 +93,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.labelCode = 'PFS1'
     * set upsert_price_info_payload.regularPrice = '24.99'
     * set upsert_price_info_payload.referenceNFor = 0
-    * set upsert_price_info_payload.referencePriceAmt = 1
+    Given karate.log(upsert_price_info_payload)
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
@@ -108,32 +102,30 @@ Feature: posh consumer
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    * karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@delete_pos_bad_data', {"division": division, "store": store, "upc": upc})
 
     #Produce upsert_price_info in desp
-    * karate.call('<api-event-call>', upsert_price_info_payload)
+    And karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def pos_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
-    * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
+    And def pos_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_pos_bad_data', {"division": division, "store": store, "upc": upc}).pos_bad_data_row
 
     Then match pos_bad_data_row.average_weight_per_unit_vlu == "null"
     * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnn'Z'", "yyyy-MM-dd")
     And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pos_bad_data_row.deleted_flg == "null"
     And match pos_bad_data_row.division_id == division
-    And match pos_bad_data_row.error_message_txt == 'NC1005 : REFERENCE PRICE WITHOUT REFERENCE NFOR'
+    And match pos_bad_data_row.error_message_txt == "C1038 : ZERO REFERENCE NFOR VALUE"
     And match pos_bad_data_row.ref_nfor_cnt == "null"
 
     Examples:
-    | api-event-call                        |
-    | upsert-price-info.feature             |
-    | upsert-ace-immediate-event.feature    |
-    | upsert-full-load-event.feature        |
+      | api-event-call                     |
+      | upsert-price-info-event.feature    |
+      | upsert-ace-immediate-event.feature |
+      | upsert-full-load-event.feature     |
 
   @regression
-  Scenario Outline: Validate that DESP consumer returns an error whenever we send an invalid data type in the new parameter "referenceNfor"
-
+  Scenario Outline: Validate error in DESP producer service when invalid referenceNfor
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = '0073468949231'
@@ -141,6 +133,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.labelCode = 'PFS1'
     * set upsert_price_info_payload.regularPrice = '24.99'
     * set upsert_price_info_payload.referenceNFor = 'Test'
+    Given karate.log(upsert_price_info_payload)
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
@@ -149,7 +142,7 @@ Feature: posh consumer
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Produce upsert_price_info in desp
-    Given url desp_producer_host + '<api-event-call>'
+    And url desp_producer_host + '<api-event-call>'
     And header Content-Type = 'application/json'
     * set upsert_price_info_payload.eventHeader.time = current_timestamp
     And request upsert_price_info_payload
@@ -168,10 +161,8 @@ Feature: posh consumer
     | publish/StorePriceAceImmediateEvent      |
     | publish/StorePriceFullLoadEvent          |
 
-
   @regression
-  Scenario Outline: Send a null promoExpirationDate
-
+  Scenario Outline: upsert_price_info event with null promoExpirationDate
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = '0073468949232'
@@ -183,6 +174,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.promoNFor = 1
     * set upsert_price_info_payload.promoEffectiveDate = '08/31/2024'
     * set upsert_price_info_payload.promoExpirationDate = null
+    Given karate.log(upsert_price_info_payload)
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
@@ -191,15 +183,13 @@ Feature: posh consumer
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    * karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@delete_pos_bad_data', {"division": division, "store": store, "upc": upc})
 
     #Produce upsert_price request in desp
-    * karate.call('<api-event-call>', upsert_price_info_payload)
+    When karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def pos_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
-    * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
-
+    And def pos_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_pos_bad_data', {"division": division, "store": store, "upc": upc}).pos_bad_data_row
 
     * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnn'Z'", "yyyy-MM-dd")
     Then match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
@@ -210,14 +200,13 @@ Feature: posh consumer
     And match pos_bad_data_row.promo_expiration_date == "null"
 
     Examples:
-      | api-event-call                        |
-      | upsert-price-info.feature             |
-      | upsert-ace-immediate-event.feature    |
-      | upsert-full-load-event.feature        |
+      | api-event-call                     |
+      | upsert-price-info-event.feature    |
+      | upsert-ace-immediate-event.feature |
+      | upsert-full-load-event.feature     |
 
   @regression
-  Scenario Outline: Validate DESP consumer is no longer accepting payloads with the "expDate" field in them.
-
+  Scenario Outline: upsert_price_info event with the old removed field expDate
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = '0073468949225'
@@ -229,7 +218,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.promoNFor = 1
     * set upsert_price_info_payload.promoEffectiveDate = '08/31/2024'
     * set upsert_price_info_payload.expDate = "09/11/2025"
-
+    Given karate.log(upsert_price_info_payload)
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
@@ -238,15 +227,13 @@ Feature: posh consumer
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    * karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@delete_pos_bad_data', {"division": division, "store": store, "upc": upc})
 
     #Produce upsert_price request in desp
-    * karate.call('<api-event-call>', upsert_price_info_payload)
+    When karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def pos_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_pos_bad_data where division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "' order by created_ts desc;")
-    * def pos_bad_data_row = get[0] pos_bad_data_list[0:]
-
+    And def pos_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_pos_bad_data', {"division": division, "store": store, "upc": upc}).pos_bad_data_row
 
     * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnn'Z'", "yyyy-MM-dd")
     Then match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
@@ -257,7 +244,7 @@ Feature: posh consumer
     And match pos_bad_data_row.promo_expiration_date == "null"
 
     Examples:
-      | api-event-call                        |
-      | upsert-price-info.feature             |
-      | upsert-ace-immediate-event.feature    |
-      | upsert-full-load-event.feature        |
+      | api-event-call                     |
+      | upsert-price-info-event.feature    |
+      | upsert-ace-immediate-event.feature |
+      | upsert-full-load-event.feature     |

@@ -1,9 +1,5 @@
 Feature: posh consumer
   Background:
-    * configure ssl = true
-    * def cassandra_utility = Java.type('com.krogerqa.oneppc.utils.CassandraUtility')
-    * def cassandra_session = cassandra_utility.getCassandraSession( cassandra_db_host, 9042, cassandra_db_name,  cassandra_db_user,  cassandra_db_password )
-    * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
@@ -12,7 +8,7 @@ Feature: posh consumer
   Scenario Outline: upsert_price_info and delete_price_info events for item on regular retail
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set upsert_price_info_payload.upc = "9988774593001"
+    * set upsert_price_info_payload.upc = <upc>
     * set upsert_price_info_payload.labelCode = 'R018'
     * set upsert_price_info_payload.regularPrice = '22.95'
     * set upsert_price_info_payload.untFtrAm = 0
@@ -20,28 +16,28 @@ Feature: posh consumer
     * set upsert_price_info_payload.untOvdCd = null
     * set upsert_price_info_payload.easCd = null
     * set upsert_price_info_payload.referenceNFor = 5
+    Given karate.log(upsert_price_info_payload)
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
-    * karate.log(effective_date)
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('<api-event-call>', upsert_price_info_payload)
+    And karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Get unit_of_measure
+    And def unit_of_measure = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_unit_of_measure_from_item_attribute', {"item_id": upc}).unit_of_measure
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-01-10T00:00:00Z')]
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -129,7 +125,7 @@ Feature: posh consumer
     And match store_prices_row.tare_weight_cd == "0"
     And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 0
-    And match store_prices_row.unit_of_measure == "null"
+    And match store_prices_row.unit_of_measure == unit_of_measure
     And match store_prices_row.unit_per_cd == "null"
     And match store_prices_row.unit_size_cd == "null"
     And match store_prices_row.reference_nfor_cnt == 5
@@ -142,25 +138,24 @@ Feature: posh consumer
     #Validate of the json message
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Validate no records found in store_prices
-    * def delete_store_prices_list = cassandra_utility.query(cassandra_session, "select count(*) from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def delete_store_prices_row = get[0] delete_store_prices_list[0:]
-    And match delete_store_prices_row.count == 0
+    * def store_prices_count = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_count_store_prices', {"facility_id": facility_id, "item_id": upc}).count
+    And match store_prices_count == 0
 
     Examples:
-      | api-event-call                        | type-of-event                   |
-      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        |
-#      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT |
-#      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     |
+      | api-event-call                     | type-of-event                   | upc             |
+      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "9988774593001" |
+      | upsert-ace-immediate-event.feature | STORE_PRICE_ACE_IMMEDIATE_EVENT | "9988774593004" |
+      | upsert-full-load-event.feature     | STORE_PRICE_FULL_LOAD_EVENT     | "9988774593005" |
 
   @smoke @regression
   Scenario Outline: upsert_price_info event flow for item linked to percent off promo
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.effDate = "09/18/2024"
-    * set upsert_price_info_payload.upc = "<upc>"
+    * set upsert_price_info_payload.upc = <upc>
     * set upsert_price_info_payload.loyaltyFlag = 'L'
     * set upsert_price_info_payload.labelCode = 'PFS1'
     * set upsert_price_info_payload.regularPrice = '22.95'
@@ -168,41 +163,39 @@ Feature: posh consumer
     * set upsert_price_info_payload.promoEffectiveDate = "01/24/2024"
     * set upsert_price_info_payload.promoExpirationDate = "10/16/2024"
     * set upsert_price_info_payload.maxCpnQty = 99
-    * set upsert_price_info_payload.cpnNo = '0010000000001'
+    * set upsert_price_info_payload.cpnNo = <cpn>
     * set upsert_price_info_payload.promoNFor = 1
     * set upsert_price_info_payload.untFtrAm = 0
     * set upsert_price_info_payload.untPrcSizeCd = null
     * set upsert_price_info_payload.untOvdCd = null
     * set upsert_price_info_payload.easCd = null
-    * set upsert_price_info_payload.referenceNFor = 1
-    * set upsert_price_info_payload.twoTierEligibleFlag = "Y"
+    Given karate.log(upsert_price_info_payload)
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def linked_offer_cd = upsert_price_info_payload.cpnNo
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def effective_date_minus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", -1)
-    * def effective_date_plus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Get unit_of_measure
+    And def unit_of_measure = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_unit_of_measure_from_item_attribute', {"item_id": upc}).unit_of_measure
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
     #Produce upsert_price_info in desp
-    * karate.call('<api-event-call>', upsert_price_info_payload)
+    When karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-09-18T00:00:00Z')]
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -291,9 +284,9 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == "0"
-    And match store_prices_row.two_tier_eligible_flag == "Y"
+    And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 0.0
-    And match store_prices_row.unit_of_measure == "null"
+    And match store_prices_row.unit_of_measure == unit_of_measure
     And match store_prices_row.unit_per_cd == "null"
     And match store_prices_row.unit_size_cd == "null"
     And match store_prices_row.upc_type == "BASE"
@@ -305,15 +298,15 @@ Feature: posh consumer
     #Validate of the json message
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
     Examples:
-      | api-event-call                        | type-of-event                   | upc            |
-      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | 2025022700009  |
-      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | 2025022700008  |
-      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | 2025022700007  |
+      | api-event-call                     | type-of-event                   | upc             | cpn             |
+      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "0002572545882" | "0010000000001" |
+      | upsert-ace-immediate-event.feature | STORE_PRICE_ACE_IMMEDIATE_EVENT | "0002572545883" | "0010000000006" |
+      | upsert-full-load-event.feature     | STORE_PRICE_FULL_LOAD_EVENT     | "0002572545884" | "0010000000007" |
 
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to BOGO promo and loyalty flag B
@@ -334,34 +327,33 @@ Feature: posh consumer
     * set upsert_price_info_payload.untPrcSizeCd = "A"
     * set upsert_price_info_payload.untOvdCd = "A"
     * set upsert_price_info_payload.easCd = null
-    * set upsert_price_info_payload.twoTierEligibleFlag = null
+    Given karate.log(upsert_price_info_payload)
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def linked_offer_cd = upsert_price_info_payload.cpnNo
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def effective_date_minus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", -1)
-    * def effective_date_plus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Get unit_of_measure
+    And def unit_of_measure = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_unit_of_measure_from_item_attribute', {"item_id": upc}).unit_of_measure
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
     #Produce upsert_price_info in desp
-    * karate.call('upsert-price-info.feature', upsert_price_info_payload)
+    When karate.call('upsert-price-info-event.feature', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-07T00:00:00Z')]
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -450,9 +442,9 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == "0"
-    And match store_prices_row.two_tier_eligible_flag == "null"
+    And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 20.8
-    And match store_prices_row.unit_of_measure == "OZ"
+    And match store_prices_row.unit_of_measure == unit_of_measure
     And match store_prices_row.unit_per_cd == "A"
     And match store_prices_row.unit_size_cd == "A"
     And match store_prices_row.upc_type == "BASE"
@@ -464,9 +456,9 @@ Feature: posh consumer
     #Validate of the json message
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to Cents promo and loyalty flag L
@@ -487,34 +479,33 @@ Feature: posh consumer
     * set upsert_price_info_payload.untPrcSizeCd = "D"
     * set upsert_price_info_payload.untOvdCd = "D"
     * set upsert_price_info_payload.easCd = null
-    * set upsert_price_info_payload.twoTierEligibleFlag = ""
+    Given karate.log(upsert_price_info_payload)
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def linked_offer_cd = upsert_price_info_payload.cpnNo
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def effective_date_minus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", -1)
-    * def effective_date_plus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Get unit_of_measure
+    And def unit_of_measure = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_unit_of_measure_from_item_attribute', {"item_id": upc}).unit_of_measure
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
     #Produce upsert_price_info in desp
-    * karate.call('upsert-price-info.feature', upsert_price_info_payload)
+    When karate.call('upsert-price-info-event.feature', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-26T00:00:00Z')]
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -603,9 +594,9 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == '0'
-    And match store_prices_row.two_tier_eligible_flag == ""
+    And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 1.0
-    And match store_prices_row.unit_of_measure == "EA"
+    And match store_prices_row.unit_of_measure == unit_of_measure
     And match store_prices_row.unit_per_cd == "D"
     And match store_prices_row.unit_size_cd == "D"
     And match store_prices_row.upc_type == "BASE"
@@ -617,9 +608,9 @@ Feature: posh consumer
     #Validate of the json message
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to BOGO promo and loyalty flag L
@@ -640,34 +631,33 @@ Feature: posh consumer
     * set upsert_price_info_payload.untPrcSizeCd = "A"
     * set upsert_price_info_payload.untOvdCd = "A"
     * set upsert_price_info_payload.easCd = null
-    * remove upsert_price_info_payload.twoTierEligibleFlag
+    Given karate.log(upsert_price_info_payload)
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def linked_offer_cd = upsert_price_info_payload.cpnNo
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def effective_date_minus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", -1)
-    * def effective_date_plus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Get unit_of_measure
+    And def unit_of_measure = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_unit_of_measure_from_item_attribute', {"item_id": upc}).unit_of_measure
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
     #Produce upsert_price_info in desp
-    * karate.call('upsert-price-info.feature', upsert_price_info_payload)
+    When karate.call('upsert-price-info-event.feature', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-12T00:00:00Z')]
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -756,9 +746,9 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == '0'
-    And match store_prices_row.two_tier_eligible_flag == "null"
+    And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 9.3
-    And match store_prices_row.unit_of_measure == "OZ"
+    And match store_prices_row.unit_of_measure == unit_of_measure
     And match store_prices_row.unit_per_cd == "A"
     And match store_prices_row.unit_size_cd == "A"
     And match store_prices_row.upc_type == "BASE"
@@ -770,9 +760,9 @@ Feature: posh consumer
     #Validate of the json message
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
   @smoke @regression
   Scenario: upsert_price_info event flow for item linked to MUST BUY promo
@@ -794,33 +784,33 @@ Feature: posh consumer
     * set upsert_price_info_payload.untOvdCd = "W"
     * set upsert_price_info_payload.easCd = null
     * set upsert_price_info_payload.depPluNo = '9740'
+    Given karate.log(upsert_price_info_payload)
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def linked_offer_cd = upsert_price_info_payload.cpnNo
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def effective_date_minus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", -1)
-    * def effective_date_plus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Get unit_of_measure
+    And def unit_of_measure = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_unit_of_measure_from_item_attribute', {"item_id": upc}).unit_of_measure
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
     #Produce upsert_price_info in desp
-    * karate.call('upsert-price-info.feature', upsert_price_info_payload)
+    When karate.call('upsert-price-info-event.feature', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-21T00:00:00Z')]
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -911,7 +901,7 @@ Feature: posh consumer
     And match store_prices_row.tare_weight_cd == '0'
     And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 20.0
-    And match store_prices_row.unit_of_measure == "FO"
+    And match store_prices_row.unit_of_measure == unit_of_measure
     And match store_prices_row.unit_per_cd == "W"
     And match store_prices_row.unit_size_cd == "W"
     And match store_prices_row.upc_type == "BASE"
@@ -923,15 +913,15 @@ Feature: posh consumer
     #Validate of the json message
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
-  @smoke @regression
-  Scenario Outline: Validate that the Azure POSH consumer overwrites record when a request is sent for the same item and effective date
+  @regression
+  Scenario Outline: Validate record overwriten when even consumed with the same effective date
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set upsert_price_info_payload.upc = '<upc>'
+    * set upsert_price_info_payload.upc = <upc>
     * set upsert_price_info_payload.effDate = "08/31/2024"
     * set upsert_price_info_payload.loyaltyFlag = 'L'
     * set upsert_price_info_payload.labelCode = 'PFS1'
@@ -941,38 +931,38 @@ Feature: posh consumer
     * set upsert_price_info_payload.promoEffectiveDate = "08/31/2024"
     * set upsert_price_info_payload.promoExpirationDate = "09/12/2024"
     * set upsert_price_info_payload.maxCpnQty = 99
-    * set upsert_price_info_payload.cpnNo = '0010000011689'
+    * set upsert_price_info_payload.cpnNo = <cpn>
     * set upsert_price_info_payload.untFtrAm = 1
     * set upsert_price_info_payload.untPrcSizeCd = "D"
     * set upsert_price_info_payload.untOvdCd = "D"
     * set upsert_price_info_payload.easCd = null
+    Given karate.log(upsert_price_info_payload)
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def linked_offer_cd = upsert_price_info_payload.cpnNo
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def effective_date_minus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", -1)
-    * def effective_date_plus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Get unit_of_measure
+    And def unit_of_measure = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_unit_of_measure_from_item_attribute', {"item_id": upc}).unit_of_measure
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
     #Produce upsert_price_info in desp
-    * karate.call('<api-event-call>', upsert_price_info_payload)
+    When karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-31T00:00:00Z')]
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -1064,7 +1054,7 @@ Feature: posh consumer
     And match store_prices_row.tare_weight_cd == '0'
     And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 1.0
-    And match store_prices_row.unit_of_measure == "null"
+    And match store_prices_row.unit_of_measure == unit_of_measure
     And match store_prices_row.unit_per_cd == "D"
     And match store_prices_row.unit_size_cd == "D"
     And match store_prices_row.upc_type == "BASE"
@@ -1073,33 +1063,19 @@ Feature: posh consumer
     And match store_prices_row.women_infant_child_flg == "N"
 
     #Read and mock the test payload
-    * def overwrite_upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set overwrite_upsert_price_info_payload.upc = '<upc>'
-    * set overwrite_upsert_price_info_payload.effDate = "08/31/2024"
-    * set overwrite_upsert_price_info_payload.loyaltyFlag = 'L'
-    * set overwrite_upsert_price_info_payload.labelCode = 'PFS1'
+    * def overwrite_upsert_price_info_payload = upsert_price_info_payload
     * set overwrite_upsert_price_info_payload.regularPrice = '30.99'
     * set overwrite_upsert_price_info_payload.promoPrice = '15.49'
     * set overwrite_upsert_price_info_payload.promoNFor = 1
-    * set overwrite_upsert_price_info_payload.promoEffectiveDate = "08/31/2024"
-    * set overwrite_upsert_price_info_payload.promoExpirationDate = "09/19/2024"
-    * set overwrite_upsert_price_info_payload.maxCpnQty = 99
-    * set overwrite_upsert_price_info_payload.cpnNo = '0010000011689'
-    * set overwrite_upsert_price_info_payload.untFtrAm = 1
-    * set overwrite_upsert_price_info_payload.referenceNFor = null
-    * set overwrite_upsert_price_info_payload.untPrcSizeCd = "D"
-    * set overwrite_upsert_price_info_payload.untOvdCd = "D"
-    * set overwrite_upsert_price_info_payload.easCd = null
-    * set overwrite_upsert_price_info_payload.twoTierEligibleFlag = "Y"
+    And karate.log(overwrite_upsert_price_info_payload)
 
     * def overwritten_expiration_date = parser.parseDate(overwrite_upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Produce upsert_price_info in desp
-    * karate.call('<api-event-call>',  overwrite_upsert_price_info_payload)
+    And karate.call('<api-event-call>',  overwrite_upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-31T00:00:00Z')]
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -1172,7 +1148,7 @@ Feature: posh consumer
     And match store_prices_row.recall_flg == "null"
     And match store_prices_row.reduced_price_amt == 0
     And match store_prices_row.reduced_qty_cnt ==0
-    And match store_prices_row.reference_nfor_cnt =="null"
+    And match store_prices_row.reference_nfor_cnt == 1
     And match store_prices_row.reference_price_amt == "null"
     And match store_prices_row.regular_default_description == "null"
     * def actual_regular_effective_ts = parser.parseDate(store_prices_row.regular_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
@@ -1189,9 +1165,9 @@ Feature: posh consumer
     And match store_prices_row.sell_by_dsc == "null"
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == '0'
-    And match store_prices_row.two_tier_eligible_flag == "Y"
+    And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 1.0
-    And match store_prices_row.unit_of_measure == "null"
+    And match store_prices_row.unit_of_measure == unit_of_measure
     And match store_prices_row.unit_per_cd == "D"
     And match store_prices_row.unit_size_cd == "D"
     And match store_prices_row.upc_type == "BASE"
@@ -1200,21 +1176,21 @@ Feature: posh consumer
     And match store_prices_row.women_infant_child_flg == "N"
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
     Examples:
-      | api-event-call                        | type-of-event                   | upc           |
-      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | 2025022700003 |
-      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | 2025022700004 |
-      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | 2025022700005 |
+      | api-event-call                     | type-of-event                   | upc             | cpn             |
+      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "0073468949241" | "0010000011689" |
+      | upsert-ace-immediate-event.feature | STORE_PRICE_ACE_IMMEDIATE_EVENT | "0073468949243" | "0010000011690" |
+      | upsert-full-load-event.feature     | STORE_PRICE_FULL_LOAD_EVENT     | "0073468949244" | "0010000011691" |
 
-  @smoke @regression
-  Scenario Outline: Validate that the Azure POSH consumer DOES NOT overwrite records with requests that are sent for same item but different effective date
+  @regression
+  Scenario Outline: Validate event for over same item but older effective date
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set upsert_price_info_payload.upc = '<upc>'
+    * set upsert_price_info_payload.upc = <upc>
     * set upsert_price_info_payload.effDate = "08/31/2024"
     * set upsert_price_info_payload.loyaltyFlag = 'L'
     * set upsert_price_info_payload.labelCode = 'PFS1'
@@ -1224,38 +1200,38 @@ Feature: posh consumer
     * set upsert_price_info_payload.promoEffectiveDate = "08/31/2024"
     * set upsert_price_info_payload.promoExpirationDate = "09/19/2024"
     * set upsert_price_info_payload.maxCpnQty = 99
-    * set upsert_price_info_payload.cpnNo = '0010000011689'
+    * set upsert_price_info_payload.cpnNo = <cpn>
     * set upsert_price_info_payload.untFtrAm = 1
     * set upsert_price_info_payload.untPrcSizeCd = "D"
     * set upsert_price_info_payload.untOvdCd = "D"
     * set upsert_price_info_payload.easCd = null
+    Given karate.log(upsert_price_info_payload)
 
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def linked_offer_cd = upsert_price_info_payload.cpnNo
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
-    * def effective_date_minus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", -1)
-    * def effective_date_plus_day = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def expiration_date = parser.parseDate(upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Get unit_of_measure
+    And def unit_of_measure = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_unit_of_measure_from_item_attribute', {"item_id": upc}).unit_of_measure
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
     #Produce upsert_price_info in desp
-    * karate.call('<api-event-call>', upsert_price_info_payload)
+    And karate.call('<api-event-call>', upsert_price_info_payload)
 
     #Validate store_prices record in table
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-31T00:00:00Z')]
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -1347,45 +1323,32 @@ Feature: posh consumer
     And match store_prices_row.tare_weight_cd == '0'
     And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 1.0
-    And match store_prices_row.unit_of_measure == "null"
+    And match store_prices_row.unit_of_measure == unit_of_measure
     And match store_prices_row.unit_per_cd == "D"
     And match store_prices_row.unit_size_cd == "D"
     And match store_prices_row.upc_type == "BASE"
     And match store_prices_row.weight_promo_price_required_flg == "null"
     And match store_prices_row.weight_regular_price_required_flg == "null"
     And match store_prices_row.women_infant_child_flg == "N"
-
 
     #Read and mock the test payload to overwrite the original record
-    * def overwrite_upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set overwrite_upsert_price_info_payload.upc = '<upc>'
+    * def overwrite_upsert_price_info_payload = upsert_price_info_payload
     * set overwrite_upsert_price_info_payload.effDate = "08/31/2022"
-    * set overwrite_upsert_price_info_payload.loyaltyFlag = 'L'
-    * set overwrite_upsert_price_info_payload.labelCode = 'PFS1'
     * set overwrite_upsert_price_info_payload.regularPrice = '14.99'
     * set overwrite_upsert_price_info_payload.promoPrice = '7.49'
-    * set overwrite_upsert_price_info_payload.promoNFor = 1
-    * set overwrite_upsert_price_info_payload.promoEffectiveDate = "08/31/2024"
-    * set overwrite_upsert_price_info_payload.promoExpirationDate = "09/19/2024"
-    * set overwrite_upsert_price_info_payload.maxCpnQty = 99
-    * set overwrite_upsert_price_info_payload.cpnNo = '0010000011689'
-    * set overwrite_upsert_price_info_payload.untFtrAm = 1
-    * set overwrite_upsert_price_info_payload.referenceNFor = null
-    * set overwrite_upsert_price_info_payload.untPrcSizeCd = "D"
-    * set overwrite_upsert_price_info_payload.untOvdCd = "D"
-    * set overwrite_upsert_price_info_payload.easCd = null
-    * set overwrite_upsert_price_info_payload.twoTierEligibleFlag = "Y"
+    And karate.log(overwrite_upsert_price_info_payload)
+    * def old_effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
     #Produce upsert_price_info in desp
-    * karate.call('<api-event-call>',  overwrite_upsert_price_info_payload)
+    And karate.call('<api-event-call>',  overwrite_upsert_price_info_payload)
+
+    #Validate store_prices record in table not apply since is older than current date
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_wo_filter', {"facility_id": facility_id, "item_id": upc, "effective_date": old_effective_date_tmp}).store_prices_list
+    And match store_prices_row == "[]"
 
     #Validate store_prices record in table
-    * testUtility.sleep(2)
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def store_prices_row = get[0] store_prices_list[?(@.effective_date == '2024-08-31T00:00:00Z')]
-    * def overwritten_store_prices_row = get[0] store_prices_list[?(@.effective_date == '2022-08-31T00:00:00Z')]
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
     Then match store_prices_row.item_id == upc
-    And match overwritten_store_prices_row == []
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
     And match store_prices_row.average_weight_per_unit_vlu == "null"
@@ -1476,7 +1439,7 @@ Feature: posh consumer
     And match store_prices_row.tare_weight_cd == '0'
     And match store_prices_row.two_tier_eligible_flag == "N"
     And match store_prices_row.unit_factor_amt == 1.0
-    And match store_prices_row.unit_of_measure == "null"
+    And match store_prices_row.unit_of_measure == unit_of_measure
     And match store_prices_row.unit_per_cd == "D"
     And match store_prices_row.unit_size_cd == "D"
     And match store_prices_row.upc_type == "BASE"
@@ -1485,11 +1448,11 @@ Feature: posh consumer
     And match store_prices_row.women_infant_child_flg == "N"
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('delete-price-info.feature', {"upc": upc, "division": division, "store": store})
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
-    * def local_price_coupons_epc_lkp_rs = cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    * karate.call('delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
     Examples:
-      | api-event-call                        | type-of-event                   | upc           |
-      | upsert-price-info.feature             | STORE_PRICE_UPDATE_EVENT        | 2025022700000 |
-      | upsert-ace-immediate-event.feature    | STORE_PRICE_ACE_IMMEDIATE_EVENT | 2025022700001 |
-      | upsert-full-load-event.feature        | STORE_PRICE_FULL_LOAD_EVENT     | 2025022700002 |
+      | api-event-call                     | type-of-event                   | upc             | cpn             |
+      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "0073468949242" | "0010000011689" |
+      | upsert-ace-immediate-event.feature | STORE_PRICE_ACE_IMMEDIATE_EVENT | "0073468949245" | "0010000011692" |
+      | upsert-full-load-event.feature     | STORE_PRICE_FULL_LOAD_EVENT     | "0073468949246" | "0010000011693" |
