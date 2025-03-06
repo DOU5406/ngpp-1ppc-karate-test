@@ -1,4 +1,4 @@
-Feature: delete_price_info event
+Feature: Store Price Delete event
 
   Background:
     * configure ssl = true

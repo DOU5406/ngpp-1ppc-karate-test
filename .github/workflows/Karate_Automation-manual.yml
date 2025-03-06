@@ -108,7 +108,7 @@ jobs:
           mvn clean test --settings settings.xml 
           -Dtest=${{ env.TEST_RUNNER_NAME }} 
           -Dkarate.env=${{ github.event.inputs.env }} 
-          "-Dkarate.options=--tags @${{ github.event.inputs.groups }} --tags ~@maintenance" 
+          "-Dkarate.options=-T 4 --tags @${{ github.event.inputs.groups }} --tags ~@maintenance" 
           -Dkarate.cassandra_username=${{ env.CASSANDRA_USERNAME_STAGE }} 
           -Dkarate.cassandra_password=${{ env.CASSANDRA_PASSWORD_STAGE }} 
           -Dkarate.msqlserver_username=${{ env.MSSQLSERVER_USERNAME_STAGE }} 
