@@ -10,7 +10,7 @@ Feature: Linked Offer (Azure) Positive test cases
     #Read and mock the test payload
     * table events
       | event                               | cpurKma         | cpurDiv       | cpurCoupon      | cpurEffDate   | cpurExpDate   | cpurRedPrice1 | cpurRedQty    | cpurCentsOff    | cpurPcntItems     | cpurBuyxGet1  | cpurCouponType |
-      | 'LINKED_OFFER_UPSERT_DETAILS'       | '#notpresent'   | '#notpresent' | '2025022400000' |'#notpresent'  | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'  |
+      | 'LINKED_OFFER_UPSERT_DETAILS'       | '#notpresent'   |  null         | '2025022400000' |'#notpresent'  | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'  |
       | 'LINKED_OFFER_UPSERT_DETAILS'       | '#notpresent'   | '#notpresent' | '2025022400001' |'#notpresent'  | '#notpresent' | '0'           | '#notpresent' | '#notpresent'   | '#notpresent'     | 1             | 'B'            |
       | 'LINKED_OFFER_UPSERT_DETAILS'       | '#notpresent'   | '#notpresent' | '2025022400002' |'#notpresent'  | '#notpresent' | '0'           | '#notpresent' | '0.50'          | '#notpresent'     | '#notpresent' | 'C'            |
       | 'LINKED_OFFER_UPSERT_DETAILS'       | '#notpresent'   | '#notpresent' | '2025022400003' |'#notpresent'  | '#notpresent' | '0'           | '#notpresent' | '#notpresent'   | '15'              | '#notpresent' | 'P'            |
@@ -59,6 +59,11 @@ Feature: Linked Offer (Azure) Positive test cases
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
+    #Validation to confirm LINKED_OFFER_DELETE_DETAILS deletes the record as expected
+    * def deleted_linked_offer_list = cassandra_utility.query(cassandra_session, "select count(*) from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
+    * def row = get[0] deleted_linked_offer_list[0:]
+    * def count = row.count
+    And match count == 0
 
   #----------------------------------------------------Scenario 2----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
