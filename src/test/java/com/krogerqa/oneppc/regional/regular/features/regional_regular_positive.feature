@@ -16,7 +16,7 @@ Feature: Positive test cases for Regional Regular
 
   #----------------------------------------------------Scenario 1----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
-  @smoke @regression
+  @smoke @regression @maintenance
   Scenario: Validate Regional Regular with Retail Price is working as expected
     Given karate.log(payloads_array[0])
     * def upc = payloads_array[0].upc
@@ -61,7 +61,7 @@ Feature: Positive test cases for Regional Regular
 
   #----------------------------------------------------Scenario 2----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
-  @smoke @regression
+  @smoke @regression @maintenance
   Scenario: Validate Regional Regular with Retail Price
     Given karate.log(payloads_array[1])
     * def upc = payloads_array[1].upc
@@ -108,7 +108,7 @@ Feature: Positive test cases for Regional Regular
 
   #----------------------------------------------------Scenario 3----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
-  @regression
+  @regression @maintenance
   Scenario: Validate Regional Regular with Retail Price
     Given karate.log(payloads_array[2])
     And karate.log(payloads_array[3])
