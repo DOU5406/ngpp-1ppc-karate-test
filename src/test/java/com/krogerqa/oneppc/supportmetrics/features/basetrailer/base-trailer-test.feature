@@ -8,7 +8,7 @@ Feature: Base Trailer API
 
   @regression
   Scenario Outline: <scenario>
-    Given def a = testUtility.getFileArray(<fileName>);
+    Given def a = testUtility.getFileArray(<fileName>)
     When karate.call('classpath:com/krogerqa/oneppc/supportmetrics/features/baseTrailer/base-trailer-api-onPrem.feature@positive_call',  { read: <fileName> , filename: <fileName>, contentType: 'multipart/form-data' })
     Then def baseTrailerTable = cassandra_utility.query(cassandra_session, "select * from one_ppc_base_trailer_lkp;")
 
@@ -36,7 +36,7 @@ Feature: Base Trailer API
 
   @regression
   Scenario Outline: <scenario>
-    Given def a = testUtility.getFileArray(<fileName>);
+    Given def a = testUtility.getFileArray(<fileName>)
     When def response = karate.call('classpath:com/krogerqa/oneppc/supportmetrics/features/baseTrailer/base-trailer-api-onPrem.feature@negative_call',  { read: <fileName> , filename: <fileName>, contentType: 'multipart/form-data' })
 
 
