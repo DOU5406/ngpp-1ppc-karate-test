@@ -18,6 +18,14 @@ Feature: Cassandra database utility
     When json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date)[0]
     And karate.log(store_prices_row)
 
+  @select_exist_store_price
+  Scenario: get records count from one_ppc_store_prices table
+    # get record count from one_ppc_store_prices table with facility_id and item_id
+    Given def store_prices_list = cassandra_utility.query(cassandra_session, "select count(*) from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + item_id + "' and event_type_cd = '" + event + "' ALLOW FILTERING;")
+    And def row = get[0] store_prices_list[0:]
+    * def exist = row.count >= 1
+    And match exist == true
+
   @select_store_prices_wo_filter
   Scenario: get record from one_ppc_store_prices table
     # get record from one_ppc_store_prices table with facility_id, item_id and effective_date
