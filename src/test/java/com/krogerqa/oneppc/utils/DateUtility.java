@@ -51,6 +51,38 @@ public class DateUtility {
     }
 
     /**
+     * converts string into datetime format minus/plus days
+     *
+     * @param date
+     * @return
+     */
+    public static String parseDateTime(String date, String sourceFormat, String targetFormat) {
+        return parseDateTime(date, sourceFormat, targetFormat, 0);
+    }
+
+    public static String parseDateTime(String date, String sourceFormat, String targetFormat, int minusPlusDays) {
+        try {
+            if (!StringUtils.isBlank(date)) {
+                DateTimeFormatter formatter = DateTimeFormatter.ofPattern(sourceFormat);
+                DateTimeFormatter toFormat = DateTimeFormatter.ofPattern(targetFormat);
+                LocalDateTime dateTime = LocalDateTime.parse(date, formatter);
+
+                if (minusPlusDays > 0) {
+                    return dateTime.plusDays(minusPlusDays).format(toFormat);
+                } else if (minusPlusDays < 0) {
+                    int days = minusPlusDays * -1;
+                    return dateTime.minusDays(days).format(toFormat);
+                } else {
+                    return dateTime.format(toFormat);
+                }
+            }
+        } catch (DateTimeParseException e) {
+            log.error("Failed to parse date: {} from format: {} to format: {}. {}", date, sourceFormat, targetFormat, e.getMessage());
+        }
+        return null;
+    }
+
+    /**
      * converts string into date format considering timezone
      *
      * @param date
