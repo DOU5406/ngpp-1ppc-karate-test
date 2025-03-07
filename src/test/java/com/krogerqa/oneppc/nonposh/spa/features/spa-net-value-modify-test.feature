@@ -535,7 +535,7 @@ Feature: non posh consumer
     #Validate store_prices record in table
     Then match store_prices_row.item_id == upc
     And match store_prices_row.average_weight_per_unit_vlu == "null"
-    And match store_prices_row.buy_qty == "null"
+    And match store_prices_row.buy_qty == linked_offer_details_lkp_row.buy_qty
     And match store_prices_row.calculated_promo_unit_price_amt == "null"
     And match store_prices_row.calculated_regular_unit_price_amt == "null"
     And match store_prices_row.cents_off_amt == linked_offer_details_lkp_row.cents_off_amt
