@@ -1,9 +1,5 @@
 Feature: Linked Offer (Azure) Negative test cases
   Background:
-    * configure ssl = true
-    * def sql_utility = Java.type('com.krogerqa.oneppc.utils.SqlUtility')
-    * def sql_server_session = sql_utility.getSqlConnection( microsoft_sql_db_url, microsoft_sql_db_user,  microsoft_sql_db_password )
-    * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
@@ -28,20 +24,20 @@ Feature: Linked Offer (Azure) Negative test cases
 
     * def linked_offer_cd = '2025022500000'
     * def division_id = payloads_array[0].cpurKma
+    Given karate.log(payloads_array[0])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
+    * karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@delete_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[0])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[0])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
-    * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
-    * def linked_offer_bad_data_row = get[0] linked_offer_bad_data_list[0:]
+    And def linked_offer_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd}).linked_offer_bad_data_row
 
     Then match linked_offer_bad_data_row.division_id == division_id
     And match linked_offer_bad_data_row.linked_offer_cd == linked_offer_cd
-    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd HH:mm:ss.SSS", "yyyy-MM-dd")
+    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd")
     And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match linked_offer_bad_data_row.error_cd == '2004'
     And match linked_offer_bad_data_row.error_message_txt == "LOD-PROCESSING FAILURE"
@@ -64,20 +60,20 @@ Feature: Linked Offer (Azure) Negative test cases
 
     * def linked_offer_cd = '2025022500001'
     * def division_id = payloads_array[1].cpurKma
+    Given karate.log(payloads_array[1])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
+    * karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@delete_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[1])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[1])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
-    * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
-    * def linked_offer_bad_data_row = get[0] linked_offer_bad_data_list[0:]
+    And def linked_offer_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd}).linked_offer_bad_data_row
 
     Then match linked_offer_bad_data_row.division_id == division_id
     And match linked_offer_bad_data_row.linked_offer_cd == linked_offer_cd
-    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd HH:mm:ss.SSS", "yyyy-MM-dd")
+    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd")
     And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match linked_offer_bad_data_row.error_cd == '2004'
     And match linked_offer_bad_data_row.error_message_txt == "LOD-PROCESSING FAILURE"
@@ -100,20 +96,20 @@ Feature: Linked Offer (Azure) Negative test cases
 
     * def linked_offer_cd = '2025022500002'
     * def division_id = payloads_array[2].cpurKma
+    Given karate.log(payloads_array[2])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
+    * karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@delete_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[2])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[2])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
-    * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
-    * def linked_offer_bad_data_row = get[0] linked_offer_bad_data_list[0:]
+    And def linked_offer_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd}).linked_offer_bad_data_row
 
     Then match linked_offer_bad_data_row.division_id == division_id
     And match linked_offer_bad_data_row.linked_offer_cd == linked_offer_cd
-    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd HH:mm:ss.SSS", "yyyy-MM-dd")
+    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd")
     And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match linked_offer_bad_data_row.error_cd == '2004'
     And match linked_offer_bad_data_row.error_message_txt == "LOD-PROCESSING FAILURE"
@@ -136,20 +132,20 @@ Feature: Linked Offer (Azure) Negative test cases
 
     * def linked_offer_cd = '20250'
     * def division_id = payloads_array[3].cpurKma
+    Given karate.log(payloads_array[3])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
+    * karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@delete_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[3])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[3])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
-    * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
-    * def linked_offer_bad_data_row = get[0] linked_offer_bad_data_list[0:]
+    And def linked_offer_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd}).linked_offer_bad_data_row
 
     Then match linked_offer_bad_data_row.division_id == division_id
     And match linked_offer_bad_data_row.linked_offer_cd == linked_offer_cd
-    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd HH:mm:ss.SSS", "yyyy-MM-dd")
+    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd")
     And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match linked_offer_bad_data_row.error_cd == '2004'
     And match linked_offer_bad_data_row.error_message_txt == "LOD-PROCESSING FAILURE"
@@ -173,20 +169,20 @@ Feature: Linked Offer (Azure) Negative test cases
 
     * def linked_offer_cd = '20250225000044'
     * def division_id = payloads_array[4].cpurKma
+    Given karate.log(payloads_array[4])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
+    * karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@delete_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[4])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[4])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
-    * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
-    * def linked_offer_bad_data_row = get[0] linked_offer_bad_data_list[0:]
+    And def linked_offer_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd}).linked_offer_bad_data_row
 
     Then match linked_offer_bad_data_row.division_id == division_id
     And match linked_offer_bad_data_row.linked_offer_cd == linked_offer_cd
-    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd HH:mm:ss.SSS", "yyyy-MM-dd")
+    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd")
     And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match linked_offer_bad_data_row.error_cd == '2004'
     And match linked_offer_bad_data_row.error_message_txt == "LOD-PROCESSING FAILURE"
@@ -209,20 +205,20 @@ Feature: Linked Offer (Azure) Negative test cases
 
     * def linked_offer_cd = '2025022500005'
     * def division_id = payloads_array[5].cpurKma
+    Given karate.log(payloads_array[5])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
+    * karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@delete_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[5])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[5])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
-    * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
-    * def linked_offer_bad_data_row = get[0] linked_offer_bad_data_list[0:]
+    And def linked_offer_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd}).linked_offer_bad_data_row
 
     Then match linked_offer_bad_data_row.division_id == division_id
     And match linked_offer_bad_data_row.linked_offer_cd == linked_offer_cd
-    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd HH:mm:ss.SSS", "yyyy-MM-dd")
+    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd")
     And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match linked_offer_bad_data_row.error_cd == '2004'
     And match linked_offer_bad_data_row.error_message_txt == "LOD-PROCESSING FAILURE"
@@ -245,20 +241,20 @@ Feature: Linked Offer (Azure) Negative test cases
 
     * def linked_offer_cd = '2025022500006'
     * def division_id = payloads_array[6].cpurKma
+    Given karate.log(payloads_array[6])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
+    * karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@delete_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[6])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[6])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
-    * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
-    * def linked_offer_bad_data_row = get[0] linked_offer_bad_data_list[0:]
+    And def linked_offer_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd}).linked_offer_bad_data_row
 
     Then match linked_offer_bad_data_row.division_id == division_id
     And match linked_offer_bad_data_row.linked_offer_cd == linked_offer_cd
-    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd HH:mm:ss.SSS", "yyyy-MM-dd")
+    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd")
     And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match linked_offer_bad_data_row.error_cd == '2004'
     And match linked_offer_bad_data_row.error_message_txt == "LOD-PROCESSING FAILURE"
@@ -281,20 +277,20 @@ Feature: Linked Offer (Azure) Negative test cases
 
     * def linked_offer_cd = '2025022500007'
     * def division_id = payloads_array[7].cpurKma
+    Given karate.log(payloads_array[7])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
-    * def pos_bad_data_rs = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
+    * karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@delete_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[7])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[7])
 
     #Validate record was successfully inserted into one_ppc_linked_offer_bad_data table
-    * def linked_offer_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_linked_offer_bad_data where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "';")
-    * def linked_offer_bad_data_row = get[0] linked_offer_bad_data_list[0:]
+    And def linked_offer_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_linked_offer_bad_data', {"division": division_id, "linked_offer_cd": linked_offer_cd}).linked_offer_bad_data_row
 
     Then match linked_offer_bad_data_row.division_id == division_id
     And match linked_offer_bad_data_row.linked_offer_cd == linked_offer_cd
-    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd HH:mm:ss.SSS", "yyyy-MM-dd")
+    * def actual_created_ts = parser.parseDate(linked_offer_bad_data_row.created_ts, "yyyy-MM-dd")
     And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match linked_offer_bad_data_row.error_cd == '2004'
     And match linked_offer_bad_data_row.error_message_txt == "LOD-PROCESSING FAILURE"
@@ -304,8 +300,8 @@ Feature: Linked Offer (Azure) Negative test cases
     And match linked_offer_bad_data_row.reduced_qty_cnt == +payloads_array[7].cpurRedQty
     And match linked_offer_bad_data_row.coupon_type_cd == payloads_array[7].cpurCouponType
     And match linked_offer_bad_data_row.cents_off_amt == +payloads_array[7].cpurCentsOff
-    * def actual_expiration_ts = parser.parseDate(payloads_array[7].cpurExpDate, "yyyy-MM-dd","yyyy-MM-dd 05:00:00.0")
+    * def actual_expiration_ts = parser.parseDate(payloads_array[7].cpurExpDate, "yyyy-MM-dd", "yyyy-MM-dd 05:00:00.0")
     And match linked_offer_bad_data_row.expiration_ts == actual_expiration_ts
-    * def actual_effective_ts = parser.parseDate(payloads_array[7].cpurEffDate, "yyyy-MM-dd","yyyy-MM-dd 04:00:00.0")
+    * def actual_effective_ts = parser.parseDate(payloads_array[7].cpurEffDate, "yyyy-MM-dd", "yyyy-MM-dd 04:00:00.0")
     And match linked_offer_bad_data_row.effective_ts == actual_effective_ts
     And match linked_offer_bad_data_row.buy_qty == +payloads_array[7].cpurBuyxGet1

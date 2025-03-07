@@ -1,9 +1,5 @@
 Feature: Linked Offer (Azure) Positive test cases
   Background:
-    * configure ssl = true
-    * def cassandra_utility = Java.type('com.krogerqa.oneppc.utils.CassandraUtility')
-    * def cassandra_session = cassandra_utility.getCassandraSession( cassandra_db_host, 9042, cassandra_db_name,  cassandra_db_user,  cassandra_db_password )
-    * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
@@ -24,29 +20,29 @@ Feature: Linked Offer (Azure) Positive test cases
   #----------------------------------------------------Scenario 1----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
   @smoke @regression
-  Scenario: Create a LOD with Net Value promotion and validate 'LINKED_OFFER_DELETE_DETAILS' event works as expected.
+  Scenario: Create Net Value promotion by 'LINKED_OFFER_DELETE_DETAILS' event
 
     * def linked_offer_cd = '2025022400000'
     * def division_id = payloads_array[0].cpurKma
     * def effective_date = parser.parseDate(payloads_array[0].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    Given karate.log(payloads_array[0])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[0])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[0])
 
     #Validate record was successfully inserted into one_ppc_local_price_linked_offer_details_lkp table
-    * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(payloads_array[0].cpurEffDate, "yyyy-MM-dd","yyyy-MM-dd'T'04:00:00'Z'")
-    * def linked_offer_lkp_row = karate.eval(db_rrs).filter(row => row.effective_ts == value)[0]
+    * def effective_ts_tmp = parser.parseDate(payloads_array[0].cpurEffDate, "yyyy-MM-dd","yyyy-MM-dd'T'04:00:00'Z'")
+    And def linked_offer_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp_by_effective_ts', {"division": division_id, "linked_offer_cd": linked_offer_cd, "effective_ts": effective_ts_tmp}).linked_offer_details_lkp_row
 
     Then match linked_offer_lkp_row.division_id == division_id
     And match linked_offer_lkp_row.linked_offer_cd == linked_offer_cd
     And match linked_offer_lkp_row.buy_qty == payloads_array[0].cpurBuyxGet1
     And match linked_offer_lkp_row.cents_off_amt == +payloads_array[0].cpurCentsOff
     And match linked_offer_lkp_row.coupon_type_cd == payloads_array[0].cpurCouponType
-    And match linked_offer_lkp_row.effective_ts == value
+    And match linked_offer_lkp_row.effective_ts == effective_ts_tmp
     * def actual_expiration_ts = parser.parseDate(payloads_array[0].cpurExpDate, "yyyy-MM-dd","yyyy-MM-dd'T'05:00:00'Z'")
     And match linked_offer_lkp_row.expiration_ts == actual_expiration_ts
     And match linked_offer_lkp_row.get_qty == 1
@@ -58,39 +54,35 @@ Feature: Linked Offer (Azure) Positive test cases
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
-
-    #Validation to confirm LINKED_OFFER_DELETE_DETAILS deletes the record as expected
-    * def deleted_linked_offer_list = cassandra_utility.query(cassandra_session, "select count(*) from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
-    * def row = get[0] deleted_linked_offer_list[0:]
-    * def count = row.count
-    And match count == 0
+    And def linked_offer_lkp_row_count = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_count_local_price_linked_offer_details_lkp', {"division": division_id, "linked_offer_cd": linked_offer_cd}).count
+    And match linked_offer_lkp_row_count == 0
 
   #----------------------------------------------------Scenario 2----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
   @smoke @regression
-  Scenario: Create a LOD with BUY X GET 1 promotion
+  Scenario: Create BOGO promotion by 'LINKED_OFFER_DELETE_DETAILS' event
 
     * def linked_offer_cd = '2025022400001'
     * def division_id = payloads_array[1].cpurKma
     * def effective_date = parser.parseDate(payloads_array[1].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    Given karate.log(payloads_array[1])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[1])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[1])
 
-    #Validate record was successfully inserted into regional_regular_reference_stage table
-    * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(payloads_array[1].cpurEffDate, "yyyy-MM-dd","yyyy-MM-dd'T'04:00:00'Z'")
-    * def linked_offer_lkp_row = karate.eval(db_rrs).filter(row => row.effective_ts == value)[0]
+    #Validate record was successfully inserted into one_ppc_local_price_linked_offer_details_lkp table
+    * def effective_ts_tmp = parser.parseDate(payloads_array[1].cpurEffDate, "yyyy-MM-dd","yyyy-MM-dd'T'04:00:00'Z'")
+    And def linked_offer_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp_by_effective_ts', {"division": division_id, "linked_offer_cd": linked_offer_cd, "effective_ts": effective_ts_tmp}).linked_offer_details_lkp_row
 
     Then match linked_offer_lkp_row.division_id == division_id
     And match linked_offer_lkp_row.linked_offer_cd == linked_offer_cd
     And match linked_offer_lkp_row.buy_qty == payloads_array[1].cpurBuyxGet1
     And match linked_offer_lkp_row.cents_off_amt == +payloads_array[1].cpurCentsOff
     And match linked_offer_lkp_row.coupon_type_cd == payloads_array[1].cpurCouponType
-    And match linked_offer_lkp_row.effective_ts == value
+    And match linked_offer_lkp_row.effective_ts == effective_ts_tmp
     * def actual_expiration_ts = parser.parseDate(payloads_array[1].cpurExpDate, "yyyy-MM-dd","yyyy-MM-dd'T'05:00:00'Z'")
     And match linked_offer_lkp_row.expiration_ts == actual_expiration_ts
     And match linked_offer_lkp_row.get_qty == 1
@@ -106,29 +98,29 @@ Feature: Linked Offer (Azure) Positive test cases
   #----------------------------------------------------Scenario 3----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
   @smoke @regression
-  Scenario: Create a LOD with Cents Off promotion
+  Scenario: Create Cents Off promotion by 'LINKED_OFFER_DELETE_DETAILS' event
 
     * def linked_offer_cd = '2025022400002'
     * def division_id = payloads_array[2].cpurKma
     * def effective_date = parser.parseDate(payloads_array[2].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    Given karate.log(payloads_array[2])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[2])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[2])
 
-    #Validate record was successfully inserted into regional_regular_reference_stage table
-    * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(payloads_array[2].cpurEffDate, "yyyy-MM-dd","yyyy-MM-dd'T'04:00:00'Z'")
-    * def linked_offer_lkp_row = karate.eval(db_rrs).filter(row => row.effective_ts == value)[0]
+    #Validate record was successfully inserted into one_ppc_local_price_linked_offer_details_lkp table
+    * def effective_ts_tmp = parser.parseDate(payloads_array[2].cpurEffDate, "yyyy-MM-dd","yyyy-MM-dd'T'04:00:00'Z'")
+    And def linked_offer_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp_by_effective_ts', {"division": division_id, "linked_offer_cd": linked_offer_cd, "effective_ts": effective_ts_tmp}).linked_offer_details_lkp_row
 
     Then match linked_offer_lkp_row.division_id == division_id
     And match linked_offer_lkp_row.linked_offer_cd == linked_offer_cd
     And match linked_offer_lkp_row.buy_qty == payloads_array[2].cpurBuyxGet1
     And match linked_offer_lkp_row.cents_off_amt == +payloads_array[2].cpurCentsOff
     And match linked_offer_lkp_row.coupon_type_cd == payloads_array[2].cpurCouponType
-    And match linked_offer_lkp_row.effective_ts == value
+    And match linked_offer_lkp_row.effective_ts == effective_ts_tmp
     * def actual_expiration_ts = parser.parseDate(payloads_array[2].cpurExpDate, "yyyy-MM-dd","yyyy-MM-dd'T'05:00:00'Z'")
     And match linked_offer_lkp_row.expiration_ts == actual_expiration_ts
     And match linked_offer_lkp_row.get_qty == 1
@@ -144,29 +136,29 @@ Feature: Linked Offer (Azure) Positive test cases
   #----------------------------------------------------Scenario 4----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
   @smoke @regression
-  Scenario: Create a LOD with Percent Off promotion
+  Scenario: Create Percent Off promotion by 'LINKED_OFFER_DELETE_DETAILS' event
 
     * def linked_offer_cd = '2025022400003'
     * def division_id = payloads_array[3].cpurKma
     * def effective_date = parser.parseDate(payloads_array[3].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    Given karate.log(payloads_array[3])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[3])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[3])
 
-    #Validate record was successfully inserted into regional_regular_reference_stage table
-    * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(payloads_array[3].cpurEffDate, "yyyy-MM-dd","yyyy-MM-dd'T'04:00:00'Z'")
-    * def linked_offer_lkp_row = karate.eval(db_rrs).filter(row => row.effective_ts == value)[0]
+    #Validate record was successfully inserted into one_ppc_local_price_linked_offer_details_lkp table
+    * def effective_ts_tmp = parser.parseDate(payloads_array[3].cpurEffDate, "yyyy-MM-dd","yyyy-MM-dd'T'04:00:00'Z'")
+    And def linked_offer_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp_by_effective_ts', {"division": division_id, "linked_offer_cd": linked_offer_cd, "effective_ts": effective_ts_tmp}).linked_offer_details_lkp_row
 
     Then match linked_offer_lkp_row.division_id == division_id
     And match linked_offer_lkp_row.linked_offer_cd == linked_offer_cd
     And match linked_offer_lkp_row.buy_qty == payloads_array[3].cpurBuyxGet1
     And match linked_offer_lkp_row.cents_off_amt == +payloads_array[3].cpurCentsOff
     And match linked_offer_lkp_row.coupon_type_cd == payloads_array[3].cpurCouponType
-    And match linked_offer_lkp_row.effective_ts == value
+    And match linked_offer_lkp_row.effective_ts == effective_ts_tmp
     * def actual_expiration_ts = parser.parseDate(payloads_array[3].cpurExpDate, "yyyy-MM-dd","yyyy-MM-dd'T'05:00:00'Z'")
     And match linked_offer_lkp_row.expiration_ts == actual_expiration_ts
     And match linked_offer_lkp_row.get_qty == 1
@@ -187,24 +179,24 @@ Feature: Linked Offer (Azure) Positive test cases
     * def linked_offer_cd = '2025022400004'
     * def division_id = payloads_array[4].cpurKma
     * def effective_date = parser.parseDate(payloads_array[4].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    Given karate.log(payloads_array[4])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[4])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[4])
 
-    #Validate record was successfully inserted into regional_regular_reference_stage table
-    * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(payloads_array[4].cpurEffDate, "yyyy-MM-dd","yyyy-MM-dd'T'04:00:00'Z'")
-    * def linked_offer_lkp_row = karate.eval(db_rrs).filter(row => row.effective_ts == value)[0]
+    #Validate record was successfully inserted into one_ppc_local_price_linked_offer_details_lkp table
+    * def effective_ts_tmp = parser.parseDate(payloads_array[4].cpurEffDate, "yyyy-MM-dd","yyyy-MM-dd'T'04:00:00'Z'")
+    And def linked_offer_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp_by_effective_ts', {"division": division_id, "linked_offer_cd": linked_offer_cd, "effective_ts": effective_ts_tmp}).linked_offer_details_lkp_row
 
     Then match linked_offer_lkp_row.division_id == division_id
     And match linked_offer_lkp_row.linked_offer_cd == linked_offer_cd
     And match linked_offer_lkp_row.buy_qty == payloads_array[4].cpurBuyxGet1
     And match linked_offer_lkp_row.cents_off_amt == +payloads_array[4].cpurCentsOff
     And match linked_offer_lkp_row.coupon_type_cd == payloads_array[4].cpurCouponType
-    And match linked_offer_lkp_row.effective_ts == value
+    And match linked_offer_lkp_row.effective_ts == effective_ts_tmp
     * def actual_expiration_ts = parser.parseDate(payloads_array[4].cpurExpDate, "yyyy-MM-dd","yyyy-MM-dd'T'05:00:00'Z'")
     And match linked_offer_lkp_row.expiration_ts == actual_expiration_ts
     And match linked_offer_lkp_row.get_qty == 1
@@ -225,25 +217,25 @@ Feature: Linked Offer (Azure) Positive test cases
     * def linked_offer_cd = '2025022400005'
     * def division_id = payloads_array[5].cpurKma
     * def effective_date = parser.parseDate(payloads_array[5].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    Given karate.log(payloads_array[5])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[5])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[5])
 
-    #Validate record was successfully inserted into regional_regular_reference_stage table
-    * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(payloads_array[5].cpurEffDate, "yyyy-MM-dd","yyyy-MM-dd'T'05:00:00'Z'")
-    * def linked_offer_lkp_row = karate.eval(db_rrs).filter(row => row.effective_ts == value)[0]
+    #Validate record was successfully inserted into one_ppc_local_price_linked_offer_details_lkp table
+    * def effective_ts_tmp = parser.parseDate(payloads_array[5].cpurEffDate, "yyyy-MM-dd", "yyyy-MM-dd'T'05:00:00'Z'")
+    And def linked_offer_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp_by_effective_ts', {"division": division_id, "linked_offer_cd": linked_offer_cd, "effective_ts": effective_ts_tmp}).linked_offer_details_lkp_row
 
     Then match linked_offer_lkp_row.division_id == division_id
     And match linked_offer_lkp_row.linked_offer_cd == linked_offer_cd
     And match linked_offer_lkp_row.buy_qty == payloads_array[5].cpurBuyxGet1
     And match linked_offer_lkp_row.cents_off_amt == +payloads_array[5].cpurCentsOff
     And match linked_offer_lkp_row.coupon_type_cd == payloads_array[5].cpurCouponType
-    And match linked_offer_lkp_row.effective_ts == value
-    * def actual_expiration_ts = parser.parseDate(payloads_array[5].cpurExpDate, "yyyy-MM-dd","yyyy-MM-dd'T'05:00:00'Z'")
+    And match linked_offer_lkp_row.effective_ts == effective_ts_tmp
+    * def actual_expiration_ts = parser.parseDate(payloads_array[5].cpurExpDate, "yyyy-MM-dd", "yyyy-MM-dd'T'05:00:00'Z'")
     And match linked_offer_lkp_row.expiration_ts == actual_expiration_ts
     And match linked_offer_lkp_row.get_qty == 1
     * def actual_modified_ts = parser.parseDate(linked_offer_lkp_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
@@ -263,24 +255,24 @@ Feature: Linked Offer (Azure) Positive test cases
     * def linked_offer_cd = '2025022400006'
     * def division_id = payloads_array[6].cpurKma
     * def effective_date = parser.parseDate(payloads_array[6].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    Given karate.log(payloads_array[6])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[6])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[6])
 
-    #Validate record was successfully inserted into regional_regular_reference_stage table
-    * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(payloads_array[6].cpurEffDate, "yyyy-MM-dd","yyyy-MM-dd'T'05:00:00'Z'")
-    * def linked_offer_lkp_row = karate.eval(db_rrs).filter(row => row.effective_ts == value)[0]
+    #Validate record was successfully inserted into one_ppc_local_price_linked_offer_details_lkp table
+    * def effective_ts_tmp = parser.parseDate(payloads_array[6].cpurEffDate, "yyyy-MM-dd", "yyyy-MM-dd'T'05:00:00'Z'")
+    And def linked_offer_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp_by_effective_ts', {"division": division_id, "linked_offer_cd": linked_offer_cd, "effective_ts": effective_ts_tmp}).linked_offer_details_lkp_row
 
     Then match linked_offer_lkp_row.division_id == division_id
     And match linked_offer_lkp_row.linked_offer_cd == linked_offer_cd
     And match linked_offer_lkp_row.buy_qty == payloads_array[6].cpurBuyxGet1
     And match linked_offer_lkp_row.cents_off_amt == +payloads_array[6].cpurCentsOff
     And match linked_offer_lkp_row.coupon_type_cd == payloads_array[6].cpurCouponType
-    And match linked_offer_lkp_row.effective_ts == value
+    And match linked_offer_lkp_row.effective_ts == effective_ts_tmp
     * def actual_expiration_ts = parser.parseDate(payloads_array[6].cpurExpDate, "yyyy-MM-dd","yyyy-MM-dd'T'05:00:00'Z'")
     And match linked_offer_lkp_row.expiration_ts == actual_expiration_ts
     And match linked_offer_lkp_row.get_qty == 1
@@ -301,24 +293,24 @@ Feature: Linked Offer (Azure) Positive test cases
     * def linked_offer_cd = '2025022400007'
     * def division_id = payloads_array[7].cpurKma
     * def effective_date = parser.parseDate(payloads_array[7].cpurEffDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    Given karate.log(payloads_array[7])
 
     #Cleaning out the existing data with LinkedOfferDetailsDeleteEvent in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division_id, "cpurDiv": division_id, "cpurCoupon": linked_offer_cd})
 
     #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[7])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', payloads_array[7])
 
-    #Validate record was successfully inserted into regional_regular_reference_stage table
-    * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division_id + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(payloads_array[7].cpurEffDate, "yyyy-MM-dd","yyyy-MM-dd'T'05:00:00'Z'")
-    * def linked_offer_lkp_row = karate.eval(db_rrs).filter(row => row.effective_ts == value)[0]
+    #Validate record was successfully inserted into one_ppc_local_price_linked_offer_details_lkp table
+    * def effective_ts_tmp = parser.parseDate(payloads_array[7].cpurEffDate, "yyyy-MM-dd", "yyyy-MM-dd'T'05:00:00'Z'")
+    And def linked_offer_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp_by_effective_ts', {"division": division_id, "linked_offer_cd": linked_offer_cd, "effective_ts": effective_ts_tmp}).linked_offer_details_lkp_row
 
     Then match linked_offer_lkp_row.division_id == division_id
     And match linked_offer_lkp_row.linked_offer_cd == linked_offer_cd
     And match linked_offer_lkp_row.buy_qty == payloads_array[7].cpurBuyxGet1
     And match linked_offer_lkp_row.cents_off_amt == +payloads_array[7].cpurCentsOff
     And match linked_offer_lkp_row.coupon_type_cd == payloads_array[7].cpurCouponType
-    And match linked_offer_lkp_row.effective_ts == value
+    And match linked_offer_lkp_row.effective_ts == effective_ts_tmp
     * def actual_expiration_ts = parser.parseDate(payloads_array[7].cpurExpDate, "yyyy-MM-dd","yyyy-MM-dd'T'05:00:00'Z'")
     And match linked_offer_lkp_row.expiration_ts == actual_expiration_ts
     And match linked_offer_lkp_row.get_qty == 1

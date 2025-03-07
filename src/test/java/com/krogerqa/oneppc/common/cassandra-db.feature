@@ -52,16 +52,30 @@ Feature: Cassandra database utility
     Given cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_coupons_epc_lkp where facility_id = '" + facility_id + "' and item_id = '" + upc + "';")
 
   @select_local_price_linked_offer_details_lkp
-  Scenario: delete record from one_ppc_local_price_coupons_epc_lkp table
-    # delete record from one_ppc_local_price_coupons_epc_lkp table with division and linked_offer_cd
+  Scenario: select record from one_ppc_local_price_linked_offer_details_lkp table
+    # select record from one_ppc_local_price_linked_offer_details_lkp table with division and linked_offer_cd
     Given def linked_offer_details_lkp_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
     And def linked_offer_details_lkp_row = get[0] linked_offer_details_lkp_list[0:]
+    And karate.log(linked_offer_details_lkp_row)
+
+  @select_local_price_linked_offer_details_lkp_by_effective_ts
+  Scenario: select record from one_ppc_local_price_linked_offer_details_lkp table
+    # select record from one_ppc_local_price_linked_offer_details_lkp table with division, linked_offer_cd and effective_ts
+    Given def linked_offer_details_lkp_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+    And def linked_offer_details_lkp_row = karate.eval(linked_offer_details_lkp_list).filter(row => row.effective_ts == effective_ts)[0]
     And karate.log(linked_offer_details_lkp_row)
 
   @delete_local_price_linked_offer_details_lkp
   Scenario: delete record from one_ppc_local_price_coupons_epc_lkp table
     # delete record from one_ppc_local_price_coupons_epc_lkp table with division and linked_offer_cd
     * cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
+
+  @select_count_local_price_linked_offer_details_lkp
+  Scenario: get records count from one_ppc_local_price_linked_offer_details_lkp table
+    # get record count from one_ppc_local_price_linked_offer_details_lkp table with facility_id and item_id
+    Given def deleted_linked_offer_list = cassandra_utility.query(cassandra_session, "select count(*) from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division + "' ALLOW FILTERING;")
+    And def row = get[0] deleted_linked_offer_list[0:]
+    And def count = row.count
 
   @select_unit_of_measure_from_item_attribute
   Scenario: get record from one_ppc_item_attributes table
