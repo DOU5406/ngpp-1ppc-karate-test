@@ -16,7 +16,9 @@ Feature: Basket Service consumer
     Then assert actualBasketResponse.totalSavings == expectedBasketResponse.totalSavings
     Then assert actualBasketResponse.orderTotal == expectedBasketResponse.orderTotal
     Then match actualBasketResponse.items contains expectedBasketResponse.items
-    Then match actualBasketResponse.orderCoupons contains expectedBasketResponse.orderCoupons
-    Then match actualBasketResponse.promoCodes contains expectedBasketResponse.promoCodes
+    * def orderCoupons = expectedBasketResponse.orderCoupons != null ? expectedBasketResponse.orderCoupons : '#notpresent'
+    Then match actualBasketResponse.orderCoupons contains orderCoupons
+    * def promoCodes = expectedBasketResponse.promoCodes != null ? expectedBasketResponse.promoCodes : '#notpresent'
+    Then match actualBasketResponse.promoCodes contains promoCodes
 
 
