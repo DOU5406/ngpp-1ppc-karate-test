@@ -21,13 +21,16 @@ on:
           - 'regression'
         required: true
         default: 'smoke'
-      app:
+      application:
         description: 'application'
         type: choice
         options:
           - 'posh'
           - 'epc'
           - 'pricing'
+          - 'regional'
+          - 'spa'
+          - 'nonposh'
           - 'all'
         required: true
         default: 'all'
@@ -90,13 +93,19 @@ jobs:
 
       - name: Set the test runner name
         run: |
-          selected_value="${{ github.event.inputs.app }}" 
+          selected_value="${{ github.event.inputs.application }}" 
           if [ "$selected_value" = "posh" ]; then
             echo "TEST_RUNNER_NAME=PoshTestRunner" >> $GITHUB_ENV
           elif [ "$selected_value" = "pricing" ]; then
             echo "TEST_RUNNER_NAME=PricingTestRunner" >> $GITHUB_ENV
           elif [ "$selected_value" = "epc" ]; then             
-            echo "TEST_RUNNER_NAME=EpcTestRunner" >> $GITHUB_ENV           
+            echo "TEST_RUNNER_NAME=EpcTestRunner" >> $GITHUB_ENV
+          elif [ "$selected_value" = "regional" ]; then             
+            echo "TEST_RUNNER_NAME=RegionalTestRunner" >> $GITHUB_ENV  
+          elif [ "$selected_value" = "spa" ]; then             
+            echo "TEST_RUNNER_NAME=SpaTestRunner" >> $GITHUB_ENV  
+          elif [ "$selected_value" = "nonposh" ]; then             
+            echo "TEST_RUNNER_NAME=NonPoshTestRunner" >> $GITHUB_ENV  
           else
             echo "TEST_RUNNER_NAME=AllAppsRunner" >> $GITHUB_ENV
           fi 
