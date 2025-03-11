@@ -29,7 +29,7 @@ Feature: non posh consumer
 
    @regression
   Scenario: spa_net_value_create goes to bad for division less than 3 digits
-    * def upc = "1117771126750"
+    * def upc = "1117771126753"
     * payloads_array[0].jsonPayload.itemId[0] = upc
     * def division = payloads_array[0].jsonPayload.division
     * def store = payloads_array[0].jsonPayload.store

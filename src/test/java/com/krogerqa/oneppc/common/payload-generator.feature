@@ -118,6 +118,16 @@ Feature: create test payloads
             var merged = karate.merge(sample_json, cleaned);
             delete merged.event;
             break;
+          case 'LINKED_OFFER_UPSERT_DETAILS':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/linked_offer_upsert.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
+          case 'LINKED_OFFER_DELETE_DETAILS':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/linked_offer_delete.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
           default: karate.log('Event is unknown');
         }
         final_payloads.push(merged);
