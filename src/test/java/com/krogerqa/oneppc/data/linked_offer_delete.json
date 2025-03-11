@@ -1,0 +1,11 @@
+{
+  "eventHeader": {
+    "id": "1d7dc4da-130c-4997-ba66-e2b54739de6c",
+    "time": 1739456133723,
+    "type": "LINKED_OFFER_DELETE_DETAILS",
+    "source": "POSH"
+  },
+  "cpurKma": "015",
+  "cpurDiv": "015",
+  "cpurCoupon": "0010000099990"
+}
