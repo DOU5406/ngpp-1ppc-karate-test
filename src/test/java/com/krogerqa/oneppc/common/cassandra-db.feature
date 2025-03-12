@@ -11,11 +11,15 @@ Feature: Cassandra database utility
     When json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date)[0]
     And karate.log(store_prices_row)
 
+  @delete_store_prices
+  Scenario: delete record from one_ppc_store_prices table
+    # delete record from one_ppc_store_prices table with division and store
+    Given cassandra_utility.query(cassandra_session, "delete from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + item_id + "';")
+
   @select_store_prices_w_epc_event
   Scenario: get record from one_ppc_store_prices table
     # get record from one_ppc_store_prices table with facility_id, item_id and effective_date
     Given def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + item_id + "' and event_type_cd = '" + event + "' ALLOW FILTERING;")
-    And karate.log(store_prices_list)
     When json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date)[0]
     And karate.log(store_prices_row)
 
