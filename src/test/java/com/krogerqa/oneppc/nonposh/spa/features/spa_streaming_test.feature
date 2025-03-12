@@ -23,7 +23,7 @@ Feature: non posh consumer
       | 'UPSERT_PRICE_INFO'                 | '014'         | '00383'       | '#notpresent' | '#notpresent'  | '#notpresent'    | '#notpresent' | '#notpresent'               | 12.10        | 1             | 11.50             | 'L'           | 'null'        | '#notpresent'  |  '#notpresent' |  '#notpresent'  |  '#notpresent' |  'L'          | parser.getDate("MM/dd/yyyy","UTC")
       | 'SPA_EPC_NETVALUE_MODIFY'           | '014'         | '00383'       | 9.99          | 1              | '0010000016102'  | '16102'       | '2025-02-14T09:43:59.215Z'  |'#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent'  |  '#notpresent' |  '#notpresent'  |  '#notpresent' |  '#notpresent'| '#notpresent'
       | 'SPA_MODERNIZATION'                 | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'  | '#notpresent'    | '#notpresent' | '#notpresent'               |'#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' | '#notpresent' | '2602202500000'|  5.99          |   2             |  '#notpresent' |  '#notpresent'| '#notpresent'
-      | 'SPA_MODERNIZATION'                 | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'  | '#notpresent'    | '#notpresent' | '#notpresent'               |'#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' | '#notpresent' | '2602202500000'|  15.99         |   1             |  '31960'       |  '#notpresent'| '#notpresent'
+      | 'SPA_MODERNIZATION'                 | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'  | '#notpresent'    | '#notpresent' | '#notpresent'               |'#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' | '#notpresent' | '2602202500001'|  15.99         |   1             |  '31960'       |  '#notpresent'| '#notpresent'
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
 
@@ -39,7 +39,7 @@ Feature: non posh consumer
     * def actual_spa_effective_date = spa_net_value_create.jsonPayload.timestamp
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce SPA_EPC_NETVALUE_CREATE
     Given def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', spa_net_value_create)
@@ -73,7 +73,7 @@ Feature: non posh consumer
     * def actual_spa_effective_date = spa_net_value_create.jsonPayload.timestamp
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce SPA_EPC_NETVALUE_CREATE
     Given def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', spa_net_value_create)
@@ -107,7 +107,7 @@ Feature: non posh consumer
     * def actual_spa_effective_date = spa_net_value_create.jsonPayload.timestamp
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce SPA_EPC_NETVALUE_CREATE
     Given def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', spa_net_value_create)
@@ -144,10 +144,10 @@ Feature: non posh consumer
     * def actual_spa_effective_date = spa_net_value_create.jsonPayload.timestamp
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce UPSERT_PRICE_INFO
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', upsert_price_info)
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', upsert_price_info)
 
     #Produce SPA_EPC_NETVALUE_CREATE
     When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', spa_net_value_create)
@@ -183,7 +183,7 @@ Feature: non posh consumer
     * def actual_spa_effective_date = spa_net_value_create.jsonPayload.timestamp
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce SPA_EPC_NETVALUE_CREATE First One
     Given def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', spa_net_value_create)
@@ -220,7 +220,7 @@ Feature: non posh consumer
     * def actual_spa_effective_date = spa_net_value_modify.jsonPayload.timestamp
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce SPA_EPC_NETVALUE_MODIFY
     Given def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', spa_net_value_modify)
@@ -256,7 +256,7 @@ Feature: non posh consumer
     * def actual_spa_effective_date = spa_net_value_modify.jsonPayload.timestamp
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce SPA_EPC_NETVALUE_CREATE
     Given def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', spa_net_value_create)
@@ -295,10 +295,10 @@ Feature: non posh consumer
     * def actual_spa_effective_date = spa_net_value_modify.jsonPayload.timestamp
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce UPSERT_PRICE_INFO
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', upsert_price_info)
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', upsert_price_info)
 
     #Produce SPA_EPC_NETVALUE_MODIFY
     When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', spa_net_value_modify)
@@ -330,7 +330,7 @@ Feature: non posh consumer
     * def type = "SPA_EPC_NETVALUE_CREATE"
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce SPA_EPC_NETVALUE_CREATE (SPA_Modernization)
     Given def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa_modernization.feature', spa_net_value_create)
@@ -362,7 +362,7 @@ Feature: non posh consumer
     * def type = "SPA_EPC_NETVALUE_CREATE"
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce SPA_EPC_NETVALUE_CREATE (SPA_Modernization)
     Given def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa_modernization.feature', spa_net_value_create)

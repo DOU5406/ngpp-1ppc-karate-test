@@ -64,10 +64,10 @@ Feature: epc non posh consumer
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
      #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[0])
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[0])
 
     #Produce epc's INSERT_REGULAR in desp
     When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[1])
@@ -101,10 +101,10 @@ Feature: epc non posh consumer
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
      #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[2])
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[2])
 
     #Produce epc's INSERT_REGULAR in desp
     When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[3])
@@ -138,10 +138,10 @@ Feature: epc non posh consumer
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
      #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[4])
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[4])
 
     #Produce epc's INSERT_REGULAR in desp
     When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[5])
@@ -175,10 +175,10 @@ Feature: epc non posh consumer
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
      #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[6])
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[6])
 
     #Produce epc's INSERT_REGULAR in desp
     When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[7])
@@ -213,10 +213,10 @@ Feature: epc non posh consumer
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
      #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[9])
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[9])
 
     #Produce epc's INSERT_REGULAR in desp
     When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[10])
@@ -251,10 +251,10 @@ Feature: epc non posh consumer
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
      #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[12])
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[12])
 
     #Produce epc's INSERT_REGULAR in desp
     When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[13])
@@ -289,10 +289,10 @@ Feature: epc non posh consumer
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
      #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[15])
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[15])
 
     #Produce epc's INSERT_REGULAR in desp
     When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[16])
@@ -326,10 +326,10 @@ Feature: epc non posh consumer
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
      #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[17])
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[17])
 
     #Produce epc's INSERT_REGULAR in desp
     When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[18])
@@ -364,10 +364,10 @@ Feature: epc non posh consumer
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
      #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[20])
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[20])
 
     #Produce epc's INSERT_REGULAR in desp
     When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[21])
@@ -402,10 +402,10 @@ Feature: epc non posh consumer
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
      #Cleaning out the existing data with delete_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[23])
+    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[23])
 
     #Produce epc's INSERT_REGULAR in desp
     * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[24])
@@ -441,13 +441,13 @@ Feature: epc non posh consumer
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
      #Cleaning out the existing data with delete_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[27])
+    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[27])
 
     #Produce upsert_price_info in desp
-    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[28])
+    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[28])
 
     #Produce epc's INSERT_REGULAR in desp
     * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[29])
