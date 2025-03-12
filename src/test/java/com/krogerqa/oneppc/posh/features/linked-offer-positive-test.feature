@@ -15,7 +15,7 @@ Feature: Linked Offer (Azure) Positive test cases
       | 'LINKED_OFFER_UPSERT_DETAILS'       | '#notpresent'   | '#notpresent' | '2025022400006' |"2024-01-25"   | "2024-02-25"  | '0'           | '#notpresent' | '#notpresent'   | '10'              | '#notpresent' | 'P'            |
       | 'LINKED_OFFER_UPSERT_DETAILS'       | '#notpresent'   | '#notpresent' | '2025022400007' |"2024-01-25"   | "2026-02-25"  | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'  |
 
-    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator.feature', { data: { events: events } }).final_payloads
+    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
   #----------------------------------------------------Scenario 1----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------

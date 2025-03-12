@@ -16,7 +16,7 @@ Feature: basket service
     When def actResponse = karate.call('classpath:com/krogerqa/oneppc/basket/features/inquiry-basket-service.feature', payload)
 
     #Validate Basket Response
-    Then karate.call('basket-service.feature@validate_basket_response', {"actualResponse": actualResponse.response, "expectedResponse": expResponse})
+    Then karate.call('basket-service.feature@validate_basket_response', {"actualResponse": actResponse.response, "expectedResponse": expResponse})
 
     #Delete Created Test Data
     * def events = scenarios_array[<id>].deleteData
