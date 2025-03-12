@@ -8,15 +8,15 @@ Feature: Positive test cases for Regional Regular
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
     * table events
-      | event                               | upc             | clusterCode      | regularPrice | quantity   |  effectiveDate       | weightFlag
-      | 'REGIONAL_REGULAR'                  | '1212202400000' | '42352'          | 21.95        | 1          | '12/12/2024'         | 'Y'
-      | 'REGIONAL_REGULAR'                  | '1212202400001' | '42366'          | 2            | 2          | '12/16/2024'         | 'Y'
-      | 'REGIONAL_REGULAR'                  | '1212202400002' | '42405'          | 15.1         | 1          | '12/01/2024'         | 'Y'
-      | 'REGIONAL_REGULAR'                  | '1212202400002' | '42405'          | 17.5         | 1          | '12/04/2024'         | 'N'
-      | 'REGIONAL_REGULAR'                  | '1212202400002' | '42405'          | 18           | 1          | '12/08/2024'         | 'Y'
+      | event              | upc             | clusterCode | regularPrice | quantity | effectiveDate | weightFlag |
+      | 'REGIONAL_REGULAR' | '1212202400000' | '42352'     | 21.95        | 1        | '12/12/2024'  | 'Y'        |
+      | 'REGIONAL_REGULAR' | '1212202400001' | '42366'     | 2            | 2        | '12/16/2024'  | 'Y'        |
+      | 'REGIONAL_REGULAR' | '1212202400002' | '42405'     | 15.1         | 1        | '12/01/2024'  | 'Y'        |
+      | 'REGIONAL_REGULAR' | '1212202400002' | '42405'     | 17.5         | 1        | '12/04/2024'  | 'N'        |
+      | 'REGIONAL_REGULAR' | '1212202400002' | '42405'     | 18           | 1        | '12/08/2024'  | 'Y'        |
 
 
-    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
   #----------------------------------------------------Scenario 1----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------

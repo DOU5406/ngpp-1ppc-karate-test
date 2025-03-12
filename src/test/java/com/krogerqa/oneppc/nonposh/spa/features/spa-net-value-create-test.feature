@@ -18,7 +18,7 @@ Feature: non posh consumer
       | 'SPA_EPC_NETVALUE_CREATE'           | '014'     | '00383' | 15.00         | 1              | ''               | ''            | '2025-01-09T10:50:59.215Z'  |'#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent'
       | 'SPA_EPC_NETVALUE_CREATE'           | '014'     | '00383' | 19.00         | 1              | '0010000031970'  | '31970'       | '2025-01-09T10:50:59.215Z'  |'#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent'
 
-    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
    @smoke @regression
   Scenario: spa_net_value_create events for item on regular retail

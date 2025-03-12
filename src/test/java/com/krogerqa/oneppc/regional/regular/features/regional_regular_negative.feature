@@ -8,15 +8,15 @@ Feature: Negative test cases for Regional Regular
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
     * table events
-      | event              | upc                | clusterCode      | regularPrice | quantity   |  effectiveDate       | weightFlag
-      | 'REGIONAL_REGULAR' | '12345'            | '42352'          | 1.15         | 1          | '12/12/2024'         | 'Y'
-      | 'REGIONAL_REGULAR' | ''                 | '42352'          | 2.25         | 1          | '12/13/2024'         | 'Y'
-      | 'REGIONAL_REGULAR' | '1812202400000'    | '52'             | 21.35        | 1          | '12/14/2024'         | 'Y'
-      | 'REGIONAL_REGULAR' | '1812202400001'    | 'a'              | 21.95        | 1          | '12/15/2024'         | 'Y'
-      | 'REGIONAL_REGULAR' | '1812202400002'    | '42352'          | 0            | 1          | '12/16/2024'         | 'Y'
-      | 'REGIONAL_REGULAR' | '1812202400003'    | '42352'          | -21.95       | 1          | '12/17/2024'         | 'Y'
+      | event              | upc             | clusterCode | regularPrice | quantity | effectiveDate | weightFlag |
+      | 'REGIONAL_REGULAR' | '12345'         | '42352'     | 1.15         | 1        | '12/12/2024'  | 'Y'        |
+      | 'REGIONAL_REGULAR' | ''              | '42352'     | 2.25         | 1        | '12/13/2024'  | 'Y'        |
+      | 'REGIONAL_REGULAR' | '1812202400000' | '52'        | 21.35        | 1        | '12/14/2024'  | 'Y'        |
+      | 'REGIONAL_REGULAR' | '1812202400001' | 'a'         | 21.95        | 1        | '12/15/2024'  | 'Y'        |
+      | 'REGIONAL_REGULAR' | '1812202400002' | '42352'     | 0            | 1        | '12/16/2024'  | 'Y'        |
+      | 'REGIONAL_REGULAR' | '1812202400003' | '42352'     | -21.95       | 1        | '12/17/2024'  | 'Y'        |
 
-    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
   @regression
   Scenario: Validate Regional Regular UPC less than 13 digits goes to bad data

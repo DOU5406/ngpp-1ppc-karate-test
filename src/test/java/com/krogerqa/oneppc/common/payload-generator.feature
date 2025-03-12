@@ -1,5 +1,6 @@
 Feature: create test payloads
 
+  @test_data_generator
   Scenario: Test data generator
     # This array will store the collection of final payloads
     * def final_payloads = []
