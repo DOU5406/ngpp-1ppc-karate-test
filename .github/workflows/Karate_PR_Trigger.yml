@@ -78,7 +78,7 @@ jobs:
           echo "AZURE_TENANT_ID=$AZURE_DESP_TENANT_ID" >> src/test/resources/azure.properties
 
       - name: Cache local Maven repository
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: ~/.m2/repository
           key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
@@ -99,7 +99,7 @@ jobs:
           mvn clean test --settings settings.xml 
           -Dtest=AllAppsRunner 
           -Dkarate.env=stage 
-          "-Dkarate.options=--tags @smoke --tags ~@maintenance" 
+          "-Dkarate.options=-T 4 --tags @smoke --tags ~@maintenance" 
           -Dkarate.cassandra_username=${{ env.CASSANDRA_USERNAME_STAGE }} 
           -Dkarate.cassandra_password=${{ env.CASSANDRA_PASSWORD_STAGE }} 
           -Dkarate.msqlserver_username=${{ env.MSSQLSERVER_USERNAME_STAGE }} 

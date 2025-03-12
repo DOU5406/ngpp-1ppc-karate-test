@@ -70,7 +70,7 @@ Feature: Negative Scenarios fort Azure Pricing Service
     * def facility_id = dlt_facility_id_xref_row.facility_id
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     Given url pricing_service_host
     And header Content-Type = 'application/json'
@@ -92,10 +92,10 @@ Feature: Negative Scenarios fort Azure Pricing Service
     * def effective_date_plus_day = parser.parseDate(payloads_array[1].effDate, "MM/dd/yyyy", "yyyy-MM-dd", 1)
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', payloads_array[1])
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[1])
 
     #Get facility id
     * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
@@ -126,4 +126,4 @@ Feature: Negative Scenarios fort Azure Pricing Service
     And match response.instance == "/price"
 
     #Cleaning out the existing data with delete_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})

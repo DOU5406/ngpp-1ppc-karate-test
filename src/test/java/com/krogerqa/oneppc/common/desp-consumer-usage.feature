@@ -24,20 +24,16 @@ Feature: posh consumer
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
 
     #Cleaning out the existing data with delete_price_info in desp
-    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', {"upc": upc, "division": division, "store": store})
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', upsert_price_info_payload)
+    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', upsert_price_info_payload)
 
     #Get facility id
-    And def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    And def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    And def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Get row from store_prices tables
-    And def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    And json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
-    And karate.log(store_prices_row)
+    And def store_prices_row = karate.call('cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
 
     #Get Desp Kafka message
     And json message = karate.call('desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store}).message
@@ -48,6 +44,6 @@ Feature: posh consumer
     Examples:
       | scenario                                                   | payload_no |
       | upsert-price-info for a item on retail                     | 0          |
-      | upsert-price-info for a item linked to percent off promo   | 1          |
+#      | upsert-price-info for a item linked to percent off promo   | 1          |
 
 

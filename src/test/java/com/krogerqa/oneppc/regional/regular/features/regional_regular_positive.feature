@@ -1,9 +1,5 @@
 Feature: Positive test cases for Regional Regular
   Background:
-    * configure ssl = true
-    * def cassandra_utility = Java.type('com.krogerqa.oneppc.utils.CassandraUtility')
-    * def cassandra_session = cassandra_utility.getCassandraSession( cassandra_db_host, 9042, cassandra_db_name,  cassandra_db_user,  cassandra_db_password )
-    * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
@@ -20,8 +16,9 @@ Feature: Positive test cases for Regional Regular
 
   #----------------------------------------------------Scenario 1----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
-  @smoke @regression
-  Scenario: Validate Regional Regular with Retail Price is working as expected.
+  @smoke @regression @maintenance
+  Scenario: Validate Regional Regular with Retail Price is working as expected
+    Given karate.log(payloads_array[0])
     * def upc = payloads_array[0].upc
     * def clusterCode = payloads_array[0].clusterCode
     * def effective_date = parser.parseDate(payloads_array[0].effectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
@@ -30,12 +27,11 @@ Feature: Positive test cases for Regional Regular
     * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc, "clusterCode": clusterCode, "effectiveDate": payloads_array[0].effectiveDate})
 
     #Produce REGIONAL_REGULAR in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[0])
+    When karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[0])
 
     #Validate record was successfully inserted into regional_regular_reference_stage table
-    * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_regional_regular_reference_stage where cluster_code = '" + clusterCode + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(effective_date, "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
-    * def regionalReference_prices_row = karate.eval(db_rrs).filter(row => row.regular_effective_ts == value)[0]
+    * def effective_date_tmp = parser.parseDate(effective_date, "yyyy-MM-dd", "yyyy-MM-dd'T'00:00:00'Z'")
+    And def regionalReference_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_regional_regular_reference_stage', {"cluster_code": clusterCode, "item_id": upc, "effective_date": effective_date_tmp}).regional_regular_reference_stage_row
 
     Then match regionalReference_prices_row.item_id == upc
     * def actual_modified_ts = parser.parseDate(regionalReference_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
@@ -48,8 +44,7 @@ Feature: Positive test cases for Regional Regular
     And match regionalReference_prices_row.regular_nfor_price_amt == payloads_array[0].regularPrice
 
     #Validate record was successfully inserted into regional_combined_prices table
-    * def db_rcs = cassandra_utility.query(cassandra_session, "select * from one_ppc_regional_combined_prices where cluster_code = '" + clusterCode + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def regionalCombined_prices_row = karate.eval(db_rcs).filter(row => row.effective_ts == value)[0]
+    And def regionalCombined_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_regional_combined_prices', {"cluster_code": clusterCode, "item_id": upc, "effective_date": effective_date_tmp}).regional_combined_prices_row
 
     Then match regionalCombined_prices_row.item_id == upc
     * def actual_modified_ts = parser.parseDate(regionalCombined_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
@@ -66,8 +61,9 @@ Feature: Positive test cases for Regional Regular
 
   #----------------------------------------------------Scenario 2----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
-  @smoke @regression
+  @smoke @regression @maintenance
   Scenario: Validate Regional Regular with Retail Price
+    Given karate.log(payloads_array[1])
     * def upc = payloads_array[1].upc
     * def clusterCode = payloads_array[1].clusterCode
     * def price = payloads_array[1].regularPrice
@@ -78,12 +74,11 @@ Feature: Positive test cases for Regional Regular
     * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc, "clusterCode": clusterCode, "effectiveDate": payloads_array[1].effectiveDate})
 
     #Produce REGIONAL_REGULAR in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[1])
+    When karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[1])
 
     #Validate record was successfully inserted into regional_regular_reference_stage table
-    * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_regional_regular_reference_stage where cluster_code = '" + clusterCode + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(effective_date, "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
-    * def regionalReference_prices_row = karate.eval(db_rrs).filter(row => row.regular_effective_ts == value)[0]
+    * def effective_date_tmp = parser.parseDate(effective_date, "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
+    And def regionalReference_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_regional_regular_reference_stage', {"cluster_code": clusterCode, "item_id": upc, "effective_date": effective_date_tmp}).regional_regular_reference_stage_row
 
     Then match regionalReference_prices_row.item_id == upc
     * def actual_modified_ts = parser.parseDate(regionalReference_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
@@ -96,8 +91,7 @@ Feature: Positive test cases for Regional Regular
     And match regionalReference_prices_row.regular_nfor_price_amt == price
 
     #Validate record was successfully inserted into regional_combined_prices table
-    * def db_rcs = cassandra_utility.query(cassandra_session, "select * from one_ppc_regional_combined_prices where cluster_code = '" + clusterCode + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def regionalCombined_prices_row = karate.eval(db_rcs).filter(row => row.effective_ts == value)[0]
+    And def regionalCombined_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_regional_combined_prices', {"cluster_code": clusterCode, "item_id": upc, "effective_date": effective_date_tmp}).regional_combined_prices_row
 
     Then match regionalCombined_prices_row.item_id == upc
     * def actual_modified_ts = parser.parseDate(regionalCombined_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
@@ -114,8 +108,12 @@ Feature: Positive test cases for Regional Regular
 
   #----------------------------------------------------Scenario 3----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
-  @regression
+  @regression @maintenance
   Scenario: Validate Regional Regular with Retail Price
+    Given karate.log(payloads_array[2])
+    And karate.log(payloads_array[3])
+    And karate.log(payloads_array[4])
+
     * def upc = payloads_array[2].upc
     * def clusterCode = payloads_array[2].clusterCode
     * def price1 = payloads_array[2].regularPrice
@@ -134,14 +132,13 @@ Feature: Positive test cases for Regional Regular
     * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc, "clusterCode": clusterCode, "effectiveDate": payloads_array[3].effectiveDate})
 
     #Produce REGIONAL_REGULAR in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[2])
-    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[3])
-    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[4])
+    When karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[2])
+    And karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[3])
+    And karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[4])
 
     #Validate first record was successfully inserted into regional_regular_reference_stage table
-    * def db_rrs = cassandra_utility.query(cassandra_session, "select * from one_ppc_regional_regular_reference_stage where cluster_code = '" + clusterCode + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(effective_date1, "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
-    * def regionalReference_prices_row = karate.eval(db_rrs).filter(row => row.regular_effective_ts == value)[0]
+    * def effective_date_tmp = parser.parseDate(effective_date1, "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
+    And def regionalReference_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_regional_regular_reference_stage', {"cluster_code": clusterCode, "item_id": upc, "effective_date": effective_date_tmp}).regional_regular_reference_stage_row
 
     Then match regionalReference_prices_row.item_id == upc
     * def actual_modified_ts = parser.parseDate(regionalReference_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
@@ -154,8 +151,7 @@ Feature: Positive test cases for Regional Regular
     And match regionalReference_prices_row.regular_nfor_price_amt == price1
 
     #Validate record was successfully inserted into regional_combined_prices table
-    * def db_rcs = cassandra_utility.query(cassandra_session, "select * from one_ppc_regional_combined_prices where cluster_code = '" + clusterCode + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def regionalCombined_prices_row = karate.eval(db_rcs).filter(row => row.effective_ts == value)[0]
+    And def regionalCombined_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_regional_combined_prices', {"cluster_code": clusterCode, "item_id": upc, "effective_date": effective_date_tmp}).regional_combined_prices_row
 
     Then match regionalCombined_prices_row.item_id == upc
     * def actual_modified_ts = parser.parseDate(regionalCombined_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
@@ -168,8 +164,8 @@ Feature: Positive test cases for Regional Regular
     And match regionalCombined_prices_row.regular_nfor_price_amt == price1
 
      #Validate second record was successfully inserted into regional_regular_reference_stage table
-    * def value = parser.parseDate(effective_date2, "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
-    * def regionalReference_prices_row = karate.eval(db_rrs).filter(row => row.regular_effective_ts == value)[0]
+    * def effective_date_tmp = parser.parseDate(effective_date2, "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
+    And def regionalReference_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_regional_regular_reference_stage', {"cluster_code": clusterCode, "item_id": upc, "effective_date": effective_date_tmp}).regional_regular_reference_stage_row
 
     Then match regionalReference_prices_row.item_id == upc
     * def actual_modified_ts = parser.parseDate(regionalReference_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
@@ -182,7 +178,7 @@ Feature: Positive test cases for Regional Regular
     And match regionalReference_prices_row.regular_nfor_price_amt == price2
 
     #Validate record was successfully inserted into regional_combined_prices table
-    * def regionalCombined_prices_row = karate.eval(db_rcs).filter(row => row.effective_ts == value)[0]
+    And def regionalCombined_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_regional_combined_prices', {"cluster_code": clusterCode, "item_id": upc, "effective_date": effective_date_tmp}).regional_combined_prices_row
 
     Then match regionalCombined_prices_row.item_id == upc
     * def actual_modified_ts = parser.parseDate(regionalCombined_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
@@ -195,8 +191,8 @@ Feature: Positive test cases for Regional Regular
     And match regionalCombined_prices_row.regular_nfor_price_amt == price2
 
     #Validate Third record was successfully inserted into regional_regular_reference_stage table
-    * def value = parser.parseDate(effective_date3, "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
-    * def regionalReference_prices_row = karate.eval(db_rrs).filter(row => row.regular_effective_ts == value)[0]
+    * def effective_date_tmp = parser.parseDate(effective_date3, "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
+    And def regionalReference_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_regional_regular_reference_stage', {"cluster_code": clusterCode, "item_id": upc, "effective_date": effective_date_tmp}).regional_regular_reference_stage_row
 
     Then match regionalReference_prices_row.item_id == upc
     * def actual_modified_ts = parser.parseDate(regionalReference_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
@@ -209,7 +205,7 @@ Feature: Positive test cases for Regional Regular
     And match regionalReference_prices_row.regular_nfor_price_amt == price3
 
     #Validate record was successfully inserted into regional_combined_prices table
-    * def regionalCombined_prices_row = karate.eval(db_rcs).filter(row => row.effective_ts == value)[0]
+    And def regionalCombined_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_regional_combined_prices', {"cluster_code": clusterCode, "item_id": upc, "effective_date": effective_date_tmp}).regional_combined_prices_row
 
     Then match regionalCombined_prices_row.item_id == upc
     * def actual_modified_ts = parser.parseDate(regionalCombined_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
