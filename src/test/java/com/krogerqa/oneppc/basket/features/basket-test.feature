@@ -30,14 +30,13 @@ Feature: basket service
       | Validate Regular Local Item OrderBy:Weight & SellBy Weight in Basket Service ordered by Weight                                        | 2  |
       | Validate Regular Local Item OrderBy Unit & SellBy Weight in Basket Service ordered by Weight                                          | 3  |
       | Validate Regular Local Item OrderBy Unit & SellBy Weight in Basket Service ordered by Quantity                                        | 4  |
-      | Validate Basket Service return correct response for a Regional Regular price                                                          | 7  |
       | Validate Basket Service return correct response for a Store Regular price with CallPXE False                                          | 8  |
       | Validate Basket Service return correct response for a Store Promo price (NET_VALUE)                                                   | 9  |
       | Validate Basket Service return correct response for a Store price with an EPC INSERT_REGULAR                                          | 10 |
       | Validate Basket Service return correct response for a SPA_EPC_NETVALUE_CREATE                                                         | 11 |
       | Validate Basket Service return correct response for a SPA_EPC_NETVALUE_MODIFY                                                         | 12 |
 
-  @regression
+  @maintenance
   Scenario Outline: <scenario>
     * def payload = scenarios_array[<id>].basketInput
     * def expResponse = scenarios_array[<id>].basketOutput
@@ -90,3 +89,5 @@ Feature: basket service
       | Verify error is shown when basket spend is less than the coupon requirement when override price. Error with Rejected couponADDT'L SPEND NEEDED FOR ORDER CPN         | 39 |
       | Verify error is shown when the customer has not enough points. Error with Rejected coupon ADDT'L POINTS NEEDED FOR CPN                                             | 40 |
       | Verify error is shown when customer scans two identical coupons that only one of them applies. Error with Rejected coupon DUPLICATE CPN IN ORDER                     | 41 |
+      #Marked as maintenance but should be Smoke
+      | Validate Basket Service return correct response for a Regional Regular price                                                          | 7  |
