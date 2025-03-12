@@ -1,6 +1,5 @@
 Feature: basket service
   Background:
-    * configure ssl = true
     * def scenarios_array = read('classpath:com/krogerqa/oneppc/data/basket_service_testcases.json')
 
   @smoke @regression
@@ -14,7 +13,7 @@ Feature: basket service
     Given karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@basket_test_data_generator', events)
 
     #Basket Service Call
-    When def actResponse =  karate.call('classpath:com/krogerqa/oneppc/basket/features/inquiry-basket-service.feature', payload)
+    When karate.call('classpath:com/krogerqa/oneppc/basket/features/inquiry-basket-service.feature', payload)
 
     #Validate Basket Response
     Then karate.call('basket-service.feature@validate_basket_response', {"actualResponse": actResponse.response, "expectedResponse": expResponse})
@@ -47,7 +46,7 @@ Feature: basket service
     Given karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@basket_test_data_generator', events)
 
     #Basket Service Call
-    When def actResponse =  karate.call('classpath:com/krogerqa/oneppc/basket/features/inquiry-basket-service.feature', payload)
+    When karate.call('classpath:com/krogerqa/oneppc/basket/features/inquiry-basket-service.feature', payload)
 
     #Validate Basket Response
     Then karate.call('basket-service.feature@validate_basket_response', {"actualResponse": actResponse.response, "expectedResponse": expResponse})
