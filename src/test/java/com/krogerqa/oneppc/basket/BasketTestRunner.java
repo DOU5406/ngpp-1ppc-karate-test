@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class BasketTestRunner extends BaseTestRunner {
-    public static int threadCount = 1; // 0/1 - Sequential Execution
+    public static int threadCount = 4; // 0/1 - Sequential Execution
 
     @Test
     public void runFeatures() {
@@ -16,7 +16,7 @@ public class BasketTestRunner extends BaseTestRunner {
                 .outputJunitXml(true)
                 .outputHtmlReport(false)
                 .outputCucumberJson(true)
-                .tags("@smoke", "~@maintenance")
+                .tags("@regression", "~@maintenance")
                 .parallel(threadCount);
         assertEquals(0, results.getFailCount(), results.getErrorMessages());
     }

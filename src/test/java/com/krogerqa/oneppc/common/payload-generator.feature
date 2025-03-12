@@ -143,25 +143,25 @@ Feature: create test payloads
       for (const event of array){
           if (event.eventHeader !== undefined){
             if ( event.eventHeader.type == 'UPSERT_PRICE_INFO'){
-              karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info.feature', event)
+              karate.call('classpath:com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', event)
             }
             else if (event.eventHeader.type == 'DELETE_PRICE_INFO' ){
-              karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info.feature', event)
+              karate.call('classpath:com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', event)
             }
             else if (event.eventHeader.type == 'REGIONAL_REGULAR_UPDATE'){
-              karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', event)
+              karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', event)
             }
             else if (event.eventHeader.type == 'REGIONAL_REGULAR_DELETE'){
-              karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', event)
+              karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', event)
             }
           }
           else if (event.type !== undefined){
             if (event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY'){
-            karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', event)
+            karate.call('classpath:com/krogerqa/oneppc/nonposh/spa/features/spa.feature', event)
             }
           }
           else if (event.hasOwnProperty('emergencyPriceChanges')){
-            karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', event)
+            karate.call('classpath:com/krogerqa/oneppc/nonposh/epc/features/epc.feature', event)
           }
           else{
             karate.log('Event is unknown');
