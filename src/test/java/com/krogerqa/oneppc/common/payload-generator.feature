@@ -1,5 +1,6 @@
 Feature: create test payloads
 
+  @test_data_generator
   Scenario: Test data generator
     # This array will store the collection of final payloads
     * def final_payloads = []
@@ -136,3 +137,42 @@ Feature: create test payloads
 
     # call the merge function to produce the new payloads from the sample payloads
     * karate.forEach(events, merge_payloads)
+
+
+    @basket_test_data_generator
+    Scenario: Basket Test data generator
+    #Iterate the events array to call the appropriate endpoint producer
+    * def create_data =
+      """
+      function(array) {
+      for (const event of array){
+          if (event.eventHeader !== undefined){
+            if ( event.eventHeader.type == 'UPSERT_PRICE_INFO'){
+              karate.call('classpath:com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', event)
+            }
+            else if (event.eventHeader.type == 'DELETE_PRICE_INFO' ){
+              karate.call('classpath:com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', event)
+            }
+            else if (event.eventHeader.type == 'REGIONAL_REGULAR_UPDATE'){
+              karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', event)
+            }
+            else if (event.eventHeader.type == 'REGIONAL_REGULAR_DELETE'){
+              karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', event)
+            }
+          }
+          else if (event.type !== undefined){
+            if (event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY'){
+            karate.call('classpath:com/krogerqa/oneppc/nonposh/spa/features/spa.feature', event)
+            }
+          }
+          else if (event.hasOwnProperty('emergencyPriceChanges')){
+            karate.call('classpath:com/krogerqa/oneppc/nonposh/epc/features/epc.feature', event)
+          }
+          else{
+            karate.log('Event is unknown');
+          }
+        }
+      }
+      """
+    # call the create_data with the events array to Create/Delete the Basket Test Data
+    And def create = create_data(events)
