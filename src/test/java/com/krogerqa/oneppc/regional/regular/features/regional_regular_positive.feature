@@ -12,7 +12,7 @@ Feature: Positive test cases for Regional Regular
       | 'REGIONAL_REGULAR' | '1212202400002' | '42405'     | 18           | 1        | '12/08/2024'  | 'Y'        |
 
 
-    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
   #----------------------------------------------------Scenario 1----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------

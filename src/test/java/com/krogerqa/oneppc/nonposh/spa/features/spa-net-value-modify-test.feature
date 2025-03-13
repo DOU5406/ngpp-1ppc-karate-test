@@ -12,7 +12,7 @@ Feature: non posh consumer
       | 'UPSERT_PRICE_INFO'       | '014'    | '00383' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '2025-01-09T10:50:59.215Z' | 12.10         | 1             | 11.50             | '01/14/2025'  |
       | 'SPA_EPC_NETVALUE_MODIFY' | '014'    | '00383' | 9.99          | 1             | '0010000016102' | '16102'       | '2025-01-14T09:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
 
-    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
   @smoke @regression
   Scenario: spa_net_value_modify events for item on regular retail when prices does not exists

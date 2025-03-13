@@ -13,7 +13,7 @@ Feature: Cassandra database utility
 
   @delete_store_prices
   Scenario: delete record from one_ppc_store_prices table
-    # delete record from one_ppc_store_prices table with division and store
+    # delete record from one_ppc_store_prices table with facility_id and item_id
     Given cassandra_utility.query(cassandra_session, "delete from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + item_id + "';")
 
   @select_store_prices_w_epc_event

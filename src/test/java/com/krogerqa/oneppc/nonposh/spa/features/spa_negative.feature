@@ -261,7 +261,7 @@ Feature: non posh consumer
     #Produce SPA_EPC_NETVALUE_CREATE
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[5])
 
-    #Validate EPC Bad DAta record in table
+    #Validate EPC Bad Data record in table
     And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc

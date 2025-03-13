@@ -26,7 +26,7 @@ Feature: Negative test cases for EPC
       | 'INSERT_LINKED_OFFER'               | '#notpresent'   | '014'         | '00406'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '2024110500007'  | '0010000028250' | '#notpresent'   | '#notpresent'  | '#notpresent'              |
       | 'DELETE_PROMO'                      | '#notpresent'   | '014'         | 'null'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '2024110500007'  | '00100000'      | '#notpresent'   | '#notpresent'  | '#notpresent'              |
 
-    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
   @regression
   Scenario: Validate 'INSERT_PERCENTOFF_BY_LINKED_OFFER' is not applied if 'INSERT_LINKED_OFFER' event not sent first

@@ -19,7 +19,7 @@
         <mssql-jdbc.version>11.2.0.jre11</mssql-jdbc.version>
         <msal4j.version>1.14.3</msal4j.version>
         <kafka.version>2024.4.1</kafka.version>
-        <storeprice.version>1.0.0</storeprice.version>
+        <storeprice.version>1.1.0</storeprice.version>
     </properties>
 
     <dependencies>
