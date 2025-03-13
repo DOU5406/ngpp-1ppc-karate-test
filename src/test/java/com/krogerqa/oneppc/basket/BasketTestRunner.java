@@ -16,7 +16,7 @@ public class BasketTestRunner extends BaseTestRunner {
                 .outputJunitXml(true)
                 .outputHtmlReport(false)
                 .outputCucumberJson(true)
-                .tags("@regression", "~@maintenance")
+                .tags("@smoke", "~@maintenance")
                 .parallel(threadCount);
         assertEquals(0, results.getFailCount(), results.getErrorMessages());
     }
