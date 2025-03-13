@@ -4,9 +4,9 @@ Feature: inquiry call
     * configure ssl = true
     * url 'https://api-ce.kroger.com/v1/connect/oauth2/token'
     * form field grant_type = 'client_credentials'
-    * form field client_id = '1ppcbasketservice-59ed499993c5fc80462f1852f33957344345508767992131183'
-    * form field client_secret = 'CerSXJPOs0UwuYGG5WtyLd30wOkjZ0nDR3RWmRvL'
-    * form field scope = 'urn:com:kroger:loyalty:basket:price:read'
+    * form field client_id = karate.properties['karate.basket_clientId']
+    * form field client_secret = karate.properties['karate.basket_clientSecret']
+    * form field scope = karate.properties['karate.basket_scope']
     * method Post
     * def accessToken = response.access_token
 

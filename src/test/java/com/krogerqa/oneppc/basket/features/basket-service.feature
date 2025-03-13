@@ -20,5 +20,5 @@ Feature: Basket Service consumer
     Then match actualBasketResponse.orderCoupons contains orderCoupons
     * def promoCodes = expectedBasketResponse.promoCodes != null ? expectedBasketResponse.promoCodes : '#notpresent'
     Then match actualBasketResponse.promoCodes contains promoCodes
-
-
+    * def rejectedCpns = expectedBasketResponse.rejectedCoupons != null ? expectedBasketResponse.rejectedCoupons : '#notpresent'
+    Then match actualBasketResponse.rejectedCoupons contains rejectedCpns
