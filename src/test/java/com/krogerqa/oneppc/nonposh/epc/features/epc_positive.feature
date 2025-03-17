@@ -38,12 +38,13 @@ Feature: Positive test cases for EPC
     * def division = payloads_array[0].division
     * def store = payloads_array[0].store
     * def effective_date = parser.parseDate(payloads_array[0].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def type = payloads_array[1].emergencyPriceChanges[0].eventType
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[0])
+    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[0])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -52,7 +53,7 @@ Feature: Positive test cases for EPC
     And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
 
     #Produce epc's INSERT_REGULAR in desp
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[1])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[1])
 
     #Validate store_prices record in table
     * def effective_date_tmp = parser.parseDate(payloads_array[0].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
@@ -89,6 +90,12 @@ Feature: Positive test cases for EPC
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.event_type_cd == payloads_array[1].emergencyPriceChanges[0].eventType
 
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
@@ -96,6 +103,7 @@ Feature: Positive test cases for EPC
   Scenario: Validate event type "INSERT_PROMO" is working as expected
     Given karate.log(payloads_array[2])
     And karate.log(payloads_array[3])
+    * def type = payloads_array[3].emergencyPriceChanges[0].eventType
 
     * def upc = '2024103100001'
     * def division = payloads_array[2].division
@@ -108,7 +116,7 @@ Feature: Positive test cases for EPC
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[2])
+    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[2])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -117,7 +125,7 @@ Feature: Positive test cases for EPC
     And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
 
     #Produce epc's INSERT_PROMO in desp
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[3])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[3])
 
     #Validate store_prices record in table
     * def effective_date_tmp = parser.parseDate(payloads_array[2].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
@@ -157,6 +165,12 @@ Feature: Positive test cases for EPC
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.event_type_cd == payloads_array[3].emergencyPriceChanges[0].eventType
 
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
@@ -164,7 +178,7 @@ Feature: Positive test cases for EPC
   Scenario: Validate event type "INSERT_LINKED_OFFER" is working as expected
     Given karate.log(payloads_array[4])
     And karate.log(payloads_array[5])
-    And karate.log(payloads_array[6])
+    * def type = payloads_array[5].emergencyPriceChanges[0].eventType
 
     * def upc = '2024103100002'
     * def linked_offer_cd = payloads_array[5].emergencyPriceChanges[0].linkedOffer
@@ -185,7 +199,7 @@ Feature: Positive test cases for EPC
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[4])
+    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[4])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -194,7 +208,7 @@ Feature: Positive test cases for EPC
     And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
 
     #Produce epc's INSERT_LINKED_OFFER in desp
-    When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[5])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[5])
 
     #Validate store_prices record in table
     * def effective_date_tmp = parser.parseDate(payloads_array[4].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
@@ -234,6 +248,12 @@ Feature: Positive test cases for EPC
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.event_type_cd == payloads_array[5].emergencyPriceChanges[0].eventType
 
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
@@ -242,6 +262,7 @@ Feature: Positive test cases for EPC
     Given karate.log(payloads_array[6])
     And karate.log(payloads_array[7])
     And karate.log(payloads_array[8])
+    * def type = payloads_array[8].emergencyPriceChanges[0].eventType
 
     * def upc = '2024103100003'
     * def division = payloads_array[6].division
@@ -260,7 +281,7 @@ Feature: Positive test cases for EPC
     * def lo_reduced_qty = linked_offer_details_lkp_row.reduced_qty_cnt
 
     #Cleaning out the existing data with delete_price_info in desp
-    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
     When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[6])
@@ -272,13 +293,13 @@ Feature: Positive test cases for EPC
     And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
 
     #Produce epc's INSERT_LINKED_OFFER in desp
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[7])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[7])
 
     #Validate epc applied
     And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_epc_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
 
     #Produce epc's INSERT_CENTSOFF_BY_LINKED_OFFER in desp
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[8])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[8])
 
     #Validate store_prices record in table
     * def effective_date_tmp = parser.parseDate(payloads_array[6].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
@@ -319,6 +340,12 @@ Feature: Positive test cases for EPC
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.event_type_cd == payloads_array[8].emergencyPriceChanges[0].eventType
 
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
@@ -327,6 +354,7 @@ Feature: Positive test cases for EPC
     Given karate.log(payloads_array[9])
     And karate.log(payloads_array[10])
     And karate.log(payloads_array[11])
+    * def type = payloads_array[11].emergencyPriceChanges[0].eventType
 
     * def upc = '2024103100004'
     * def division = payloads_array[9].division
@@ -339,17 +367,17 @@ Feature: Positive test cases for EPC
 
     #Get linked offer from 'local_price_linked_offer_details_lkp' table
     * def linked_offer_cd_13_digits = '00100000' + linked_offer_cd
-    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd_13_digits}).linked_offer_details_lkp_row
+    When def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd_13_digits}).linked_offer_details_lkp_row
 
     * def lo_expiration_date = parser.parseDate(linked_offer_details_lkp_row.expiration_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
     * def coupon_type_cd = linked_offer_details_lkp_row.coupon_type_cd
     * def lo_reduced_qty = linked_offer_details_lkp_row.reduced_qty_cnt
 
     #Cleaning out the existing data with delete_price_info in desp
-    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[9])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[9])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -358,13 +386,13 @@ Feature: Positive test cases for EPC
     And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
 
     #Produce epc's INSERT_LINKED_OFFER in desp
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[10])
+    And  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[10])
 
     #Validate epc applied
     And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_epc_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
 
     #Produce epc's INSERT_PERCENTOFF_BY_LINKED_OFFER in desp
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[11])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[11])
 
     #Validate store_prices record in table
     * def effective_date_tmp = parser.parseDate(payloads_array[9].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
@@ -404,6 +432,12 @@ Feature: Positive test cases for EPC
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.event_type_cd == payloads_array[11].emergencyPriceChanges[0].eventType
 
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
@@ -412,6 +446,7 @@ Feature: Positive test cases for EPC
     Given karate.log(payloads_array[12])
     And karate.log(payloads_array[13])
     And karate.log(payloads_array[14])
+    * def type = payloads_array[14].emergencyPriceChanges[0].eventType
 
     * def upc = '2024103100005'
     * def division = payloads_array[12].division
@@ -435,7 +470,7 @@ Feature: Positive test cases for EPC
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[12])
+    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[12])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -444,13 +479,13 @@ Feature: Positive test cases for EPC
     And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
 
     #Produce epc's INSERT_LINKED_OFFER in desp
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[13])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[13])
 
     #Validate epc applied
     And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_epc_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
 
     #Produce epc's INSERT_REGULAR_BY_LINKED_OFFER in desp
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[14])
+    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[14])
 
     #Validate store_prices record in table
     * def effective_date_tmp = parser.parseDate(payloads_array[12].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
@@ -490,6 +525,12 @@ Feature: Positive test cases for EPC
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.event_type_cd == payloads_array[14].emergencyPriceChanges[0].eventType
 
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
@@ -498,6 +539,7 @@ Feature: Positive test cases for EPC
     Given karate.log(payloads_array[15])
     And karate.log(payloads_array[16])
     And karate.log(payloads_array[17])
+    * def type = payloads_array[17].emergencyPriceChanges[0].eventType
 
     * def upc = '2024103100006'
     * def division = payloads_array[15].division
@@ -507,7 +549,7 @@ Feature: Positive test cases for EPC
     * def payload_regular_nfor = payloads_array[17].emergencyPriceChanges[0].regularNFor
 
     #Cleaning out the existing data with delete_price_info in desp
-    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
     When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[15])
@@ -519,13 +561,13 @@ Feature: Positive test cases for EPC
     And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
 
     #Produce EPC's INSERT_LINKED_OFFER in desp
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[16])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[16])
 
     #Validate epc applied
     And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_epc_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
 
     #Produce EPC's INSERT_REGULAR_WITH_PROMO_DELETE in desp
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[17])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[17])
 
     #Validate store_prices record in table
     * def effective_date_tmp = parser.parseDate(payloads_array[15].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
@@ -564,6 +606,12 @@ Feature: Positive test cases for EPC
     And match store_prices_row.epc_type_txt == "null"
     And match store_prices_row.event_type_cd == payloads_array[17].emergencyPriceChanges[0].eventType
 
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
@@ -572,6 +620,7 @@ Feature: Positive test cases for EPC
     Given karate.log(payloads_array[18])
     And karate.log(payloads_array[19])
     And karate.log(payloads_array[20])
+    * def type = payloads_array[20].emergencyPriceChanges[0].eventType
 
     * def upc = '2024103100007'
     * def division = payloads_array[18].division
@@ -583,7 +632,7 @@ Feature: Positive test cases for EPC
     * def linked_offer_cd = payloads_array[20].emergencyPriceChanges[0].linkedOffer
 
     #Cleaning out the existing data with delete_price_info in desp
-    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
     When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[18])
@@ -595,13 +644,13 @@ Feature: Positive test cases for EPC
     And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
 
     #Produce epc's INSERT_LINKED_OFFER in desp
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[19])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[19])
 
     #Validate epc applied
     And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_epc_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
 
     #Produce epc's DELETE_PROMO in desp
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[20])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[20])
 
     #Validate store_prices record in table
     * def effective_date_tmp = parser.parseDate(payloads_array[18].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
@@ -639,6 +688,12 @@ Feature: Positive test cases for EPC
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == "null"
     And match store_prices_row.event_type_cd == payloads_array[20].emergencyPriceChanges[0].eventType
+
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})

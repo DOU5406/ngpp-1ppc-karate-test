@@ -1,9 +1,5 @@
 Feature: epc non posh consumer
   Background:
-    * configure ssl = true
-    * def cassandra_utility = Java.type('com.krogerqa.oneppc.utils.CassandraUtility')
-    * def cassandra_session = cassandra_utility.getCassandraSession( cassandra_db_host, 9042, cassandra_db_name,  cassandra_db_user,  cassandra_db_password )
-    * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
@@ -34,11 +30,11 @@ Feature: epc non posh consumer
       | 'INSERT_LINKED_OFFER'               | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400006'  | '14899'         | '#notpresent'   | '#notpresent'  | '2025-02-17T11:53:39.215Z' |
 
       | 'UPSERT_PRICE_INFO'                 | '1702202400007' | '014'         | '00383'       | 24           | 1             | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '0.0'             | null          | 'T'           | 0             | null          | null          | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '02/15/2025'  | '#notpresent'    | '#notpresent'   | '#notpresent'   | '#notpresent'  | '#notpresent'              |
-      | 'INSERT_LINKED_OFFER'               | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400007'  | '16899'         | '#notpresent'   | '#notpresent'  | '2025-02-17T11:53:39.215Z' |
-      | 'DELETE_PROMO'                      | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400007'  | '16899'         | '#notpresent'   | '#notpresent'  | '#notpresent'              |
+      | 'INSERT_LINKED_OFFER'               | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400007'  | '16901'         | '#notpresent'   | '#notpresent'  | '2025-02-17T11:53:39.215Z' |
+      | 'DELETE_PROMO'                      | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400007'  | '16901'         | '#notpresent'   | '#notpresent'  | '#notpresent'              |
 
       | 'UPSERT_PRICE_INFO'                 | '1702202400008' | '014'         | '00383'       | 24           | 1             | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '0.0'             | null          | 'T'           | 0             | null          | null          | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '02/15/2025'  | '#notpresent'    | '#notpresent'   | '#notpresent'   | '#notpresent'  | '#notpresent'              |
-      | 'INSERT_LINKED_OFFER'               | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400008'  | '16899'         | '#notpresent'   | '#notpresent'  | '2025-02-17T11:53:39.215Z' |
+      | 'INSERT_LINKED_OFFER'               | '#notpresent'   | '014'         | '00383'       | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400008'  | '16902'         | '#notpresent'   | '#notpresent'  | '2025-02-17T11:53:39.215Z' |
       | 'INSERT_REGULAR_WITH_PROMO_DELETE'  | '#notpresent'   | '014'         | '00383'       | 10.99        | 1             | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent' | '1702202400008'  | '#notpresent'   | '#notpresent'   | '#notpresent'  | '2025-02-18T11:53:39.215Z' |
 
       | 'UPSERT_PRICE_INFO'                 | '1702202400009' | '014'         | '00383'       |  10.99       | 1             |  '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent'   |  10.50            | null          | 'T'           | 0             | null          | null          | 1             | '#notpresent' | '02/13/2025'       | '05/13/2027'         | '01/13/2025'  | '#notpresent'    | '#notpresent'   | '#notpresent'   | '#notpresent'  | '#notpresent'              |
@@ -51,420 +47,467 @@ Feature: epc non posh consumer
       | 'INSERT_PROMO'                      | '#notpresent'   | '014'         | '00383'       |'#notpresent' |'#notpresent'  |  17.15         | 1             | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '2025-11-11'         | '#notpresent' | '1702202400010'  | '24198'         | '#notpresent'   | '#notpresent'  | '2025-02-27T09:50:59.215Z' |
 
 
-  * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+  * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
+
   @regression
   Scenario: Validate streaming for "INSERT_REGULAR" after a Regular Retail Upsert
-
     * def upsert_price_info_payload = payloads_array[0]
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
+    * def type = payloads_array[1].emergencyPriceChanges[0].eventType
+
+    Given karate.log(upsert_price_info_payload)
+    And karate.log(payloads_array[1])
 
      #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[0])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[0])
+
+    #Get facility id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Validate upsert applied
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
 
     #Produce epc's INSERT_REGULAR in desp
     When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[1])
-    * def type = payloads_array[1].emergencyPriceChanges[0].eventType
-
-    #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
 
     #Get row from store_prices tables
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
-    And karate.log(store_prices_row)
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_REGULAR"}).store_prices_row
 
     #Get Desp Kafka message
-    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message',  {arg: [upc, division, store, type]}).message
 
     #Validate DESP Kafka nmessage
     Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
   @regression
   Scenario: Validate streaming for "INSERT_REGULAR" after a Promo Upsert
-
     * def upsert_price_info_payload = payloads_array[2]
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
+    * def type = payloads_array[3].emergencyPriceChanges[0].eventType
+
+    Given karate.log(upsert_price_info_payload)
+    And karate.log(payloads_array[3])
 
      #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[2])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[2])
+
+    #Get facility id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Validate upsert applied
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
 
     #Produce epc's INSERT_REGULAR in desp
     When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[3])
-    * def type = payloads_array[3].emergencyPriceChanges[0].eventType
-
-    #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
 
     #Get row from store_prices tables
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
-    * karate.log(store_prices_row)
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_REGULAR"}).store_prices_row
 
     #Get Desp Kafka message
-    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message',  {arg: [upc, division, store, type]}).message
 
     #Validate DESP Kafka nmessage
     Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
   @regression
   Scenario: Validate streaming for "INSERT_PROMO" after a Promo Upsert
-
     * def upsert_price_info_payload = payloads_array[4]
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
+    * def type = payloads_array[5].emergencyPriceChanges[0].eventType
+
+    Given karate.log(upsert_price_info_payload)
+    And karate.log(payloads_array[4])
 
      #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[4])
-
-    #Produce epc's INSERT_REGULAR in desp
-    When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[5])
-    * def type = payloads_array[5].emergencyPriceChanges[0].eventType
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[4])
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Validate upsert applied
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
+
+    #Produce epc's INSERT_PROMO in desp
+    When karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[5])
 
     #Get row from store_prices tables
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
-    And karate.log(store_prices_row)
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_PROMO"}).store_prices_row
 
     #Get Desp Kafka message
-    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message',  {arg: [upc, division, store, type]}).message
 
     #Validate DESP Kafka nmessage
     Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
   @regression
   Scenario: Validate streaming for "INSERT_CENTSOFF_BY_LINKED_OFFER" after an INSERT_LINKED_OFFER for an Item
-
     * def upsert_price_info_payload = payloads_array[6]
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
+    * def type = payloads_array[8].emergencyPriceChanges[0].eventType
+
+    Given karate.log(upsert_price_info_payload)
+    And karate.log(payloads_array[7])
+    And karate.log(payloads_array[8])
 
      #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[6])
-
-    #Produce epc's INSERT_REGULAR in desp
-    When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[7])
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[8])
-    * def type = payloads_array[8].emergencyPriceChanges[0].eventType
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[6])
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Validate upsert applied
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
+
+    #Produce epc's INSERT_REGULAR in desp
+    When karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[7])
+
+    #Validate epc applied
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
+
+    #Produce epc's INSERT_CENTSOFF_BY_LINKED_OFFER in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[8])
 
     #Get row from store_prices tables
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
-    And karate.log(store_prices_row)
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_CENTSOFF_BY_LINKED_OFFER"}).store_prices_row
 
     #Get Desp Kafka message
-    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message',  {arg: [upc, division, store, type]}).message
 
     #Validate DESP Kafka nmessage
     Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
   @regression
   Scenario: Validate streaming for "INSERT_PERCENTOFF_BY_LINKED_OFFER" after an INSERT_LINKED_OFFER for an Item
-
     * def upsert_price_info_payload = payloads_array[9]
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
+    * def type = payloads_array[11].emergencyPriceChanges[0].eventType
+
+    Given karate.log(upsert_price_info_payload)
+    And karate.log(payloads_array[10])
+    And karate.log(payloads_array[11])
 
      #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[9])
-
-    #Produce epc's INSERT_REGULAR in desp
-    When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[10])
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[11])
-    * def type = payloads_array[11].emergencyPriceChanges[0].eventType
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[9])
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Validate upsert applied
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
+
+    #Produce epc's INSERT_REGULAR in desp
+    When karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[10])
+
+    #Validate epc applied
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
+
+    #Produce epc's INSERT_PERCENTOFF_BY_LINKED_OFFER in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[11])
 
     #Get row from store_prices tables
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
-    And karate.log(store_prices_row)
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_PERCENTOFF_BY_LINKED_OFFER"}).store_prices_row
 
     #Get Desp Kafka message
-    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message',  {arg: [upc, division, store, type]}).message
 
     #Validate DESP Kafka nmessage
     Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
   @regression
   Scenario: Validate streaming for "INSERT_REGULAR_BY_LINKED_OFFER" after an INSERT_LINKED_OFFER for an Item
-
     * def upsert_price_info_payload = payloads_array[12]
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
+    * def type = payloads_array[14].emergencyPriceChanges[0].eventType
+
+    Given karate.log(upsert_price_info_payload)
+    And karate.log(payloads_array[13])
+    And karate.log(payloads_array[14])
 
      #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[12])
-
-    #Produce epc's INSERT_REGULAR in desp
-    When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[13])
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[14])
-    * def type = payloads_array[14].emergencyPriceChanges[0].eventType
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[12])
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Validate upsert applied
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
+
+    #Produce epc's INSERT_LINKED_OFFER in desp
+    When karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[13])
+
+    #Validate epc applied
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_LINKED_OFFER"}).store_prices_row
+
+    #Produce epc's INSERT_REGULAR_BY_LINKED_OFFER in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[14])
 
     #Get row from store_prices tables
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
-    And karate.log(store_prices_row)
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_REGULAR_BY_LINKED_OFFER"}).store_prices_row
 
     #Get Desp Kafka message
-    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message',  {arg: [upc, division, store, type]}).message
 
     #Validate DESP Kafka nmessage
     Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
   @regression
   Scenario: Validate streaming for "INSERT_LINKED_OFFER" for a Regular Retail Upsert
-
     * def upsert_price_info_payload = payloads_array[15]
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
+    * def type = payloads_array[16].emergencyPriceChanges[0].eventType
+
+    Given karate.log(upsert_price_info_payload)
+    And karate.log(payloads_array[16])
 
      #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[15])
-
-    #Produce epc's INSERT_REGULAR in desp
-    When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[16])
-    * def type = payloads_array[16].emergencyPriceChanges[0].eventType
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[15])
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Validate upsert applied
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
+
+    #Produce epc's INSERT_LINKED_OFFER in desp
+    When karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[16])
 
     #Get row from store_prices tables
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
-    And karate.log(store_prices_row)
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_LINKED_OFFER"}).store_prices_row
 
     #Get Desp Kafka message
-    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message',  {arg: [upc, division, store, type]}).message
 
     #Validate DESP Kafka nmessage
     Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
   @regression
   Scenario: Validate streaming for "DELETE_PROMO" after an Regular Retail Upsert
-
     * def upsert_price_info_payload = payloads_array[17]
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
+    * def type = payloads_array[19].emergencyPriceChanges[0].eventType
+
+    Given karate.log(upsert_price_info_payload)
+    And karate.log(payloads_array[18])
+    And karate.log(payloads_array[19])
 
      #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[17])
-
-    #Produce epc's INSERT_REGULAR in desp
-    When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[18])
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[19])
-    * def type = payloads_array[19].emergencyPriceChanges[0].eventType
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[17])
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Validate upsert applied
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
+
+    #Produce epc's INSERT_LINKED_OFFER in desp
+    When karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[18])
+
+    #Validate epc applied
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_LINKED_OFFER"}).store_prices_row
+
+    #Produce epc's DELETE_PROMO in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[19])
 
     #Get row from store_prices tables
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
-    And karate.log(store_prices_row)
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "DELETE_PROMO"}).store_prices_row
 
     #Get Desp Kafka message
-    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message',  {arg: [upc, division, store, type]}).message
 
     #Validate DESP Kafka nmessage
     Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
   @regression
   Scenario: Validate streaming for "INSERT_REGULAR_WITH_PROMO_DELETE" for a INSERT LINKED OFFER
-
     * def upsert_price_info_payload = payloads_array[20]
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
+    * def type = payloads_array[22].emergencyPriceChanges[0].eventType
+
+    Given karate.log(upsert_price_info_payload)
+    And karate.log(payloads_array[21])
+    And karate.log(payloads_array[22])
 
      #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[20])
-
-    #Produce epc's INSERT_REGULAR in desp
-    When def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[21])
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[22])
-    * def type = payloads_array[22].emergencyPriceChanges[0].eventType
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[20])
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Validate upsert applied
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
+
+    #Produce epc's INSERT_LINKED_OFFER in desp
+    When karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[21])
+
+    #Validate epc applied
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_LINKED_OFFER"}).store_prices_row
+
+    #Produce epc's INSERT_REGULAR_WITH_PROMO_DELETE in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[22])
 
     #Get row from store_prices tables
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
-    And karate.log(store_prices_row)
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_REGULAR_WITH_PROMO_DELETE"}).store_prices_row
 
     #Get Desp Kafka message
-    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message',  {arg: [upc, division, store, type]}).message
 
     #Validate DESP Kafka nmessage
     Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
   @regression
   Scenario: Validate streaming for "DELETE_PROMO" after another INSERT_PROMO
-
     * def upsert_price_info_payload = payloads_array[23]
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
-
-     #Cleaning out the existing data with delete_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
-
-    #Produce upsert_price_info in desp
-    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[23])
-
-    #Produce epc's INSERT_REGULAR in desp
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[24])
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[25])
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[26])
     * def type = payloads_array[26].emergencyPriceChanges[0].eventType
 
+    Given karate.log(upsert_price_info_payload)
+    And karate.log(payloads_array[24])
+    And karate.log(payloads_array[23])
+    And karate.log(payloads_array[25])
+
+     #Cleaning out the existing data with delete_price_info in desp
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+
+    #Produce upsert_price_info in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[23])
+
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Validate upsert applied
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
+
+    #Produce epc's INSERT_LINKED_OFFER in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[24])
+
+    #Validate epc applied
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_LINKED_OFFER"}).store_prices_row
+
+    #Produce epc's INSERT_PROMO in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[25])
+
+    #Validate epc applied
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_PROMO"}).store_prices_row
+
+    #Produce epc's DELETE_PROMO in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[26])
 
     #Get row from store_prices tables
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
-    * karate.log(store_prices_row)
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "DELETE_PROMO"}).store_prices_row
 
     #Get Desp Kafka message
-    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message',  {arg: [upc, division, store, type]}).message
 
     #Validate DESP Kafka nmessage
     Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
   @regression
   Scenario: Validate streaming for "INSERT_PROMO" just for the current price
-
     * def upsert_price_info_payload = payloads_array[27]
-
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
+    * def type = payloads_array[29].emergencyPriceChanges[0].eventType
+
+    Given karate.log(upsert_price_info_payload)
+    And karate.log(payloads_array[28])
+    And karate.log(payloads_array[29])
 
      #Cleaning out the existing data with delete_price_info in desp
-    Given karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
-    When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[27])
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[27])
+
+    #Get facility id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Validate upsert applied
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
 
     #Produce upsert_price_info in desp
     When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[28])
 
-    #Produce epc's INSERT_REGULAR in desp
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[29])
-    * def type = payloads_array[29].emergencyPriceChanges[0].eventType
+    #Validate upsert applied
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
 
-    #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    #Produce epc's INSERT_PROMO in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[29])
 
     #Get row from store_prices tables
-    * def store_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * json store_prices_row = karate.filter(karate.eval(store_prices_list), row => row.effective_date == effective_date_tmp)[0]
-    * karate.log(store_prices_row)
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_PROMO"}).store_prices_row
 
     #Get Desp Kafka message
-    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message',  {arg: [upc, division, store, type]}).message
 
     #Validate DESP Kafka nmessage
     Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})

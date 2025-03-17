@@ -21,7 +21,7 @@ Feature: non posh consumer
       | 'SPA_EPC_NETVALUE_MODIFY' | '014'    | '00383' | 15.00 | 0        | ''              | ''        | '2025-01-05T10:50:59.215Z' |
       | 'SPA_EPC_NETVALUE_MODIFY' | '014'    | '00383' | 19.00 | 1        | '1234'          | '1234'    | '2025-01-04T10:50:59.215Z' |
 
-    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
   @regression
   Scenario: spa_net_value_create goes to bad for division less than 3 digits

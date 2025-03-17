@@ -12,7 +12,7 @@ Feature: Desp consumer
   @get_message
   Scenario: Get Kafka message from DESP
     * def desp_consumer = karate.get('desp_consumer')
-    And json message = desp_consumer.getMessages(upc, division, store, type)
+    And json message = desp_consumer.getMessages(arg)
     And karate.log(message)
 
   @sleep

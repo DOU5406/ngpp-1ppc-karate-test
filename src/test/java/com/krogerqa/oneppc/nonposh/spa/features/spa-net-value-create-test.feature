@@ -23,7 +23,7 @@ Feature: non posh consumer
     * payloads_array[0].jsonPayload.itemId[0] = upc
     * def division = payloads_array[0].jsonPayload.division
     * def store = payloads_array[0].jsonPayload.store
-    * def payloadType = payloads_array[0].type
+    * def type = payloads_array[0].type
     * def regularNfor = payloads_array[0].jsonPayload.quantity
     * def regularPrice = payloads_array[0].jsonPayload.price
     * def expectedTag = "WhiteTag"
@@ -40,7 +40,7 @@ Feature: non posh consumer
      * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
 
     #Produce SPA_EPC_NETVALUE_CREATE
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[0])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[0])
 
     #Validate record was successfully inserted into store_prices table
     * def effective_date_tmp = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd", "yyyy-MM-dd'T'00:00:00'Z'")
@@ -84,7 +84,7 @@ Feature: non posh consumer
     And match store_prices_row.epc_regular_price_amt == regularPrice
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == "null"
-    And match store_prices_row.event_type_cd == payloadType
+    And match store_prices_row.event_type_cd == type
     And match store_prices_row.fee_links_cd == "null"
     And match store_prices_row.fsa_flg == "null"
     And match store_prices_row.get_qty == "null"
@@ -136,6 +136,12 @@ Feature: non posh consumer
     And match store_prices_row.weight_regular_price_required_flg == "null"
     And match store_prices_row.women_infant_child_flg == "null"
 
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
     #Cleaning out the existing data with delete_price_info in desp and onPrem
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-op-event.feature', {"upc": upc, "division": division, "store": store})
@@ -146,7 +152,7 @@ Feature: non posh consumer
     * payloads_array[1].jsonPayload.itemId[0] = upc
     * def division = payloads_array[1].jsonPayload.division
     * def store = payloads_array[1].jsonPayload.store
-    * def payloadType = payloads_array[1].type
+    * def type = payloads_array[1].type
     * def regularNfor = payloads_array[1].jsonPayload.quantity
     * def regularPrice = payloads_array[1].jsonPayload.price
     * def expectedTag = "YellowTag"
@@ -210,7 +216,7 @@ Feature: non posh consumer
     And match store_prices_row.epc_regular_price_amt == regularPrice
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == "INSERT_LINKED_OFFER"
-    And match store_prices_row.event_type_cd == payloadType
+    And match store_prices_row.event_type_cd == type
     And match store_prices_row.fee_links_cd == "null"
     And match store_prices_row.fsa_flg == "null"
     And match store_prices_row.get_qty == linked_offer_details_lkp_row.reduced_qty_cnt
@@ -274,7 +280,7 @@ Feature: non posh consumer
     * payloads_array[2].jsonPayload.itemId[0] = upc
     * def division = payloads_array[2].jsonPayload.division
     * def store = payloads_array[2].jsonPayload.store
-    * def payloadType = payloads_array[2].type
+    * def type = payloads_array[2].type
     * def regularNfor = payloads_array[2].jsonPayload.quantity
     * def regularPrice = payloads_array[2].jsonPayload.price
     * def expectedTag = "YellowTag"
@@ -339,7 +345,7 @@ Feature: non posh consumer
     And match store_prices_row.epc_regular_price_amt == regularPrice
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == "INSERT_LINKED_OFFER"
-    And match store_prices_row.event_type_cd == payloadType
+    And match store_prices_row.event_type_cd == type
     And match store_prices_row.fee_links_cd == "null"
     And match store_prices_row.fsa_flg == "null"
     And match store_prices_row.get_qty == linked_offer_details_lkp_row.reduced_qty_cnt
@@ -392,6 +398,12 @@ Feature: non posh consumer
     And match store_prices_row.weight_promo_price_required_flg == "null"
     And match store_prices_row.weight_regular_price_required_flg == "null"
     And match store_prices_row.women_infant_child_flg == "null"
+
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
     #Cleaning out the existing data with delete_price_info in desp and onPrem
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
@@ -523,7 +535,7 @@ Feature: non posh consumer
     And match store_prices_row.weight_regular_price_required_flg == "null"
     And match store_prices_row.women_infant_child_flg ==  payloads_array[3].wicFl
 
-    * def payloadType = payloads_array[4].type
+    * def type = payloads_array[4].type
     * def regularNfor = payloads_array[4].jsonPayload.quantity
     * def regularPrice = payloads_array[4].jsonPayload.price
     * def expectedTag = "YellowTag"
@@ -581,7 +593,7 @@ Feature: non posh consumer
     And match store_prices_row.epc_regular_price_amt == regularPrice
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == "INSERT_LINKED_OFFER"
-    And match store_prices_row.event_type_cd == payloadType
+    And match store_prices_row.event_type_cd == type
     And match store_prices_row.fee_links_cd == "null"
     And match store_prices_row.fsa_flg == "null"
     And match store_prices_row.get_qty == linked_offer_details_lkp_row.reduced_qty_cnt
@@ -646,7 +658,7 @@ Feature: non posh consumer
     * payloads_array[5].jsonPayload.itemId[0] = upc
     * def division = payloads_array[5].jsonPayload.division
     * def store = payloads_array[5].jsonPayload.store
-    * def payloadType = payloads_array[5].type
+    * def type = payloads_array[5].type
     * def regularNfor = payloads_array[5].jsonPayload.quantity
     * def regularPrice = payloads_array[5].jsonPayload.price
     * def expectedTag = "WhiteTag"
@@ -707,7 +719,7 @@ Feature: non posh consumer
     And match store_prices_row.epc_regular_price_amt == regularPrice
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == "null"
-    And match store_prices_row.event_type_cd == payloadType
+    And match store_prices_row.event_type_cd == type
     And match store_prices_row.fee_links_cd == "null"
     And match store_prices_row.fsa_flg == "null"
     And match store_prices_row.get_qty == "null"
@@ -760,7 +772,7 @@ Feature: non posh consumer
     And match store_prices_row.women_infant_child_flg == "null"
 
     * payloads_array[6].jsonPayload.itemId[0] = upc
-    * def payloadType = payloads_array[6].type
+    * def type = payloads_array[6].type
     * def regularNfor = payloads_array[6].jsonPayload.quantity
     * def regularPrice = payloads_array[6].jsonPayload.price
     * def expectedTag = "YellowTag"
@@ -817,7 +829,7 @@ Feature: non posh consumer
     And match store_prices_row.epc_regular_price_amt == regularPrice
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == "INSERT_LINKED_OFFER"
-    And match store_prices_row.event_type_cd == payloadType
+    And match store_prices_row.event_type_cd == type
     And match store_prices_row.fee_links_cd == "null"
     And match store_prices_row.fsa_flg == "null"
     And match store_prices_row.get_qty == linked_offer_details_lkp_row.reduced_qty_cnt

@@ -37,7 +37,7 @@ Feature: posh consumer
     And def store_prices_row = karate.call('cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
 
     #Get Desp Kafka message
-    And json message = karate.call('desp-consumer.feature@get_message', {"upc": upc, "division": division, "store": store, "type": type}).message
+    And json message = karate.call('desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
 
     #Validate DESP Kafka nmessage
     And karate.call('desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
