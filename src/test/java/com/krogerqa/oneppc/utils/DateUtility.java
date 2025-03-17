@@ -23,7 +23,9 @@ public class DateUtility {
                 return parseDate(date, "yyyy-MM-dd'T'HH:mm:sss'Z'", targetFormat);
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.\\d{6}Z$")) {
                 return parseDate(date, "yyyy-MM-dd'T'HH:mm:ssssss'Z'", targetFormat);
-            }else {
+            } else if (date.matches("^\\d{2}\\/\\d{2}\\/\\d{4}$")) {
+                return parseDate(date, "MM/dd/yyyy", targetFormat);
+            } else {
                 return parseDate(date, "yyyy-MM-dd HH:mm:ss.SSS", targetFormat);
             }
         }

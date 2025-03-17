@@ -1,10 +1,6 @@
 Feature: non posh consumer
 
   Background:
-    * configure ssl = true
-    * def sql_utility = Java.type('com.krogerqa.oneppc.utils.SqlUtility')
-    * def sql_server_session = sql_utility.getSqlConnection( microsoft_sql_db_url, microsoft_sql_db_user,  microsoft_sql_db_password )
-    * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
@@ -25,9 +21,9 @@ Feature: non posh consumer
       | 'SPA_EPC_NETVALUE_MODIFY' | '014'    | '00383' | 15.00 | 0        | ''              | ''        | '2025-01-05T10:50:59.215Z' |
       | 'SPA_EPC_NETVALUE_MODIFY' | '014'    | '00383' | 19.00 | 1        | '1234'          | '1234'    | '2025-01-04T10:50:59.215Z' |
 
-    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature', { data: { events: events } }).final_payloads
+    * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
-   @regression
+  @regression
   Scenario: spa_net_value_create goes to bad for division less than 3 digits
     * def upc = "1117771126753"
     * payloads_array[0].jsonPayload.itemId[0] = upc
@@ -37,15 +33,16 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[0].jsonPayload.quantity
     * def regularPrice = payloads_array[0].jsonPayload.price
 
-  #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def spa_bad_data_rs_delete = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    Given karate.log(payloads_array[0])
 
-  #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[0])
+    # Cleaning out the existing data in one_ppc_pos_bad_data
+    * karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@delete_epc_bad_data', { division: division, store: store, upc: upc})
 
-  #Validate EPC Bad DAta record in table
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
-    * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[0])
+
+    #Validate EPC Bad DAta record in table
+    And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc
     And match spa_bad_data_row.STORE_ID == store
@@ -70,7 +67,7 @@ Feature: non posh consumer
     And match spa_bad_data_row.REGULAR_PRICE_AMT == regularPrice
     And match spa_bad_data_row.REAL_TM_PRICE_ADJUSTMENT_EFFECTIVE_TS == payloads_array[0].jsonPayload.timestamp
 
-   @regression
+  @regression
   Scenario: spa_net_value_create goes to bad for division more than 3 digits
     * def upc = "1117771126751"
     * payloads_array[1].jsonPayload.itemId[0] = upc
@@ -80,15 +77,16 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[1].jsonPayload.quantity
     * def regularPrice = payloads_array[1].jsonPayload.price
 
-  #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def spa_bad_data_rs_delete = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    Given karate.log(payloads_array[1])
 
-  #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[1])
+    # Cleaning out the existing data in one_ppc_pos_bad_data
+    * karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@delete_epc_bad_data', { division: division, store: store, upc: upc})
 
-  #Validate EPC Bad DAta record in table
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
-    * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[1])
+
+    #Validate EPC Bad DAta record in table
+    And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc
     And match spa_bad_data_row.STORE_ID == store
@@ -113,7 +111,7 @@ Feature: non posh consumer
     And match spa_bad_data_row.REGULAR_PRICE_AMT == regularPrice
     And match spa_bad_data_row.REAL_TM_PRICE_ADJUSTMENT_EFFECTIVE_TS == payloads_array[1].jsonPayload.timestamp
 
-   @regression
+  @regression
   Scenario: spa_net_value_create goes to bad for store less than 5 digits
     * def upc = "1117771126752"
     * payloads_array[2].jsonPayload.itemId[0] = upc
@@ -123,15 +121,16 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[2].jsonPayload.quantity
     * def regularPrice = payloads_array[2].jsonPayload.price
 
-  #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def spa_bad_data_rs_delete = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    Given karate.log(payloads_array[2])
 
-  #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[2])
+    # Cleaning out the existing data in one_ppc_pos_bad_data
+    * karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@delete_epc_bad_data', { division: division, store: store, upc: upc})
 
-  #Validate EPC Bad DAta record in table
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
-    * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[2])
+
+    #Validate EPC Bad DAta record in table
+    And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc
     And match spa_bad_data_row.STORE_ID == store
@@ -156,7 +155,7 @@ Feature: non posh consumer
     And match spa_bad_data_row.REGULAR_PRICE_AMT == regularPrice
     And match spa_bad_data_row.REAL_TM_PRICE_ADJUSTMENT_EFFECTIVE_TS == payloads_array[2].jsonPayload.timestamp
 
-   @regression
+  @regression
   Scenario: spa_net_value_create goes to bad for UPC less than 13 digits
     * def upc = "1126753"
     * payloads_array[3].jsonPayload.itemId[0] = upc
@@ -166,15 +165,16 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[3].jsonPayload.quantity
     * def regularPrice = payloads_array[3].jsonPayload.price
 
-  #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def spa_bad_data_rs_delete = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    Given karate.log(payloads_array[3])
 
-  #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[3])
+    # Cleaning out the existing data in one_ppc_pos_bad_data
+    * karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@delete_epc_bad_data', { division: division, store: store, upc: upc})
 
-  #Validate EPC Bad DAta record in table
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
-    * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[3])
+
+    #Validate EPC Bad DAta record in table
+    And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc
     And match spa_bad_data_row.STORE_ID == store
@@ -199,7 +199,7 @@ Feature: non posh consumer
     And match spa_bad_data_row.REGULAR_PRICE_AMT == regularPrice
     And match spa_bad_data_row.REAL_TM_PRICE_ADJUSTMENT_EFFECTIVE_TS == payloads_array[3].jsonPayload.timestamp
 
-   @regression
+  @regression
   Scenario: spa_net_value_create goes to bad for UPC more than 13 digits
     * def upc = "112675311267531126753"
     * payloads_array[4].jsonPayload.itemId[0] = upc
@@ -209,15 +209,16 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[4].jsonPayload.quantity
     * def regularPrice = payloads_array[4].jsonPayload.price
 
-  #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def spa_bad_data_rs_delete = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    Given karate.log(payloads_array[4])
 
-  #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[4])
+    # Cleaning out the existing data in one_ppc_pos_bad_data
+    * karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@delete_epc_bad_data', { division: division, store: store, upc: upc})
 
-  #Validate EPC Bad DAta record in table
-     * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
-    * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[4])
+
+    #Validate EPC Bad DAta record in table
+    And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc
     And match spa_bad_data_row.STORE_ID == store
@@ -242,7 +243,7 @@ Feature: non posh consumer
     And match spa_bad_data_row.REGULAR_PRICE_AMT == regularPrice
     And match spa_bad_data_row.REAL_TM_PRICE_ADJUSTMENT_EFFECTIVE_TS == payloads_array[4].jsonPayload.timestamp
 
-   @regression
+  @regression
   Scenario: spa_net_value_create goes to bad for quantity equal to 0
     * def upc = "1117771126754"
     * payloads_array[5].jsonPayload.itemId[0] = upc
@@ -252,15 +253,16 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[5].jsonPayload.quantity
     * def regularPrice = payloads_array[5].jsonPayload.price
 
-  #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def spa_bad_data_rs_delete = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    Given karate.log(payloads_array[5])
 
-  #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[5])
+    # Cleaning out the existing data in one_ppc_pos_bad_data
+    * karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@delete_epc_bad_data', { division: division, store: store, upc: upc})
 
-  #Validate EPC Bad DAta record in table
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
-    * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[5])
+
+    #Validate EPC Bad Data record in table
+    And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc
     And match spa_bad_data_row.STORE_ID == store
@@ -285,7 +287,7 @@ Feature: non posh consumer
     And match spa_bad_data_row.REGULAR_PRICE_AMT == regularPrice
     And match spa_bad_data_row.REAL_TM_PRICE_ADJUSTMENT_EFFECTIVE_TS == payloads_array[5].jsonPayload.timestamp
 
-   @regression
+  @regression
   Scenario: spa_net_value_create goes to bad for an invalid LinkedOffer
     * def upc = "1117771126755"
     * payloads_array[6].jsonPayload.itemId[0] = upc
@@ -295,15 +297,16 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[6].jsonPayload.quantity
     * def regularPrice = payloads_array[6].jsonPayload.price
 
-  #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def spa_bad_data_rs_delete = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    Given karate.log(payloads_array[6])
 
-  #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[6])
+    # Cleaning out the existing data in one_ppc_pos_bad_data
+    * karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@delete_epc_bad_data', { division: division, store: store, upc: upc})
 
-  #Validate EPC Bad DAta record in table
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
-    * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[6])
+
+    #Validate EPC Bad DAta record in table
+    And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc
     And match spa_bad_data_row.STORE_ID == store
@@ -328,7 +331,7 @@ Feature: non posh consumer
     And match spa_bad_data_row.REGULAR_PRICE_AMT == regularPrice
     And match spa_bad_data_row.REAL_TM_PRICE_ADJUSTMENT_EFFECTIVE_TS == payloads_array[6].jsonPayload.timestamp
 
-   @regression
+  @regression
   Scenario: spa_net_value_modify goes to bad for division less than 3 digits
     * def upc = "2227771126750"
     * payloads_array[7].jsonPayload.itemId[0] = upc
@@ -338,15 +341,16 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[7].jsonPayload.quantity
     * def regularPrice = payloads_array[7].jsonPayload.price
 
-  #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def spa_bad_data_rs_delete = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    Given karate.log(payloads_array[7])
 
-  #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[7])
+    # Cleaning out the existing data in one_ppc_pos_bad_data
+    * karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@delete_epc_bad_data', { division: division, store: store, upc: upc})
 
-  #Validate EPC Bad DAta record in table
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
-    * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[7])
+
+    #Validate EPC Bad DAta record in table
+    And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc
     And match spa_bad_data_row.STORE_ID == store
@@ -371,7 +375,7 @@ Feature: non posh consumer
     And match spa_bad_data_row.REGULAR_PRICE_AMT == regularPrice
     And match spa_bad_data_row.REAL_TM_PRICE_ADJUSTMENT_EFFECTIVE_TS == payloads_array[7].jsonPayload.timestamp
 
-   @regression
+  @regression
   Scenario: spa_net_value_modify goes to bad for division more than 3 digits
     * def upc = "2227771126751"
     * payloads_array[8].jsonPayload.itemId[0] = upc
@@ -381,15 +385,16 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[8].jsonPayload.quantity
     * def regularPrice = payloads_array[8].jsonPayload.price
 
-  #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def spa_bad_data_rs_delete = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    Given karate.log(payloads_array[8])
 
-  #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[8])
+    # Cleaning out the existing data in one_ppc_pos_bad_data
+    * karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@delete_epc_bad_data', { division: division, store: store, upc: upc})
 
-  #Validate EPC Bad DAta record in table
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
-    * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[8])
+
+    #Validate EPC Bad DAta record in table
+    And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc
     And match spa_bad_data_row.STORE_ID == store
@@ -414,7 +419,7 @@ Feature: non posh consumer
     And match spa_bad_data_row.REGULAR_PRICE_AMT == regularPrice
     And match spa_bad_data_row.REAL_TM_PRICE_ADJUSTMENT_EFFECTIVE_TS == payloads_array[8].jsonPayload.timestamp
 
-   @regression
+  @regression
   Scenario: spa_net_value_modify goes to bad for store less than 5 digits
     * def upc = "2227771126752"
     * payloads_array[9].jsonPayload.itemId[0] = upc
@@ -424,15 +429,16 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[9].jsonPayload.quantity
     * def regularPrice = payloads_array[9].jsonPayload.price
 
-  #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def spa_bad_data_rs_delete = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    Given karate.log(payloads_array[9])
 
-  #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[9])
+    # Cleaning out the existing data in one_ppc_pos_bad_data
+    * karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@delete_epc_bad_data', { division: division, store: store, upc: upc})
 
-  #Validate EPC Bad DAta record in table
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
-    * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[9])
+
+    #Validate EPC Bad DAta record in table
+    And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc
     And match spa_bad_data_row.STORE_ID == store
@@ -457,7 +463,7 @@ Feature: non posh consumer
     And match spa_bad_data_row.REGULAR_PRICE_AMT == regularPrice
     And match spa_bad_data_row.REAL_TM_PRICE_ADJUSTMENT_EFFECTIVE_TS == payloads_array[9].jsonPayload.timestamp
 
-   @regression
+  @regression
   Scenario: spa_net_value_modify goes to bad for UPC less than 13 digits
     * def upc = "2226753"
     * payloads_array[10].jsonPayload.itemId[0] = upc
@@ -467,15 +473,16 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[10].jsonPayload.quantity
     * def regularPrice = payloads_array[10].jsonPayload.price
 
-  #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def spa_bad_data_rs_delete = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    Given karate.log(payloads_array[10])
 
-  #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[10])
+    # Cleaning out the existing data in one_ppc_pos_bad_data
+    * karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@delete_epc_bad_data', { division: division, store: store, upc: upc})
 
-  #Validate EPC Bad DAta record in table
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
-    * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[10])
+
+    #Validate EPC Bad DAta record in table
+    And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc
     And match spa_bad_data_row.STORE_ID == store
@@ -500,7 +507,7 @@ Feature: non posh consumer
     And match spa_bad_data_row.REGULAR_PRICE_AMT == regularPrice
     And match spa_bad_data_row.REAL_TM_PRICE_ADJUSTMENT_EFFECTIVE_TS == payloads_array[10].jsonPayload.timestamp
 
-   @regression
+  @regression
   Scenario: spa_net_value_modify goes to bad for UPC more than 13 digits
     * def upc = "222675311267531126753"
     * payloads_array[11].jsonPayload.itemId[0] = upc
@@ -510,15 +517,16 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[11].jsonPayload.quantity
     * def regularPrice = payloads_array[11].jsonPayload.price
 
-  #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def spa_bad_data_rs_delete = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    Given karate.log(payloads_array[11])
 
-  #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[11])
+    # Cleaning out the existing data in one_ppc_pos_bad_data
+    * karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@delete_epc_bad_data', { division: division, store: store, upc: upc})
 
-  #Validate EPC Bad DAta record in table
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
-    * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[11])
+
+    #Validate EPC Bad DAta record in table
+    And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc
     And match spa_bad_data_row.STORE_ID == store
@@ -543,7 +551,7 @@ Feature: non posh consumer
     And match spa_bad_data_row.REGULAR_PRICE_AMT == regularPrice
     And match spa_bad_data_row.REAL_TM_PRICE_ADJUSTMENT_EFFECTIVE_TS == payloads_array[11].jsonPayload.timestamp
 
-   @regression
+  @regression
   Scenario: spa_net_value_modify goes to bad for quantity equal to 0
     * def upc = "2227771126754"
     * payloads_array[12].jsonPayload.itemId[0] = upc
@@ -553,15 +561,16 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[12].jsonPayload.quantity
     * def regularPrice = payloads_array[12].jsonPayload.price
 
-  #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def spa_bad_data_rs_delete = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    Given karate.log(payloads_array[12])
 
-  #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[12])
+    # Cleaning out the existing data in one_ppc_pos_bad_data
+    * karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@delete_epc_bad_data', { division: division, store: store, upc: upc})
 
-  #Validate EPC Bad DAta record in table
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
-    * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[12])
+
+    #Validate EPC Bad DAta record in table
+    And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc
     And match spa_bad_data_row.STORE_ID == store
@@ -586,7 +595,7 @@ Feature: non posh consumer
     And match spa_bad_data_row.REGULAR_PRICE_AMT == regularPrice
     And match spa_bad_data_row.REAL_TM_PRICE_ADJUSTMENT_EFFECTIVE_TS == payloads_array[12].jsonPayload.timestamp
 
-   @regression
+  @regression
   Scenario: spa_net_value_modify goes to bad for an invalid LinkedOffer
     * def upc = "2227771126755"
     * payloads_array[13].jsonPayload.itemId[0] = upc
@@ -596,15 +605,16 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[13].jsonPayload.quantity
     * def regularPrice = payloads_array[13].jsonPayload.price
 
-  #Cleaning out the existing data in one_ppc_pos_bad_data
-    * def spa_bad_data_rs_delete = sql_utility.updateRowsInDbTbl(sql_server_session, "delete from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
+    Given karate.log(payloads_array[13])
 
-  #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[13])
+    # Cleaning out the existing data in one_ppc_pos_bad_data
+    * karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@delete_epc_bad_data', { division: division, store: store, upc: upc})
 
-  #Validate EPC Bad DAta record in table
-    * def spa_bad_data_list = sql_utility.query(sql_server_session, "select * from oneppc.one_ppc_epc_bad_data where event_source_txt = 'SPA' and division_id = '" + division + "' and store_id = '" + store + "' and item_id = '" + upc + "';")
-    * def spa_bad_data_row = get[0] spa_bad_data_list[0:]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[13])
+
+    #Validate EPC Bad DAta record in table
+    And def spa_bad_data_row = karate.call('classpath:com/krogerqa/oneppc/common/msql-db.feature@select_epc_bad_data', { division: division, store: store, upc: upc, source: "SPA" }).spa_bad_data_row
 
     Then match spa_bad_data_row.ITEM_ID == upc
     And match spa_bad_data_row.STORE_ID == store

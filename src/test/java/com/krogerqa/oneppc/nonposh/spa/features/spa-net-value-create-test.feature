@@ -1,10 +1,6 @@
 Feature: non posh consumer
 
   Background:
-    * configure ssl = true
-    * def cassandra_utility = Java.type('com.krogerqa.oneppc.utils.CassandraUtility')
-    * def cassandra_session = cassandra_utility.getCassandraSession( cassandra_db_host, 9042, cassandra_db_name,  cassandra_db_user,  cassandra_db_password )
-    * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
@@ -20,34 +16,35 @@ Feature: non posh consumer
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
-   @smoke @regression
+  @smoke @regression
   Scenario: spa_net_value_create events for item on regular retail
     #Define initial Data
     * def upc = "1117771126750"
     * payloads_array[0].jsonPayload.itemId[0] = upc
     * def division = payloads_array[0].jsonPayload.division
     * def store = payloads_array[0].jsonPayload.store
-    * def payloadType = payloads_array[0].type
+    * def type = payloads_array[0].type
     * def regularNfor = payloads_array[0].jsonPayload.quantity
     * def regularPrice = payloads_array[0].jsonPayload.price
     * def expectedTag = "WhiteTag"
     * def expectedSource = "NGPP.PPCREALTIMEPRICE"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[0].jsonPayload.timestamp
-    And karate.log(payloads_array[0])
 
-     #Get facility id
-     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+    Given karate.log(payloads_array[0])
+
+    #Get facility id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
      #Cleaning out the existing data with delete_price_info in desp
      * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
 
     #Produce SPA_EPC_NETVALUE_CREATE
-    And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[0])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[0])
 
     #Validate record was successfully inserted into store_prices table
-     * def effective_date_tmp = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd", "yyyy-MM-dd'T'00:00:00'Z'")
-     And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "SPA_EPC_NETVALUE_CREATE"}).store_prices_row
+    * def effective_date_tmp = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd", "yyyy-MM-dd'T'00:00:00'Z'")
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "SPA_EPC_NETVALUE_CREATE"}).store_prices_row
 
     Then match store_prices_row.item_id == upc
     And match store_prices_row.average_weight_per_unit_vlu == "null"
@@ -87,7 +84,7 @@ Feature: non posh consumer
     And match store_prices_row.epc_regular_price_amt == regularPrice
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == "null"
-    And match store_prices_row.event_type_cd == payloadType
+    And match store_prices_row.event_type_cd == type
     And match store_prices_row.fee_links_cd == "null"
     And match store_prices_row.fsa_flg == "null"
     And match store_prices_row.get_qty == "null"
@@ -138,18 +135,24 @@ Feature: non posh consumer
     And match store_prices_row.weight_promo_price_required_flg == "null"
     And match store_prices_row.weight_regular_price_required_flg == "null"
     And match store_prices_row.women_infant_child_flg == "null"
-    
+
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
     #Cleaning out the existing data with delete_price_info in desp and onPrem
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-op-event.feature', {"upc": upc, "division": division, "store": store})
 
-   @regression
+  @regression
   Scenario: spa_net_value_create events for item on with Percent Off Promotion
     * def upc = "1238771126751"
     * payloads_array[1].jsonPayload.itemId[0] = upc
     * def division = payloads_array[1].jsonPayload.division
     * def store = payloads_array[1].jsonPayload.store
-    * def payloadType = payloads_array[1].type
+    * def type = payloads_array[1].type
     * def regularNfor = payloads_array[1].jsonPayload.quantity
     * def regularPrice = payloads_array[1].jsonPayload.price
     * def expectedTag = "YellowTag"
@@ -158,25 +161,23 @@ Feature: non posh consumer
     * def actual_spa_effective_date = payloads_array[1].jsonPayload.timestamp
     * def actual_link_code = payloads_array[1].jsonPayload.linkCode
 
-     #Cleaning out the existing data with delete_price_info in desp
-     * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
-
-    #Produce SPA_EPC_NETVALUE_CREATE
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[1])
+    Given karate.log(payloads_array[1])
 
     #Get facility id
-    * def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
-    * def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
-    * def facility_id = dlt_facility_id_xref_row.facility_id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
-    #Get PromotionValues id
-    * def linked_offer_details_lkp_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + actual_link_code + "';")
-    * def linked_offer_details_lkp_row = get[0] linked_offer_details_lkp_rs[0:]
+    #Cleaning out the existing data with delete_price_info in desp
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
 
-    #Validate store_prices record in table
-    * def db_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
-    * def store_prices_row = karate.eval(db_rs).filter(row => row.effective_date == value)[0]
+    #Produce SPA_EPC_NETVALUE_CREATE
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[1])
+
+    #Get linked offer from 'local_price_linked_offer_details_lkp' table
+    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": actual_link_code}).linked_offer_details_lkp_row
+
+    #Validate record was successfully inserted into store_prices table
+    * def effective_date_tmp = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd", "yyyy-MM-dd'T'00:00:00'Z'")
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "SPA_EPC_NETVALUE_CREATE"}).store_prices_row
 
     Then match store_prices_row.item_id == upc
     And match store_prices_row.average_weight_per_unit_vlu == "null"
@@ -215,7 +216,7 @@ Feature: non posh consumer
     And match store_prices_row.epc_regular_price_amt == regularPrice
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == "INSERT_LINKED_OFFER"
-    And match store_prices_row.event_type_cd == payloadType
+    And match store_prices_row.event_type_cd == type
     And match store_prices_row.fee_links_cd == "null"
     And match store_prices_row.fsa_flg == "null"
     And match store_prices_row.get_qty == linked_offer_details_lkp_row.reduced_qty_cnt
@@ -273,13 +274,13 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-op-event.feature', {"upc": upc, "division": division, "store": store})
 
-   @smoke @regression
+  @smoke @regression
   Scenario: spa_net_value_create events for item on with NetValue Promotion
     * def upc = "0063050958518"
     * payloads_array[2].jsonPayload.itemId[0] = upc
     * def division = payloads_array[2].jsonPayload.division
     * def store = payloads_array[2].jsonPayload.store
-    * def payloadType = payloads_array[2].type
+    * def type = payloads_array[2].type
     * def regularNfor = payloads_array[2].jsonPayload.quantity
     * def regularPrice = payloads_array[2].jsonPayload.price
     * def expectedTag = "YellowTag"
@@ -288,23 +289,23 @@ Feature: non posh consumer
     * def actual_spa_effective_date = payloads_array[2].jsonPayload.timestamp
     * def actual_link_code = payloads_array[2].jsonPayload.linkCode
 
-     #Get facility id
-     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+    Given karate.log(payloads_array[2])
 
-     #Cleaning out the existing data with delete_price_info in desp
-     * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
+    #Get facility id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Cleaning out the existing data with delete_price_info in desp
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
 
     #Produce SPA_EPC_NETVALUE_CREATE
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[2])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[2])
 
-    #Get PromotionValues id
-    * def linked_offer_details_lkp_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + actual_link_code + "';")
-    * def linked_offer_details_lkp_row = get[0] linked_offer_details_lkp_rs[0:]
+    #Get linked offer from 'local_price_linked_offer_details_lkp' table
+    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": actual_link_code}).linked_offer_details_lkp_row
 
-    #Validate store_prices record in table
-    * def db_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
-    * def store_prices_row = karate.eval(db_rs).filter(row => row.effective_date == value)[0]
+    #Validate record was successfully inserted into store_prices table
+    * def effective_date_tmp = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd", "yyyy-MM-dd'T'00:00:00'Z'")
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "SPA_EPC_NETVALUE_CREATE"}).store_prices_row
 
     #Validate store_prices record in table
     Then match store_prices_row.item_id == upc
@@ -344,7 +345,7 @@ Feature: non posh consumer
     And match store_prices_row.epc_regular_price_amt == regularPrice
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == "INSERT_LINKED_OFFER"
-    And match store_prices_row.event_type_cd == payloadType
+    And match store_prices_row.event_type_cd == type
     And match store_prices_row.fee_links_cd == "null"
     And match store_prices_row.fsa_flg == "null"
     And match store_prices_row.get_qty == linked_offer_details_lkp_row.reduced_qty_cnt
@@ -398,11 +399,17 @@ Feature: non posh consumer
     And match store_prices_row.weight_regular_price_required_flg == "null"
     And match store_prices_row.women_infant_child_flg == "null"
 
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
     #Cleaning out the existing data with delete_price_info in desp and onPrem
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-op-event.feature', {"upc": upc, "division": division, "store": store})
 
-   @regression
+  @regression
   Scenario: spa_net_value_create events over a upsert_price_info for item on regular retail
     * def upc = "0002743403993"
     * payloads_array[4].jsonPayload.itemId[0] = upc
@@ -415,19 +422,23 @@ Feature: non posh consumer
     * def effective_date = parser.parseDate(payloads_array[3].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def actual_link_code = payloads_array[4].jsonPayload.linkCode
 
-     #Get facility id
-     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+    Given karate.log(payloads_array[3])
 
-     #Cleaning out the existing data with delete_price_info in desp
-     * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
+    #Get facility id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
-    #Produce SPA_EPC_NETVALUE_CREATE
-    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[3])
+    #Cleaning out the existing data with delete_price_info in desp
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
 
-    #Validate store_prices record in table
-    * def db_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def value = "2025-01-10T00:00:00Z"
-    * def store_prices_row = karate.eval(db_rs).filter(row => row.effective_date == value)[0]
+    #Produce UPSERT_PRICE_INFO
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[3])
+
+    #Get linked offer from 'local_price_linked_offer_details_lkp' table
+    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": actual_link_code}).linked_offer_details_lkp_row
+
+    #Validate record was successfully inserted into store_prices table
+    * def effective_date_tmp = effective_date + "T00:00:00Z"
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "STORE_PRICE_UPDATE_EVENT"}).store_prices_row
 
     #Validate store_prices record in table
     Then match store_prices_row.item_id == upc
@@ -524,26 +535,25 @@ Feature: non posh consumer
     And match store_prices_row.weight_regular_price_required_flg == "null"
     And match store_prices_row.women_infant_child_flg ==  payloads_array[3].wicFl
 
-
-    #Produce upsert_price_info in desp
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[4])
-
-     #Get PromotionValues id
-    * def linked_offer_details_lkp_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + actual_link_code + "';")
-    * def linked_offer_details_lkp_row = get[0] linked_offer_details_lkp_rs[0:]
-
-    #Validate store_prices record in table
-    * def db_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
-    * def store_prices_row = karate.eval(db_rs).filter(row => row.effective_date == value)[0]
-
-    * def payloadType = payloads_array[4].type
+    * def type = payloads_array[4].type
     * def regularNfor = payloads_array[4].jsonPayload.quantity
     * def regularPrice = payloads_array[4].jsonPayload.price
     * def expectedTag = "YellowTag"
     * def expectedSource = "NGPP.PPCREALTIMEPRICE"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[4].jsonPayload.timestamp
+
+    And karate.log(payloads_array[4])
+
+    #Produce SPA_EPC_NETVALUE_CREATE in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[4])
+
+    #Get linked offer from 'local_price_linked_offer_details_lkp' table
+    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": actual_link_code}).linked_offer_details_lkp_row
+
+    #Validate record was successfully inserted into store_prices table
+    * def effective_date_tmp = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd", "yyyy-MM-dd'T'00:00:00'Z'")
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "SPA_EPC_NETVALUE_CREATE"}).store_prices_row
 
     #Validate store_prices record in table
     Then match store_prices_row.item_id == upc
@@ -583,7 +593,7 @@ Feature: non posh consumer
     And match store_prices_row.epc_regular_price_amt == regularPrice
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == "INSERT_LINKED_OFFER"
-    And match store_prices_row.event_type_cd == payloadType
+    And match store_prices_row.event_type_cd == type
     And match store_prices_row.fee_links_cd == "null"
     And match store_prices_row.fsa_flg == "null"
     And match store_prices_row.get_qty == linked_offer_details_lkp_row.reduced_qty_cnt
@@ -641,15 +651,14 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-op-event.feature', {"upc": upc, "division": division, "store": store})
 
-   @regression
+  @regression
   Scenario: spa_net_value_create events Promo retail over a spa_net_value_create a regular retail get updated
-
-       #Define initial Data
+    #Define initial Data
     * def upc = "0067667000107"
     * payloads_array[5].jsonPayload.itemId[0] = upc
     * def division = payloads_array[5].jsonPayload.division
     * def store = payloads_array[5].jsonPayload.store
-    * def payloadType = payloads_array[5].type
+    * def type = payloads_array[5].type
     * def regularNfor = payloads_array[5].jsonPayload.quantity
     * def regularPrice = payloads_array[5].jsonPayload.price
     * def expectedTag = "WhiteTag"
@@ -657,19 +666,20 @@ Feature: non posh consumer
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[5].jsonPayload.timestamp
 
-     #Get facility id
-     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+    Given karate.log(payloads_array[5])
 
-     #Cleaning out the existing data with delete_price_info in desp
-     * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
+    #Get facility id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Cleaning out the existing data with delete_price_info in desp
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
 
     #Produce SPA_EPC_NETVALUE_CREATE
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[5])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[5])
 
     #Validate record was successfully inserted into store_prices table
-    * def db_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
-    * def store_prices_row = karate.eval(db_rs).filter(row => row.effective_date == value)[0]
+    * def effective_date_tmp = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd", "yyyy-MM-dd'T'00:00:00'Z'")
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "SPA_EPC_NETVALUE_CREATE"}).store_prices_row
 
     Then match store_prices_row.item_id == upc
     And match store_prices_row.average_weight_per_unit_vlu == "null"
@@ -709,7 +719,7 @@ Feature: non posh consumer
     And match store_prices_row.epc_regular_price_amt == regularPrice
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == "null"
-    And match store_prices_row.event_type_cd == payloadType
+    And match store_prices_row.event_type_cd == type
     And match store_prices_row.fee_links_cd == "null"
     And match store_prices_row.fsa_flg == "null"
     And match store_prices_row.get_qty == "null"
@@ -762,7 +772,7 @@ Feature: non posh consumer
     And match store_prices_row.women_infant_child_flg == "null"
 
     * payloads_array[6].jsonPayload.itemId[0] = upc
-    * def payloadType = payloads_array[6].type
+    * def type = payloads_array[6].type
     * def regularNfor = payloads_array[6].jsonPayload.quantity
     * def regularPrice = payloads_array[6].jsonPayload.price
     * def expectedTag = "YellowTag"
@@ -770,18 +780,16 @@ Feature: non posh consumer
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[6].jsonPayload.timestamp
     * def actual_link_code = payloads_array[6].jsonPayload.linkCode
+    And karate.log(payloads_array[6])
 
     #Produce SPA_EPC_NETVALUE_CREATE
-    * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[6])
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[6])
 
-     #Get PromotionValues id
-    * def linked_offer_details_lkp_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + actual_link_code + "';")
-    * def linked_offer_details_lkp_row = get[0] linked_offer_details_lkp_rs[0:]
+    #Get linked offer from 'local_price_linked_offer_details_lkp' table
+    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": actual_link_code}).linked_offer_details_lkp_row
 
-    #Validate store_prices record in table
-    * def db_rs = cassandra_utility.query(cassandra_session, "select * from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + upc + "' ALLOW FILTERING;")
-    * def value = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd","yyyy-MM-dd'T'00:00:00'Z'")
-    * def store_prices_row = karate.eval(db_rs).filter(row => row.effective_date == value)[0]
+    #Validate record was successfully inserted into store_prices table
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "SPA_EPC_NETVALUE_CREATE"}).store_prices_row
 
     #Validate store_prices record in table
     Then match store_prices_row.item_id == upc
@@ -821,7 +829,7 @@ Feature: non posh consumer
     And match store_prices_row.epc_regular_price_amt == regularPrice
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.epc_type_txt == "INSERT_LINKED_OFFER"
-    And match store_prices_row.event_type_cd == payloadType
+    And match store_prices_row.event_type_cd == type
     And match store_prices_row.fee_links_cd == "null"
     And match store_prices_row.fsa_flg == "null"
     And match store_prices_row.get_qty == linked_offer_details_lkp_row.reduced_qty_cnt
