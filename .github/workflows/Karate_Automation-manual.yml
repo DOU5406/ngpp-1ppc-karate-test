@@ -31,6 +31,8 @@ on:
           - 'regional'
           - 'spa'
           - 'nonposh'
+          - 'basketService'
+          - 'supportMetrics'
           - 'all'
         required: true
         default: 'all'
@@ -109,6 +111,10 @@ jobs:
             echo "TEST_RUNNER_NAME=SpaTestRunner" >> $GITHUB_ENV  
           elif [ "$selected_value" = "nonposh" ]; then             
             echo "TEST_RUNNER_NAME=NonPoshTestRunner" >> $GITHUB_ENV  
+          elif [ "$selected_value" = "basketService" ]; then             
+            echo "TEST_RUNNER_NAME=BasketTestRunner" >> $GITHUB_ENV  
+          elif [ "$selected_value" = "supportMetrics" ]; then             
+            echo "TEST_RUNNER_NAME=SupportMetricsRunner" >> $GITHUB_ENV  
           else
             echo "TEST_RUNNER_NAME=AllAppsRunner" >> $GITHUB_ENV
           fi 
