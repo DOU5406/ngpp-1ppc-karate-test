@@ -1,7 +1,8 @@
 name: 1PPC - Basket Service Regression Test
 
 on:
-  push:
+  schedule:
+    - cron: '0 6 * * 5'
 
 defaults:
   run:
