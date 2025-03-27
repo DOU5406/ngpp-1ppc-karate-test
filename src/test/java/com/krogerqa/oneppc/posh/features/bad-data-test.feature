@@ -33,11 +33,11 @@ Feature: posh consumer
     And def pos_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_pos_bad_data', {"division": division, "store": store, "upc": upc}).pos_bad_data_row
 
     Then match pos_bad_data_row.average_weight_per_unit_vlu == "null"
-    * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnn'Z'", "yyyy-MM-dd")
+    * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd")
     And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pos_bad_data_row.deleted_flg == "null"
     And match pos_bad_data_row.division_id == division
-    * def actual_effective_date_ts = parser.parseDate(pos_bad_data_row.effective_date_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    * def actual_effective_date_ts = parser.parseDate(pos_bad_data_row.effective_date_ts, "yyyy-MM-dd")
     And match actual_effective_date_ts == effective_date
     And match pos_bad_data_row.electronic_article_surveillance_cd == "S"
     And match pos_bad_data_row.error_cd == "2001"
@@ -46,7 +46,7 @@ Feature: posh consumer
     And match pos_bad_data_row.event_guid == id
     And match pos_bad_data_row.event_payload_txt == "null"
     And match pos_bad_data_row.event_source_txt == "POS"
-    * def actual_event_ts = parser.parseDate(pos_bad_data_row.event_ts, "yyyy-MM-dd'T'HH:mm:ss.nnn'Z'", "yyyy-MM-dd")
+    * def actual_event_ts = parser.parseDate(pos_bad_data_row.event_ts, "yyyy-MM-dd")
     And match actual_event_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pos_bad_data_row.event_type_txt == "UPSERT_PRICE_INFO"
     And match pos_bad_data_row.event_user_id == "null"
@@ -112,7 +112,7 @@ Feature: posh consumer
     And def pos_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_pos_bad_data', {"division": division, "store": store, "upc": upc}).pos_bad_data_row
 
     Then match pos_bad_data_row.average_weight_per_unit_vlu == "null"
-    * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnn'Z'", "yyyy-MM-dd")
+    * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd")
     And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pos_bad_data_row.deleted_flg == "null"
     And match pos_bad_data_row.division_id == division
@@ -151,7 +151,7 @@ Feature: posh consumer
     Then match response.status == 400
 
     #Validate response from the API
-    * def actual_created_ts = parser.parseDate(response.timestamp, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    * def actual_created_ts = parser.parseDate(response.timestamp, "yyyy-MM-dd")
     And match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match response.error == "Bad Request"
     And match response.path == "/"+"<api-event-call>"
@@ -192,7 +192,7 @@ Feature: posh consumer
     #Validate store_prices record in table
     And def pos_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_pos_bad_data', {"division": division, "store": store, "upc": upc}).pos_bad_data_row
 
-    * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnn'Z'", "yyyy-MM-dd")
+    * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd")
     Then match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pos_bad_data_row.deleted_flg == "null"
     And match pos_bad_data_row.division_id == division
@@ -236,7 +236,7 @@ Feature: posh consumer
     #Validate store_prices record in table
     And def pos_bad_data_row = karate.call('classpath:/com/krogerqa/oneppc/common/msql-db.feature@select_pos_bad_data', {"division": division, "store": store, "upc": upc}).pos_bad_data_row
 
-    * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd'T'HH:mm:ss.nnnnnnnn'Z'", "yyyy-MM-dd")
+    * def actual_created_ts = parser.parseDate(pos_bad_data_row.created_ts, "yyyy-MM-dd")
     Then match actual_created_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pos_bad_data_row.deleted_flg == "null"
     And match pos_bad_data_row.division_id == division
