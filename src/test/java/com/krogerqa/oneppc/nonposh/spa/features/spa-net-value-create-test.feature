@@ -8,9 +8,9 @@ Feature: non posh consumer
       | event                     | division | store   | price         | quantity      | linkCode        | promoCode     | timestamp                  | regularPrice  | regularNFor   | referencePriceAmt | effDate       |
       | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 7.99          | 1             | ''              | ''            | '2025-01-07T09:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
       | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 10.19         | 1             | '0010000031960' | '31960'       | '2025-01-08T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
-      | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 10.89         | 1             | '0010000010408' | '10408'       | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
+      | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 10.89         | 1             | '0010000012401' | '12401'       | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
       | 'UPSERT_PRICE_INFO'       | '014'    | '00383' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '2025-01-09T10:50:59.215Z' | 19.10         | 2             | 15.00             | '01/10/2025'  |
-      | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 7.00          | 1             | '0010000010408' | '10408'       | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
+      | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 7.00          | 1             | '0010000012401' | '12401'       | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
       | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 15.00         | 1             | ''              | ''            | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
       | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 19.00         | 1             | '0010000031970' | '31970'       | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
 
