@@ -18,6 +18,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.referenceNFor = 5
     Given karate.log(upsert_price_info_payload)
 
+    * def type = upsert_price_info_payload.eventHeader.type
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
@@ -36,8 +37,16 @@ Feature: posh consumer
     #Get unit_of_measure
     And def unit_of_measure = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_unit_of_measure_from_item_attribute', {"item_id": upc}).unit_of_measure
 
-    #Validate store_prices record in table
+    #Get row from store_prices tables
     And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
+
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:/com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    And karate.call('classpath:/com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
+    #Validate store_prices record in table
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -174,6 +183,7 @@ Feature: posh consumer
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
+    * def type = upsert_price_info_payload.eventHeader.type
     * def linked_offer_cd = upsert_price_info_payload.cpnNo
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def promo_effective_date = parser.parseDate(upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
@@ -194,8 +204,16 @@ Feature: posh consumer
     #Produce upsert_price_info in desp
     When karate.call('<api-event-call>', upsert_price_info_payload)
 
-    #Validate store_prices record in table
+    #Get row from store_prices tables
     And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
+
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:/com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    And karate.call('classpath:/com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
+    #Validate store_prices record in table
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -329,6 +347,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.easCd = null
     Given karate.log(upsert_price_info_payload)
 
+    * def type = upsert_price_info_payload.eventHeader.type
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
@@ -352,8 +371,16 @@ Feature: posh consumer
     #Produce upsert_price_info in desp
     When karate.call('upsert-price-info-event.feature', upsert_price_info_payload)
 
-    #Validate store_prices record in table
+    #Get row from store_prices tables
     And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
+
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:/com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    And karate.call('classpath:/com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
+    #Validate store_prices record in table
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -481,6 +508,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.easCd = null
     Given karate.log(upsert_price_info_payload)
 
+    * def type = upsert_price_info_payload.eventHeader.type
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
@@ -504,8 +532,17 @@ Feature: posh consumer
     #Produce upsert_price_info in desp
     When karate.call('upsert-price-info-event.feature', upsert_price_info_payload)
 
-    #Validate store_prices record in table
+    #Get row from store_prices tables
     And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
+
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:/com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    And karate.call('classpath:/com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
+
+    #Validate store_prices record in table
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -633,6 +670,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.easCd = null
     Given karate.log(upsert_price_info_payload)
 
+    * def type = upsert_price_info_payload.eventHeader.type
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
@@ -656,8 +694,16 @@ Feature: posh consumer
     #Produce upsert_price_info in desp
     When karate.call('upsert-price-info-event.feature', upsert_price_info_payload)
 
-    #Validate store_prices record in table
+    #Get row from store_prices tables
     And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
+
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:/com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    And karate.call('classpath:/com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
+    #Validate store_prices record in table
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -786,6 +832,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.depPluNo = '9740'
     Given karate.log(upsert_price_info_payload)
 
+    * def type = upsert_price_info_payload.eventHeader.type
     * def division = upsert_price_info_payload.division
     * def store = upsert_price_info_payload.store
     * def upc = upsert_price_info_payload.upc
@@ -809,8 +856,16 @@ Feature: posh consumer
     #Produce upsert_price_info in desp
     When karate.call('upsert-price-info-event.feature', upsert_price_info_payload)
 
-    #Validate store_prices record in table
+    #Get row from store_prices tables
     And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
+
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:/com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    And karate.call('classpath:/com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
+    #Validate store_prices record in table
     Then match store_prices_row.item_id == upc
     * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
