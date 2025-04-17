@@ -129,6 +129,11 @@ Feature: create test payloads
             var merged = karate.merge(sample_json, cleaned);
             delete merged.event;
             break;
+          case 'REM_UPSERT':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/rem.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
           default: karate.log('Event is unknown');
         }
         final_payloads.push(merged);
