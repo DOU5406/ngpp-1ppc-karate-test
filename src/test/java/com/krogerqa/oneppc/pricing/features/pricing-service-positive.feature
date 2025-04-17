@@ -622,7 +622,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
 
   @regression
   Scenario: Validate Pricing Service retrieves correct information from the Base Item by using its trailer_item_id in the request.
-    * def upc = "0007934611741"
+    * def upc = "0007675016062"
     * def trailer_item = "0007675008144"
     * def new_price = payloads_array[16].regularPrice
     * def reg_expected_description = '$' + new_price.toString()
@@ -649,8 +649,8 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And match pricingServiceResponse[0].store.location.facilityId == facility_id
     * def actual_effective_date = parser.parseDate(pricingServiceResponse[0].store.effectiveDate, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
     And match actual_effective_date == effective_date
-    And match pricingServiceResponse[0].store.orderBy == ''
-    And match pricingServiceResponse[0].store.sellBy == ''
+    And match pricingServiceResponse[0].store.orderBy == 'unit'
+    And match pricingServiceResponse[0].store.sellBy == 'unit'
     And match pricingServiceResponse[0].store.electronicArticleSurveillanceCd == payloads_array[14].easCd
     And match pricingServiceResponse[0].store.womenInfantChildFlg == "N"
     And match pricingServiceResponse[0].store.feeLinksCd == "0000"
