@@ -58,6 +58,12 @@ Feature: Cassandra database utility
     When def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
     And def facility_id = dlt_facility_id_xref_row.facility_id
 
+  @delete_dlt_facility_id_xref
+  Scenario: delete records from one_ppc_dlt_facility_id_xref table
+    # delete record from one_ppc_dlt_facility_id_xref table with division_id and store_id
+    Given cassandra_utility.query(cassandra_session, "delete from one_ppc_dlt_facility_id_xref where division_id = '" + division_id + "' and store_id = '" + store_id + "';")
+
+
   @delete_local_price_coupons_epc_lkp
   Scenario: delete record from one_ppc_local_price_coupons_epc_lkp table
     # delete record from one_ppc_local_price_coupons_epc_lkp table with division and store
