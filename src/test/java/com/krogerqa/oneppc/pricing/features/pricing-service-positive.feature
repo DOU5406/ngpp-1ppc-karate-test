@@ -623,7 +623,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
   @regression
   Scenario: Validate Pricing Service retrieves correct information from the Base Item by using its trailer_item_id in the request.
     * def upc = "0007934611741"
-    * def trailer_item = "0007934612711"
+    * def trailer_item = "0007675008144"
     * def new_price = payloads_array[16].regularPrice
     * def reg_expected_description = '$' + new_price.toString()
     * def division = payloads_array[16].division
