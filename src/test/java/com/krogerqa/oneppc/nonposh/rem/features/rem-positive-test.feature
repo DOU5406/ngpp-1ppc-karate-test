@@ -23,7 +23,7 @@ Feature: Positive test cases for REM API
     * def facility = payloads_array[0].facilityID
 
     #Cleaning out the existing data with division_id and store_id
-    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_dlt_facility_id_xref', {"division_id": division, "store_id": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_dlt_facility_id_xref', {"division_id": division, "store_id": store})
 
     #Produce REM_UPSERT message
     When karate.call('classpath:/com/krogerqa/oneppc/nonposh/rem/features/rem.feature', payloads_array[0])
@@ -42,7 +42,7 @@ Feature: Positive test cases for REM API
     And match facility_id_xref_row.open_dt == "null"
 
     #Cleaning out the existing data with division_id and store_id
-    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_dlt_facility_id_xref', {"division_id": division, "store_id": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_dlt_facility_id_xref', {"division_id": division, "store_id": store})
 
 
   #----------------------------------------------------Scenario 2----------------------------------------------------
@@ -56,7 +56,7 @@ Feature: Positive test cases for REM API
     * def facility = payloads_array[1].facilityID
 
     #Cleaning out the existing data with division_id and store_id
-    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_dlt_facility_id_xref', {"division_id": division, "store_id": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_dlt_facility_id_xref', {"division_id": division, "store_id": store})
 
     #Produce REM_UPSERT message
     When karate.call('classpath:/com/krogerqa/oneppc/nonposh/rem/features/rem.feature', payloads_array[1])
@@ -95,4 +95,4 @@ Feature: Positive test cases for REM API
     And match facility_id_xref_row_2.open_dt == "null"
 
     #Cleaning out the existing data with division_id and store_id
-    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_dlt_facility_id_xref', {"division_id": division, "store_id": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_dlt_facility_id_xref', {"division_id": division, "store_id": store})
