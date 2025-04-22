@@ -9,33 +9,41 @@ Feature: Pricing Service (Azure) Automated smoke test suite
 
     #Read and mock the test payload
     * table events
-      | event                               | upc             | division      | store         | regularPrice  | promoPrice    | promoNFor     | maxCpnQty     | cpnNo           | referencePriceAmt | loyaltyFlag   | labelCode    | untFtrAm      | untPrcSizeCd  | untOvdCd      | referenceNFor | easCd         | promoEffectiveDate | promoExpirationDate  | itemIds                            | linkedOffer   | effDate       | transactionDate | giveAllPrices | handoffZipCode | level          |
-      | 'UPSERT_PRICE_INFO'                 | '0019235703709' | '#notpresent' | '#notpresent' | 22.95         | '#notpresent' | '#notpresent' | null          | '0010000010375' | '0.0'             | null          | 'R018'       | 0             | null          | null          | 5             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'UPSERT_PRICE_INFO'                 | '0019235703710' | '#notpresent' | '#notpresent' | 9.99          | 15.50         | 2             | 99            | '987654322'     | '0.0'             | null          | 'R018'       | 1             | "Y"           | "Y"           | 1             | null          | "10/22/2024"       | "01/22/2025"         | '#notpresent'                      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'UPSERT_PRICE_INFO'                 | '0019235703711' | '#notpresent' | '#notpresent' | 7.50          | 6.50          | 1             | 99            | '987654323'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | null          | "05/22/2025"       | "05/30/2025"         | '#notpresent'                      | '#notpresent' | '05/10/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'UPSERT_PRICE_INFO'                 | '0019235703711' | '#notpresent' | '#notpresent' | 8.50          | 16            | 2             | 15            | '202410221'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | null          | "07/23/2025"       | "07/22/2025"         | '#notpresent'                      | '#notpresent' | "06/17/2025"  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'UPSERT_PRICE_INFO'                 | '0019235703712' | '#notpresent' | '#notpresent' | 4.5           | 8             | 2             | 99            | '987654324'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | '#notpresent' | "10/22/2024"       | "01/22/2025"         | '#notpresent'                      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'UPSERT_PRICE_INFO'                 | '0019235703712' | '#notpresent' | '#notpresent' | 6             | 5             | 1             | 50            | '202410222'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | '#notpresent' | "01/23/2025"       | "02/22/2025"         | '#notpresent'                      | '#notpresent' | "01/10/2026"  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'UPSERT_PRICE_INFO'                 | '0019235703715' | '#notpresent' | '#notpresent' | 99.99         | '#notpresent' | '#notpresent' | null          | '0010000010375' | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | "12/01/2025"  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'UPSERT_PRICE_INFO'                 | '0019235703716' | '#notpresent' | '#notpresent' | 3.99          | 7             | 1             | 25            | '987654479'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | '#notpresent' | "01/22/2025"       | "02/22/2025"         | '#notpresent'                      | '#notpresent' | "01/01/2025"  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703709']                  | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703710']                  | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703711']                  | '#notpresent' | '#notpresent' | '#notpresent'   | true          | '#notpresent'  | '#notpresent'  |
-      | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703712']                  | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703715']                  | '#notpresent' | '#notpresent' | "2025-12-02"    | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703716']                  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'UPSERT_PRICE_INFO'                 | '0007934611741' | '#notpresent' | '00383'       | 10.50         | '#notpresent' | '#notpresent' | null          | '0090000009876' | '0.0'             | null          | 'R018'       | 0             | null          | null          | 5             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '01/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0007934611741']                  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'UPSERT_PRICE_INFO'                 | '0007675016062' | '#notpresent' | '00383'       | 10.50         | '#notpresent' | '#notpresent' | null          | '0090000009876' | '0.0'             | null          | 'R018'       | 0             | null          | null          | 5             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '01/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0007675008144']                  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'REGIONAL_REGULAR'                  | '0002108103377' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'PRICING_SERVICE'                   | '#notpresent'   | null          | null          | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0002108133428']                  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '19703'        |  null          |
-      | 'UPSERT_PRICE_INFO'                 | '0007166200048' | '#notpresent' | '00383'       | '6.50'        | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '0.0'             | null          | 'R018'       | 0             | null          | null          | 5             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '01/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'UPSERT_PRICE_INFO'                 | '0007042401333' | '#notpresent' | '00383'       | '9.99'        | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '01/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'PRICING_SERVICE'                   | '#notpresent'   | null          | null          | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0007166200641','0007042408103']  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '19703'        |  null          |
-      | 'UPSERT_PRICE_INFO'                 | '0400604804113' | '#notpresent' | '00383'       | '3.15'        | 6             | 2             | null          | '0090000009876' | '1.0'             | null          | 'R018'       | 0             | null          | null          | 2             | '#notpresent' | "10/22/2024"       | "05/30/2026"         | '#notpresent'                      | '#notpresent' | '01/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'UPSERT_PRICE_INFO'                 | '0019640920937' | '#notpresent' | '00383'       | '2.25'        | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '1.0'             | null          | 'R018'       | 0             | null          | null          | 2             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '01/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 'PRICING_SERVICE'                   | '#notpresent'   | null          | null          | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0400604804113','0000000096440']  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '#notpresent'  |  null          |
+      | id | event                               | upc             | division      | store         | regularPrice  | promoPrice    | promoNFor     | maxCpnQty     | cpnNo           | referencePriceAmt | loyaltyFlag   | labelCode    | untFtrAm      | untPrcSizeCd  | untOvdCd      | referenceNFor | easCd         | promoEffectiveDate | promoExpirationDate  | itemIds                            | linkedOffer   | effDate       | transactionDate | giveAllPrices | handoffZipCode | level          |
+      | 0  | 'UPSERT_PRICE_INFO'                 | '0019235703709' | '#notpresent' | '#notpresent' | 22.95         | '#notpresent' | '#notpresent' | null          | '0010000010375' | '0.0'             | null          | 'R018'       | 0             | null          | null          | 5             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 1  | 'UPSERT_PRICE_INFO'                 | '0019235703710' | '#notpresent' | '#notpresent' | 9.99          | 15.50         | 2             | 99            | '987654322'     | '0.0'             | null          | 'R018'       | 1             | "Y"           | "Y"           | 1             | null          | "10/22/2024"       | "01/22/2025"         | '#notpresent'                      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 2  | 'UPSERT_PRICE_INFO'                 | '0019235703711' | '#notpresent' | '#notpresent' | 7.50          | 6.50          | 1             | 99            | '987654323'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | null          | "05/22/2025"       | "05/30/2025"         | '#notpresent'                      | '#notpresent' | '05/10/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 3  | 'UPSERT_PRICE_INFO'                 | '0019235703711' | '#notpresent' | '#notpresent' | 8.50          | 16            | 2             | 15            | '202410221'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | null          | "07/23/2025"       | "07/22/2025"         | '#notpresent'                      | '#notpresent' | "06/17/2025"  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 4  | 'UPSERT_PRICE_INFO'                 | '0019235703712' | '#notpresent' | '#notpresent' | 4.5           | 8             | 2             | 99            | '987654324'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | '#notpresent' | "10/22/2024"       | "01/22/2025"         | '#notpresent'                      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 5  | 'UPSERT_PRICE_INFO'                 | '0019235703712' | '#notpresent' | '#notpresent' | 6             | 5             | 1             | 50            | '202410222'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | '#notpresent' | "01/23/2025"       | "02/22/2025"         | '#notpresent'                      | '#notpresent' | "01/10/2026"  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 6  | 'UPSERT_PRICE_INFO'                 | '0019235703715' | '#notpresent' | '#notpresent' | 99.99         | '#notpresent' | '#notpresent' | null          | '0010000010375' | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | "12/01/2025"  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 7  | 'UPSERT_PRICE_INFO'                 | '0019235703716' | '#notpresent' | '#notpresent' | 3.99          | 7             | 1             | 25            | '987654479'     | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | '#notpresent' | "01/22/2025"       | "02/22/2025"         | '#notpresent'                      | '#notpresent' | "01/01/2025"  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 8  | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703709']                  | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 9  | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703710']                  | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 10 | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703711']                  | '#notpresent' | '#notpresent' | '#notpresent'   | true          | '#notpresent'  | '#notpresent'  |
+      | 11 | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703712']                  | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 12 | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703715']                  | '#notpresent' | '#notpresent' | "2025-12-02"    | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 13 | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00406'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0019235703716']                  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 14 | 'UPSERT_PRICE_INFO'                 | '0007934611741' | '#notpresent' | '00383'       | 10.50         | '#notpresent' | '#notpresent' | null          | '0090000009876' | '0.0'             | null          | 'R018'       | 0             | null          | null          | 5             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '01/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 15 | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0007934611741']                  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 16 | 'UPSERT_PRICE_INFO'                 | '0007675016062' | '#notpresent' | '00383'       | 10.50         | '#notpresent' | '#notpresent' | null          | '0090000009876' | '0.0'             | null          | 'R018'       | 0             | null          | null          | 5             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '01/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 17 | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0007675008144']                  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 18 | 'REGIONAL_REGULAR'                  | '0002108103377' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 19 | 'PRICING_SERVICE'                   | '#notpresent'   | null          | null          | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0002108133428']                  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '19703'        |  null          |
+      | 20 | 'UPSERT_PRICE_INFO'                 | '0007166200048' | '#notpresent' | '00383'       | '6.50'        | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '0.0'             | null          | 'R018'       | 0             | null          | null          | 5             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '01/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 21 | 'UPSERT_PRICE_INFO'                 | '0007042401333' | '#notpresent' | '00383'       | '9.99'        | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '0.0'             | null          | 'R018'       | 0             | null          | null          | 1             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '01/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 22 | 'PRICING_SERVICE'                   | '#notpresent'   | null          | null          | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0007166200641','0007042408103']  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '19703'        |  null          |
+      | 23 | 'UPSERT_PRICE_INFO'                 | '0400604804113' | '#notpresent' | '00383'       | '3.15'        | 6             | 2             | null          | '0090000009876' | '1.0'             | null          | 'R018'       | 0             | null          | null          | 2             | '#notpresent' | "10/22/2024"       | "05/30/2026"         | '#notpresent'                      | '#notpresent' | '01/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 24 | 'UPSERT_PRICE_INFO'                 | '0019640920937' | '#notpresent' | '00383'       | '2.25'        | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '1.0'             | null          | 'R018'       | 0             | null          | null          | 2             | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '01/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 25 | 'PRICING_SERVICE'                   | '#notpresent'   | null          | null          | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0400604804113','0000000096440']  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '#notpresent'  |  null          |
+      | 26 | 'REGIONAL_REGULAR'                  | '0087999900462' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 27 | 'PRICING_SERVICE'                   | '#notpresent'   | null          | null          | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0087999900462']                  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '19703'        |  null          |
+      | 28 | 'REGIONAL_REGULAR'                  | '0001111018193' | '#notpresent' | '9.99'        | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 29 | 'REGIONAL_REGULAR'                  | '0085007400566' | '#notpresent' | '5.15'        | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 30 | 'PRICING_SERVICE'                   | '#notpresent'   | null          | null          | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0001111018193','0068692444662']  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '19703'        |  null          |
+      | 31 | 'REGIONAL_REGULAR'                  | '0005465210354' | '#notpresent' | '7.50'        | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 32 | 'REGIONAL_REGULAR'                  | '0007654940049' | '#notpresent' | '14.25'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'                      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 33 | 'PRICING_SERVICE'                   | '#notpresent'   | null          | null          | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | ['0068692433109','0068692455755']  | '#notpresent' | '#notpresent' | "2025-01-22"    | '#notpresent' | '19703'        |  null          |
 
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
@@ -692,7 +700,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[18])
 
     #Produce pricing service call and store Pricing Service response in a variable
-    * payloads_array[19].filter.level = null
+    * payloads_array[19].filter.level = 'regional'
     * payloads_array[19].filter.division = null
     * payloads_array[19].filter.store = null
     And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') payloads_array[19]
@@ -912,3 +920,174 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc1, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc2, "division": division, "store": store})
+
+  @regression
+  Scenario: Validate Pricing Service retrieves correct information of a Regional Item by using its base_item_id in the request.
+    * def upc = "0087999900462"
+    * def clusterCode = payloads_array[26].clusterCode
+    * def new_price = payloads_array[26].regularPrice
+    * def effective_date = parser.parseDate(payloads_array[26].effectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+
+    #Cleaning out the existing data with delete_regional_regular in desp
+    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc, "clusterCode": clusterCode, "effectiveDate": effective_date})
+
+    #Produce REGIONAL_REGULAR in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[26])
+
+    #Produce pricing service call and store Pricing Service response in a variable
+    * payloads_array[27].filter.level = 'regional'
+    * payloads_array[27].filter.division = null
+    * payloads_array[27].filter.store = null
+    And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') payloads_array[27]
+    * def pricingServiceResponse = pricingServiceCall.response
+    Given karate.log(pricingServiceResponse)
+
+    Then match pricingServiceResponse[0].itemId == upc
+    And match pricingServiceResponse[0].regional.clusterCode == clusterCode
+    And match pricingServiceResponse[0].regional.regular.nFor.count == 1
+    And match pricingServiceResponse[0].regional.regular.nFor.price == +new_price
+    And match pricingServiceResponse[0].regional.regular.unitPrice == +new_price
+    And match pricingServiceResponse[0].regional.promo == null
+    And match pricingServiceResponse[0].regional.linkedOfferCode == ''
+    And match pricingServiceResponse[0].regional.orderByDsc == ''
+    And match pricingServiceResponse[0].regional.sellByDsc == ''
+    * def actual_effective_date = parser.parseDate(pricingServiceResponse[0].regional.effectiveDate, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_effective_date == effective_date
+    And match pricingServiceResponse[0].regional.expirationDate == null
+    * def actual_modified_ts = parser.parseDate(pricingServiceResponse[0].regional.modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match pricingServiceResponse[0].regional.upcType == 'BASE'
+
+    #Cleaning out the existing data with delete_regional_regular in desp
+    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc, "clusterCode": clusterCode, "effectiveDate": effective_date})
+
+  @regression
+  Scenario: Validate Pricing Service retrieves correct information of 2 Regional items by using a base item and trailer item in the request.
+    * def upc1 = "0001111018193"
+    * def trailerItem1 = '0008339100349'
+    * def upc2 = "0085007400566"
+    * def trailerItem2 = '0068692444662'
+    * def clusterCode = payloads_array[28].clusterCode
+    * def new_price1 = payloads_array[28].regularPrice
+    * def new_price2 = payloads_array[29].regularPrice
+    * def effective_date = parser.parseDate(payloads_array[28].effectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+
+    #Cleaning out the existing data with delete_regional_regular in desp
+    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc1, "clusterCode": clusterCode, "effectiveDate": effective_date})
+    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc2, "clusterCode": clusterCode, "effectiveDate": effective_date})
+
+    #Produce REGIONAL_REGULAR calls for both upcs  in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[28])
+    And karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[29])
+
+
+    #Produce pricing service call and store Pricing Service response in a variable
+    * payloads_array[30].filter.level = 'regional'
+    * payloads_array[30].filter.division = null
+    * payloads_array[30].filter.store = null
+    And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') payloads_array[30]
+    * def pricingServiceResponse = pricingServiceCall.response
+    Given karate.log(pricingServiceResponse)
+
+    #Validate Pricing Service response
+    Then match pricingServiceResponse[0].itemId == upc1
+    And match pricingServiceResponse[0].regional.clusterCode == clusterCode
+    And match pricingServiceResponse[0].regional.regular.nFor.count == 1
+    And match pricingServiceResponse[0].regional.regular.nFor.price == +new_price1
+    And match pricingServiceResponse[0].regional.regular.unitPrice == +new_price1
+    And match pricingServiceResponse[0].regional.promo == null
+    And match pricingServiceResponse[0].regional.linkedOfferCode == ''
+    And match pricingServiceResponse[0].regional.orderByDsc == 'UNIT'
+    And match pricingServiceResponse[0].regional.sellByDsc == 'UNIT'
+    * def actual_effective_date = parser.parseDate(pricingServiceResponse[0].regional.effectiveDate, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_effective_date == effective_date
+    And match pricingServiceResponse[0].regional.expirationDate == null
+    * def actual_modified_ts = parser.parseDate(pricingServiceResponse[0].regional.modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match pricingServiceResponse[0].regional.upcType == 'BASE'
+
+    And match pricingServiceResponse[1].itemId == trailerItem2
+    And match pricingServiceResponse[1].regional.clusterCode == clusterCode
+    And match pricingServiceResponse[1].regional.regular.nFor.count == 1
+    And match pricingServiceResponse[1].regional.regular.nFor.price == +new_price2
+    And match pricingServiceResponse[1].regional.regular.unitPrice == +new_price2
+    And match pricingServiceResponse[1].regional.promo == null
+    And match pricingServiceResponse[1].regional.linkedOfferCode == ''
+    And match pricingServiceResponse[1].regional.orderByDsc == ''
+    And match pricingServiceResponse[1].regional.sellByDsc == ''
+    * def actual_effective_date = parser.parseDate(pricingServiceResponse[1].regional.effectiveDate, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_effective_date == effective_date
+    And match pricingServiceResponse[1].regional.expirationDate == null
+    * def actual_modified_ts = parser.parseDate(pricingServiceResponse[0].regional.modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match pricingServiceResponse[1].regional.upcType == 'TRAILER'
+
+    #Cleaning out the existing data with delete_regional_regular in desp
+    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc1, "clusterCode": clusterCode, "effectiveDate": effective_date})
+    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc2, "clusterCode": clusterCode, "effectiveDate": effective_date})
+
+  @regression
+  Scenario: Validate Pricing Service retrieves correct information for Regional Regular prices in case we send two trailer items in the request.
+    * def upc1 = '0005465210354'
+    * def upc2 = '0007654940049'
+    * def trailerItem1 = '0068692433109'
+    * def trailerItem2 = '0068692455755'
+    * def clusterCode = payloads_array[31].clusterCode
+    * def new_price1 = payloads_array[31].regularPrice
+    * def new_price2 = payloads_array[32].regularPrice
+    * def effective_date = parser.parseDate(payloads_array[31].effectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+
+    #Cleaning out the existing data with delete_regional_regular in desp
+    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc1, "clusterCode": clusterCode, "effectiveDate": effective_date})
+    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc2, "clusterCode": clusterCode, "effectiveDate": effective_date})
+
+    #Produce REGIONAL_REGULAR calls for both upcs  in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[31])
+    And karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[32])
+
+
+    #Produce pricing service call and store Pricing Service response in a variable
+    * payloads_array[33].filter.level = 'regional'
+    * payloads_array[33].filter.division = null
+    * payloads_array[33].filter.store = null
+    And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') payloads_array[33]
+    * def pricingServiceResponse = pricingServiceCall.response
+    Given karate.log(pricingServiceResponse)
+
+    #Validate Pricing Service response
+    Then match pricingServiceResponse[0].itemId == trailerItem1
+    And match pricingServiceResponse[0].regional.clusterCode == clusterCode
+    And match pricingServiceResponse[0].regional.regular.nFor.count == 1
+    And match pricingServiceResponse[0].regional.regular.nFor.price == +new_price1
+    And match pricingServiceResponse[0].regional.regular.unitPrice == +new_price1
+    And match pricingServiceResponse[0].regional.promo == null
+    And match pricingServiceResponse[0].regional.linkedOfferCode == ''
+    And match pricingServiceResponse[0].regional.orderByDsc == ''
+    And match pricingServiceResponse[0].regional.sellByDsc == ''
+    * def actual_effective_date = parser.parseDate(pricingServiceResponse[0].regional.effectiveDate, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_effective_date == effective_date
+    And match pricingServiceResponse[0].regional.expirationDate == null
+    * def actual_modified_ts = parser.parseDate(pricingServiceResponse[0].regional.modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match pricingServiceResponse[0].regional.upcType == 'TRAILER'
+
+    And match pricingServiceResponse[1].itemId == trailerItem2
+    And match pricingServiceResponse[1].regional.clusterCode == clusterCode
+    And match pricingServiceResponse[1].regional.regular.nFor.count == 1
+    And match pricingServiceResponse[1].regional.regular.nFor.price == +new_price2
+    And match pricingServiceResponse[1].regional.regular.unitPrice == +new_price2
+    And match pricingServiceResponse[1].regional.promo == null
+    And match pricingServiceResponse[1].regional.linkedOfferCode == ''
+    And match pricingServiceResponse[1].regional.orderByDsc == ''
+    And match pricingServiceResponse[1].regional.sellByDsc == ''
+    * def actual_effective_date = parser.parseDate(pricingServiceResponse[1].regional.effectiveDate, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_effective_date == effective_date
+    And match pricingServiceResponse[1].regional.expirationDate == null
+    * def actual_modified_ts = parser.parseDate(pricingServiceResponse[0].regional.modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match pricingServiceResponse[1].regional.upcType == 'TRAILER'
+
+    #Cleaning out the existing data with delete_regional_regular in desp
+    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc1, "clusterCode": clusterCode, "effectiveDate": effective_date})
+    * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc2, "clusterCode": clusterCode, "effectiveDate": effective_date})
+
