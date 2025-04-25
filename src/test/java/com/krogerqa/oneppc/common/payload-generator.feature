@@ -164,6 +164,12 @@ Feature: create test payloads
             else if (event.eventHeader.type == 'REGIONAL_REGULAR_DELETE'){
               karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', event)
             }
+            else if (event.eventHeader.type == 'LINKED_OFFER_UPSERT_DETAILS'){
+            karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', event)
+            }
+            else{
+              karate.log('Event is unknown');
+            }
           }
           else if (event.type !== undefined){
             if (event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY'){

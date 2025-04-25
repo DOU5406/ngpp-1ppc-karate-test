@@ -4,6 +4,7 @@
     "giveAllPrices": false,
     "division": "014",
     "store": "00383",
+    "handoffZipCode": null,
     "level": "store",
     "itemIds": [
       "0085003462258"
