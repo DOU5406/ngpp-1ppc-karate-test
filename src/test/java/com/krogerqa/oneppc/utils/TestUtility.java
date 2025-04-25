@@ -23,7 +23,7 @@ public class TestUtility {
     public static String getFileArray(String fileName) {
         String delimeter = "\\|";
         String lineData;
-        File fileDat = new File ("src/test/java/com/krogerqa/oneppc/data/"+fileName);
+        File fileDat = new File ("src/test/java/com/krogerqa/oneppc/supportmetrics/features/basetrailer/"+fileName);
         try {
             BufferedReader read = new BufferedReader(new FileReader(fileDat));
             JSONArray array = new JSONArray();
