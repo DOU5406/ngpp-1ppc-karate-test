@@ -16,6 +16,7 @@ function fn() {
         config.pricing_service_host = 'https://ngpp-1ppc-pricing-service.oneppc-stage.kpsazc.dgtl.kroger.com/price'
         config.support_metrics_producer_host = 'https://ngpp-1ppc-support-metrics-stage.oneppc.rch-cdc-axnonprod.kroger.com/'
         config.basket_service_host = 'https://ngpp-1ppc-basket-service.oneppc-stage.kpsazc.dgtl.kroger.com/v2/loyalty/'
+        config.non_posh_host = 'https://ngpp-1ppc-non-posh-consumer.oneppc-stage.kpsazc.dgtl.kroger.com/'
         config.cassandra_db_host = 'lcasoneppc201.kroger.com'
         config.cassandra_db_user = karate.properties['karate.cassandra_username']
         config.cassandra_db_password = karate.properties['karate.cassandra_password']
