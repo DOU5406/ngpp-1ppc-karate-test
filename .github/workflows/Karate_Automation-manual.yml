@@ -30,6 +30,7 @@ on:
           - 'pricing'
           - 'regional'
           - 'spa'
+          - 'rem'
           - 'nonposh'
           - 'basketService'
           - 'supportMetrics'
@@ -115,6 +116,8 @@ jobs:
             echo "TEST_RUNNER_NAME=BasketTestRunner" >> $GITHUB_ENV  
           elif [ "$selected_value" = "supportMetrics" ]; then             
             echo "TEST_RUNNER_NAME=SupportMetricsRunner" >> $GITHUB_ENV  
+          elif [ "$selected_value" = "rem" ]; then             
+            echo "TEST_RUNNER_NAME=RemTestRunner" >> $GITHUB_ENV  
           else
             echo "TEST_RUNNER_NAME=AllAppsRunner" >> $GITHUB_ENV
           fi 

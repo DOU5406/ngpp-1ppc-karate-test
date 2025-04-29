@@ -129,6 +129,11 @@ Feature: create test payloads
             var merged = karate.merge(sample_json, cleaned);
             delete merged.event;
             break;
+          case 'REM_UPSERT':
+            var sample_json = read('classpath:com/krogerqa/oneppc/data/rem.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
           default: karate.log('Event is unknown');
         }
         final_payloads.push(merged);
@@ -158,6 +163,12 @@ Feature: create test payloads
             }
             else if (event.eventHeader.type == 'REGIONAL_REGULAR_DELETE'){
               karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', event)
+            }
+            else if (event.eventHeader.type == 'LINKED_OFFER_UPSERT_DETAILS'){
+            karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', event)
+            }
+            else{
+              karate.log('Event is unknown');
             }
           }
           else if (event.type !== undefined){

@@ -11,6 +11,8 @@ Feature: non posh consumer
       | 'SPA_EPC_NETVALUE_MODIFY' | '014'    | '00383' | 8.99          | 2             | '0010000031961' | '31961'       | '2025-01-13T09:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
       | 'UPSERT_PRICE_INFO'       | '014'    | '00383' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '2025-01-09T10:50:59.215Z' | 12.10         | 1             | 11.50             | '01/14/2025'  |
       | 'SPA_EPC_NETVALUE_MODIFY' | '014'    | '00383' | 9.39          | 1             | '0010000016102' | '16102'       | '2025-01-14T09:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
+      | 'UPSERT_PRICE_INFO'       | '014'    | '00383' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '2025-01-09T10:50:59.215Z' | 10.10         | 1             | 11.90             | '01/14/2025'  |
+      | 'SPA_EPC_NETVALUE_MODIFY' | '014'    | '00383' | 29.99         | 1             | '0010000016102' | '16102'       | '2025-01-14T09:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
@@ -657,6 +659,203 @@ Feature: non posh consumer
     And match store_prices_row.weight_promo_price_required_flg == "null"
     And match store_prices_row.weight_regular_price_required_flg == "null"
     And match store_prices_row.women_infant_child_flg ==  payloads_array[3].wicFl
+
+    #Get Desp Kafka message
+    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+
+    #Validate DESP Kafka nmessage
+    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+
+    #Cleaning out the existing data with delete_price_info in desp and onPrem
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-op-event.feature', {"upc": upc, "division": division, "store": store})
+
+  @regression
+  Scenario: spa_net_value_modify events over a Two Tier Item should remove TwoTier fields
+    * def upc = "1416202500000"
+    * payloads_array[6].jsonPayload.itemId[0] = upc
+    * payloads_array[5].upc = upc
+    * payloads_array[5].labelCode = "TWTR"
+    * payloads_array[5].twoTierEligibleFlag = "Y"
+    * def type = payloads_array[5].eventHeader.type
+    * def division = payloads_array[6].jsonPayload.division
+    * def store = payloads_array[6].jsonPayload.store
+    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def defaultExpTs = "9999-12-31T00:00:00Z"
+    * def actual_spa_effective_date = payloads_array[6].jsonPayload.timestamp
+    * def effective_date = parser.parseDate(payloads_array[5].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def actual_link_code = payloads_array[6].jsonPayload.linkCode
+
+    Given karate.log(payloads_array[5])
+
+    #Get facility id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Cleaning out the existing data with delete_price_info in desp
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
+
+    #Produce UPSERT_PRICE_INFO
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[5])
+
+    #Validate record was successfully inserted into store_prices table
+    * def effective_date_tmp = parser.parseDate(effective_date, "yyyy-MM-dd", "yyyy-MM-dd'T'00:00:00'Z'")
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp}).store_prices_row
+
+    #Validate store_prices record in table
+    Then match store_prices_row.item_id == upc
+    * def actual_effective_date = parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_effective_date == effective_date
+    And match store_prices_row.average_weight_per_unit_vlu == "null"
+    And match store_prices_row.buy_qty == "null"
+    And match store_prices_row.calculated_promo_unit_price_amt == "null"
+    And match store_prices_row.calculated_regular_unit_price_amt == "null"
+    And match store_prices_row.coupon_type_cd == ""
+    And match store_prices_row.default_promo_desc == "null"
+    And match store_prices_row.display_template_txt == "PriceDrop"
+    And match store_prices_row.e_vic_flag == "null"
+    And match store_prices_row.electronic_article_surveillance_cd == "S"
+    And match store_prices_row.epc_calculated_promo_unit_price_amt == "null"
+    And match store_prices_row.epc_calculated_regular_unit_price_amt == "null"
+    And match store_prices_row.epc_default_promo_desc == "null"
+    And match store_prices_row.epc_display_template_txt == "null"
+    And match store_prices_row.epc_linked_offer_cd == "null"
+    And match store_prices_row.epc_loyalty_flg == "null"
+    And match store_prices_row.epc_promo_default_description == "null"
+    And match store_prices_row.epc_promo_effective_ts == "null"
+    And match store_prices_row.epc_promo_equalized_price_amt == "null"
+    And match store_prices_row.epc_promo_equalized_price_denomination == "null"
+    And match store_prices_row.epc_promo_equalized_price_unit == "null"
+    And match store_prices_row.epc_promo_expiration_ts == "null"
+    And match store_prices_row.epc_promo_nfor_cnt == "null"
+    And match store_prices_row.epc_promo_price_amt == "null"
+    And match store_prices_row.epc_promo_quantity_limit_vlu == "null"
+    And match store_prices_row.epc_promo_secondary_description == "null"
+    And match store_prices_row.epc_regular_default_description == "null"
+    And match store_prices_row.epc_regular_effective_ts == "null"
+    And match store_prices_row.epc_regular_equalized_price_amt == "null"
+    And match store_prices_row.epc_regular_equalized_price_denomination == "null"
+    And match store_prices_row.epc_regular_equalized_price_unit == "null"
+    And match store_prices_row.epc_regular_expiration_ts == "null"
+    And match store_prices_row.epc_regular_nfor_cnt == "null"
+    And match store_prices_row.epc_regular_price_amt == "null"
+    And match store_prices_row.epc_regular_secondary_description == "null"
+    And match store_prices_row.epc_type_txt == ""
+    And match store_prices_row.event_type_cd == "STORE_PRICE_UPDATE_EVENT"
+    And match store_prices_row.fee_links_cd ==  payloads_array[5].depPluNo
+    And match store_prices_row.fsa_flg == payloads_array[5].fsaFl
+    And match store_prices_row.get_qty == "null"
+    And match store_prices_row.health_saving_account_flg == "null"
+    And match store_prices_row.label_cd ==  payloads_array[5].labelCode
+    And match store_prices_row.linked_offer_cd == ""
+    And match store_prices_row.loyalty_flg ==  "null"
+    * def actual_modified_ts = parser.parseDate(store_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
+    And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match store_prices_row.order_by_dsc == "null"
+    And match store_prices_row.pct_off_vlu == 0
+    And match store_prices_row.price_required_flg ==  payloads_array[5].prcReqFl
+    And match store_prices_row.promo_default_description == "null"
+    And match store_prices_row.promo_effective_ts == "null"
+    And match store_prices_row.promo_equalized_price_amt == "null"
+    And match store_prices_row.promo_equalized_price_denomination == "null"
+    And match store_prices_row.promo_equalized_price_unit == "null"
+    And match store_prices_row.promo_equivalized_unit_price == "null"
+    And match store_prices_row.promo_expiration_ts == "null"
+    And match store_prices_row.promo_nfor_cnt == "null"
+    And match store_prices_row.promo_price_amt == "null"
+    And match store_prices_row.promo_quantity_limit_vlu == "null"
+    And match store_prices_row.promo_secondary_description == "null"
+    And match store_prices_row.quantity_required_flg == "N"
+    And match store_prices_row.real_time_price_adjustment_effective_ts == defaultExpTs
+    And match store_prices_row.real_time_price_adjustment_expiration_ts == "null"
+    And match store_prices_row.recall_flg == "null"
+    And match store_prices_row.reduced_price_amt == 0
+    And match store_prices_row.reduced_qty_cnt == 0
+    And match store_prices_row.reference_price_amt == payloads_array[5].referencePriceAmt
+    And match store_prices_row.reference_nfor_cnt == payloads_array[5].referenceNFor
+    And match store_prices_row.two_tier_eligible_flag == "Y"
+    And match store_prices_row.regular_default_description == "null"
+    * def actual_regular_effective_ts = parser.parseDate(store_prices_row.regular_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    And match actual_regular_effective_ts == effective_date
+    And match store_prices_row.regular_equalized_price_amt == 10.1
+    And match store_prices_row.regular_equalized_price_denomination == "DOLLAR"
+    And match store_prices_row.regular_equalized_price_unit == "PER EACH"
+    And match store_prices_row.regular_equivalized_unit_price == "null"
+    And match store_prices_row.regular_expiration_ts == "null"
+    And match store_prices_row.regular_nfor_cnt ==  payloads_array[5].regularNFor
+    And match store_prices_row.regular_price_amt ==  payloads_array[5].regularPrice
+    And match store_prices_row.regular_secondary_description == "null"
+    And match store_prices_row.restricted_sale_item_cd ==  payloads_array[5].rstSlsCd
+    And match store_prices_row.sell_by_dsc == "null"
+    And match store_prices_row.source_cd == "merchandising-price"
+    And match store_prices_row.tare_weight_cd == "0"
+    And match store_prices_row.unit_factor_amt ==  payloads_array[5].untFtrAm
+    And match store_prices_row.unit_of_measure == "null"
+    And match store_prices_row.unit_per_cd ==  payloads_array[5].untOvdCd
+    And match store_prices_row.unit_size_cd ==  payloads_array[5].untPrcSizeCd
+    And match store_prices_row.upc_type == "BASE"
+    And match store_prices_row.weight_promo_price_required_flg == "null"
+    And match store_prices_row.weight_regular_price_required_flg == "null"
+    And match store_prices_row.women_infant_child_flg ==  payloads_array[5].wicFl
+
+
+    * def type = payloads_array[6].type
+    * def regularNfor = payloads_array[6].jsonPayload.quantity
+    * def regularPrice = payloads_array[6].jsonPayload.price
+    * def expectedTag = "YellowTag"
+    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def defaultExpTs = "9999-12-31T00:00:00Z"
+    * def actual_spa_effective_date = payloads_array[6].jsonPayload.timestamp
+
+    And karate.log(payloads_array[6])
+
+    #Produce SPA_EPC_NETVALUE_MODIFY in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[6])
+
+    #Get linked offer from 'local_price_linked_offer_details_lkp' table
+    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": actual_link_code}).linked_offer_details_lkp_row
+
+    #Validate record was successfully inserted into store_prices table
+    * def effective_date_tmp = parser.parseDate(effective_date, "yyyy-MM-dd", "yyyy-MM-dd'T'00:00:00'Z'")
+    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "SPA_EPC_NETVALUE_MODIFY"}).store_prices_row
+
+    #Validate store_prices record in table
+    Then match store_prices_row.item_id == upc
+    And match store_prices_row.average_weight_per_unit_vlu == "null"
+    And match store_prices_row.buy_qty == linked_offer_details_lkp_row.buy_qty == null ? 'null' : linked_offer_details_lkp_row.buy_qty
+    And match store_prices_row.cents_off_amt == linked_offer_details_lkp_row.cents_off_amt
+    And match store_prices_row.coupon_type_cd == linked_offer_details_lkp_row.coupon_type_cd
+    And match store_prices_row.display_template_txt == "PriceDrop"
+    And match store_prices_row.electronic_article_surveillance_cd == "S"
+    And match store_prices_row.epc_calculated_promo_unit_price_amt == "null"
+    And match store_prices_row.epc_calculated_regular_unit_price_amt == "null"
+    And match store_prices_row.epc_default_promo_desc == "null"
+    And match store_prices_row.epc_display_template_txt == expectedTag
+    And match store_prices_row.epc_linked_offer_cd == actual_link_code
+    And match store_prices_row.epc_loyalty_flg == "null"
+    And match store_prices_row.epc_promo_default_description == "null"
+    And match store_prices_row.epc_promo_effective_ts == actual_spa_effective_date
+    And match store_prices_row.epc_promo_equalized_price_amt == 19.99
+    And match store_prices_row.epc_promo_equalized_price_denomination == "DOLLAR"
+    And match store_prices_row.epc_promo_equalized_price_unit == "PER EACH"
+    And match store_prices_row.epc_promo_expiration_ts == linked_offer_details_lkp_row.expiration_ts
+    And match store_prices_row.epc_promo_nfor_cnt == regularNfor
+    And match store_prices_row.epc_promo_price_amt == 19.99
+    And match store_prices_row.epc_promo_quantity_limit_vlu == "null"
+    And match store_prices_row.epc_promo_secondary_description == "null"
+    And match store_prices_row.epc_regular_default_description == "null"
+    And match store_prices_row.epc_regular_effective_ts == actual_spa_effective_date
+    And match store_prices_row.epc_regular_equalized_price_amt == 29.99
+    And match store_prices_row.epc_regular_equalized_price_denomination == "DOLLAR"
+    And match store_prices_row.epc_regular_equalized_price_unit == "PER EACH"
+    And match store_prices_row.epc_regular_expiration_ts == "null"
+    And match store_prices_row.epc_regular_nfor_cnt == regularNfor
+    And match store_prices_row.epc_regular_price_amt == regularPrice
+    And match store_prices_row.epc_regular_secondary_description == "null"
+    And match store_prices_row.epc_type_txt == "INSERT_LINKED_OFFER"
+    And match store_prices_row.event_type_cd == type
+    And match store_prices_row.reference_price_amt == "null"
+    And match store_prices_row.reference_nfor_cnt == "null"
+    And match store_prices_row.two_tier_eligible_flag == "null"
 
     #Get Desp Kafka message
     And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
