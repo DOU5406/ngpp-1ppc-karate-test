@@ -8,13 +8,23 @@ Feature: non posh consumer
       | event                     | division | store   | price         | quantity      | linkCode        | promoCode     | timestamp                  | regularPrice  | regularNFor   | referencePriceAmt | effDate       |
       | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 7.99          | 1             | ''              | ''            | '2025-01-07T09:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
       | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 10.19         | 1             | '0010000031960' | '31960'       | '2025-01-08T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
-      | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 10.89         | 1             | '0090000012401' | '12401'       | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
+      | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 10.89         | 1             | '0010000012401' | '12401'       | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
       | 'UPSERT_PRICE_INFO'       | '014'    | '00383' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '2025-01-09T10:50:59.215Z' | 19.10         | 2             | 15.00             | '01/10/2025'  |
-      | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 7.00          | 1             | '0090000012401' | '12401'       | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
+      | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 7.00          | 1             | '0010000012402' | '12401'       | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
       | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 15.00         | 1             | ''              | ''            | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
       | 'SPA_EPC_NETVALUE_CREATE' | '014'    | '00383' | 19.00         | 1             | '0010000031970' | '31970'       | '2025-01-09T10:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
+
+    #Read and mock the test payload
+    * table events
+      | event                         | cpurKma | cpurDiv | cpurCoupon      | cpurEffDate                      | cpurExpDate                     | cpurRedPrice1 | cpurRedQty    | cpurCentsOff  | cpurPcntItems | cpurBuyxGet1  | cpurCouponType |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000031960' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '0'           | 1             | '#notpresent' | '60'          | '#notpresent' | 'P'            |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000012401' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '5.99'        | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'  |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000012402' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '5.99'        | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'  |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000031970' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '5.7'         | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'  |
+
+    * def loud_payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
   @smoke @regression
   Scenario: spa_net_value_create events for item on regular retail
@@ -162,12 +172,16 @@ Feature: non posh consumer
     * def actual_link_code = payloads_array[1].jsonPayload.linkCode
 
     Given karate.log(payloads_array[1])
+    And karate.log(loud_payloads_array[0])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[0])
 
     #Produce SPA_EPC_NETVALUE_CREATE
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[1])
@@ -290,12 +304,16 @@ Feature: non posh consumer
     * def actual_link_code = payloads_array[2].jsonPayload.linkCode
 
     Given karate.log(payloads_array[2])
+    And karate.log(loud_payloads_array[1])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[1])
 
     #Produce SPA_EPC_NETVALUE_CREATE
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[2])
@@ -422,13 +440,21 @@ Feature: non posh consumer
     * def effective_date = parser.parseDate(payloads_array[3].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def actual_link_code = payloads_array[4].jsonPayload.linkCode
 
-    Given karate.log(payloads_array[3])
+    Given karate.log(loud_payloads_array[2])
+    And karate.log(payloads_array[3])
+    And karate.log(payloads_array[4])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
+
+    #Get unit_of_measure
+    And def unit_of_measure = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_unit_of_measure_from_item_attribute', {"item_id": upc}).unit_of_measure
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[2])
 
     #Produce UPSERT_PRICE_INFO
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[3])
@@ -527,7 +553,7 @@ Feature: non posh consumer
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == "0"
     And match store_prices_row.unit_factor_amt ==  payloads_array[3].untFtrAm
-    And match store_prices_row.unit_of_measure == "FO"
+    And match store_prices_row.unit_of_measure == unit_of_measure
     And match store_prices_row.unit_per_cd ==  payloads_array[3].untOvdCd
     And match store_prices_row.unit_size_cd ==  payloads_array[3].untPrcSizeCd
     And match store_prices_row.upc_type == "BASE"
@@ -639,7 +665,7 @@ Feature: non posh consumer
     And match store_prices_row.source_cd == expectedSource
     And match store_prices_row.tare_weight_cd == "null"
     And match store_prices_row.unit_factor_amt == "null"
-    And match store_prices_row.unit_of_measure == "FO"
+    And match store_prices_row.unit_of_measure == unit_of_measure
     And match store_prices_row.unit_per_cd == "null"
     And match store_prices_row.unit_size_cd == "null"
     And match store_prices_row.upc_type == "null"
@@ -667,12 +693,17 @@ Feature: non posh consumer
     * def actual_spa_effective_date = payloads_array[5].jsonPayload.timestamp
 
     Given karate.log(payloads_array[5])
+    And karate.log(loud_payloads_array[3])
+    And karate.log(payloads_array[6])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_store_prices', {"facility_id": facility_id, "item_id": upc})
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[3])
 
     #Produce SPA_EPC_NETVALUE_CREATE
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[5])

@@ -155,6 +155,10 @@ public class DateUtility {
         return null;
     }
 
+    public static String getDate(String targetFormat, int minusPlusDays) {
+        return parseDate(getDate(targetFormat), targetFormat, targetFormat, minusPlusDays);
+    }
+
     /**
      * gets date in format
      * @param targetFormat

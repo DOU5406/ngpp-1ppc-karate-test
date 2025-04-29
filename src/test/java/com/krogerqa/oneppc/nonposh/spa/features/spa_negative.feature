@@ -97,7 +97,7 @@ Feature: non posh consumer
     And match spa_bad_data_row.PROCESSING_FLG == "N"
     And match spa_bad_data_row.SEVERITY_STS == "null"
     And match spa_bad_data_row.EVENT_USER_ID == "Unknown"
-    * def ACTUAL_EVENT_TS = parser.parseDate(spa_bad_data_row.EVENT_TS, "yyyy-MM-dd'T'HH:mm:ss.nnn'Z'", "yyyy-MM-dd")
+    * def ACTUAL_EVENT_TS = parser.parseDate(spa_bad_data_row.EVENT_TS, "yyyy-MM-dd")
     And match ACTUAL_EVENT_TS == parser.getDate("yyyy-MM-dd", "UTC")
     And match spa_bad_data_row.EVENT_PUBLISHER_TXT == "1PPC-Data-Producer"
     And match spa_bad_data_row.EVENT_ENVIRONMENT_TXT == "stage"
