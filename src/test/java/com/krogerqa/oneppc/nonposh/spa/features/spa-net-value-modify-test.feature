@@ -1,4 +1,4 @@
-Feature: non posh consumer
+Feature: SPA_EPC_NETVALUE_MODIFY events
 
   Background:
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
@@ -12,7 +12,7 @@ Feature: non posh consumer
       | 'UPSERT_PRICE_INFO'       | '014'    | '00383' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '2025-01-09T10:50:59.215Z' | 12.10         | 1             | 11.50             | '01/14/2025'  |
       | 'SPA_EPC_NETVALUE_MODIFY' | '014'    | '00383' | 9.39          | 1             | '0010000016102' | '16102'       | '2025-01-14T09:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
       | 'UPSERT_PRICE_INFO'       | '014'    | '00383' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '2025-01-09T10:50:59.215Z' | 10.10         | 1             | 11.90             | '01/14/2025'  |
-      | 'SPA_EPC_NETVALUE_MODIFY' | '014'    | '00383' | 29.99         | 1             | '0010000016102' | '16102'       | '2025-01-14T09:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
+      | 'SPA_EPC_NETVALUE_MODIFY' | '014'    | '00383' | 5.99          | 1             | '0010000016104' | '16104'       | '2025-01-14T09:50:59.215Z' | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' |
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
@@ -20,7 +20,8 @@ Feature: non posh consumer
     * table events
       | event                         | cpurKma | cpurDiv | cpurCoupon      | cpurEffDate                      | cpurExpDate                     | cpurRedPrice1 | cpurRedQty | cpurCentsOff  | cpurPcntItems | cpurBuyxGet1  | cpurCouponType |
       | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000031961' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '8.99'        | 2          | '#notpresent' | '#notpresent' | '#notpresent' | 'N'            |
-      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000016102' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '9.39'        | 1          | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'  |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000016102' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '9.39'        | 1          | '#notpresent' | '#notpresent' | '#notpresent' | 'N'            |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000016104' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '5.99'        | 1          | '#notpresent' | '#notpresent' | '#notpresent' | 'N'            |
 
     * def loud_payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
@@ -687,6 +688,8 @@ Feature: non posh consumer
     * def actual_link_code = payloads_array[6].jsonPayload.linkCode
 
     Given karate.log(payloads_array[5])
+    And karate.log(loud_payloads_array[2])
+    And karate.log(payloads_array[6])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -797,7 +800,6 @@ Feature: non posh consumer
     And match store_prices_row.weight_regular_price_required_flg == "null"
     And match store_prices_row.women_infant_child_flg ==  payloads_array[5].wicFl
 
-
     * def type = payloads_array[6].type
     * def regularNfor = payloads_array[6].jsonPayload.quantity
     * def regularPrice = payloads_array[6].jsonPayload.price
@@ -806,7 +808,8 @@ Feature: non posh consumer
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[6].jsonPayload.timestamp
 
-    And karate.log(payloads_array[6])
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[2])
 
     #Produce SPA_EPC_NETVALUE_MODIFY in desp
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa.feature', payloads_array[6])
@@ -834,17 +837,17 @@ Feature: non posh consumer
     And match store_prices_row.epc_loyalty_flg == "null"
     And match store_prices_row.epc_promo_default_description == "null"
     And match store_prices_row.epc_promo_effective_ts == actual_spa_effective_date
-    And match store_prices_row.epc_promo_equalized_price_amt == 19.99
+    And match store_prices_row.epc_promo_equalized_price_amt == 5.99
     And match store_prices_row.epc_promo_equalized_price_denomination == "DOLLAR"
     And match store_prices_row.epc_promo_equalized_price_unit == "PER EACH"
     And match store_prices_row.epc_promo_expiration_ts == linked_offer_details_lkp_row.expiration_ts
     And match store_prices_row.epc_promo_nfor_cnt == regularNfor
-    And match store_prices_row.epc_promo_price_amt == 19.99
+    And match store_prices_row.epc_promo_price_amt == 5.99
     And match store_prices_row.epc_promo_quantity_limit_vlu == "null"
     And match store_prices_row.epc_promo_secondary_description == "null"
     And match store_prices_row.epc_regular_default_description == "null"
     And match store_prices_row.epc_regular_effective_ts == actual_spa_effective_date
-    And match store_prices_row.epc_regular_equalized_price_amt == 29.99
+    And match store_prices_row.epc_regular_equalized_price_amt == 5.99
     And match store_prices_row.epc_regular_equalized_price_denomination == "DOLLAR"
     And match store_prices_row.epc_regular_equalized_price_unit == "PER EACH"
     And match store_prices_row.epc_regular_expiration_ts == "null"
