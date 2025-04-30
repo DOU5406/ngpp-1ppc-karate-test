@@ -46,8 +46,13 @@ Feature: epc non posh consumer
       | 'UPSERT_PRICE_INFO'                 | '1702202400010' | '014'         | '00383'       |  24.19       | 1             |  19.50         | 1             | 99            | '0010000024198' |  12.99            | null          | 'NEWI'        | 0             | null          | null          | 1             | '#notpresent' | '12/13/2025'       | '05/13/2026'         | '12/12/2025'  | '#notpresent'    | '#notpresent'   | '#notpresent'   | '#notpresent'  | '#notpresent'              |
       | 'INSERT_PROMO'                      | '#notpresent'   | '014'         | '00383'       |'#notpresent' |'#notpresent'  |  17.15         | 1             | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '2025-11-11'         | '#notpresent' | '1702202400010'  | '24198'         | '#notpresent'   | '#notpresent'  | '2025-02-27T09:50:59.215Z' |
 
-
   * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
+
+    * table events
+      | event                         | cpurKma | cpurDiv | cpurCoupon      | cpurEffDate                      | cpurExpDate                     | cpurRedPrice1 | cpurRedQty | cpurCentsOff  | cpurPcntItems | cpurBuyxGet1  | cpurCouponType |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000014899' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '20'          | 1          | '#notpresent' | '#notpresent' | '#notpresent' | 'N'            |
+
+    * def loud_payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
   @regression
   Scenario: Validate streaming for "INSERT_REGULAR" after a Regular Retail Upsert
@@ -303,10 +308,14 @@ Feature: epc non posh consumer
     * def type = payloads_array[16].emergencyPriceChanges[0].eventType
 
     Given karate.log(upsert_price_info_payload)
+    And karate.log(loud_payloads_array[0])
     And karate.log(payloads_array[16])
 
      #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[0])
 
     #Produce upsert_price_info in desp
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[15])
