@@ -12,7 +12,7 @@ public class SupportMetricsRunner extends BaseTestRunner {
 
     @Test
     public void runFeatures() {
-        Results results = Runner.path("classpath:/com/krogerqa/oneppc/supportmetrics/features/")
+        Results results = Runner.path("classpath:/com/krogerqa/oneppc/SupportMetrics/features/")
                 .outputJunitXml(true)
                 .outputHtmlReport(false)
                 .outputCucumberJson(true)
