@@ -14,6 +14,7 @@ Feature: basket service
 
     #Basket Service Call
     When def actResponse = karate.call('classpath:com/krogerqa/oneppc/basket/features/inquiry-basket-service.feature', payload)
+    Then match actResponse.responseStatus == <statusCode>
 
     #Validate Basket Response
     Then karate.call('basket-service.feature@validate_basket_response', {"actualResponse": actResponse.response, "expectedResponse": expResponse})
@@ -23,17 +24,25 @@ Feature: basket service
     And karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@basket_test_data_generator', events)
 
     Examples:
-      | scenario                                                                                       | id |
-      | Validate Single Regular Local Item OrderBy:Unit & SellBy:Unit ordered by Quantity              | 0  |
-      | Validate Single Regular Local Item OrderBy:Weight & SellBy:Weight ordered by Quantity          | 1  |
-      | Validate Regular Local Item OrderBy:Weight & SellBy Weight in Basket Service ordered by Weight | 2  |
-      | Validate Regular Local Item OrderBy Unit & SellBy Weight in Basket Service ordered by Weight   | 3  |
-      | Validate Regular Local Item OrderBy Unit & SellBy Weight in Basket Service ordered by Quantity | 4  |
-      | Validate Basket Service return correct response for a Store Regular price with CallPXE False   | 8  |
-      | Validate Basket Service return correct response for a Store Promo price (NET_VALUE)            | 9  |
-      | Validate Basket Service return correct response for a Store price with an EPC INSERT_REGULAR   | 10 |
-      | Validate Basket Service return correct response for a SPA_EPC_NETVALUE_CREATE                  | 11 |
-      | Validate Basket Service return correct response for a SPA_EPC_NETVALUE_MODIFY                  | 12 |
+      | scenario                                                                                                                                 | id | statusCode |
+      | Validate Single Regular Local Item OrderBy:Unit & SellBy:Unit ordered by Quantity                                                        | 0  | 200        |
+      | Validate Single Regular Local Item OrderBy:Weight & SellBy:Weight ordered by Quantity                                                    | 1  | 200        |
+      | Validate Regular Local Item OrderBy:Weight & SellBy Weight in Basket Service ordered by Weight                                           | 2  | 200        |
+      | Validate Regular Local Item OrderBy Unit & SellBy Weight in Basket Service ordered by Weight                                             | 3  | 200        |
+      | Validate Regular Local Item OrderBy Unit & SellBy Weight in Basket Service ordered by Quantity                                           | 4  | 200        |
+      | Validate Basket Service return correct response for a Store Regular price with CallPXE False                                             | 8  | 200        |
+      | Validate Basket Service return correct response for a Store Promo price (NET_VALUE)                                                      | 9  | 200        |
+      | Validate Basket Service return correct response for a Store price with an EPC INSERT_REGULAR                                             | 10 | 200        |
+      | Validate Basket Service return correct response for a SPA_EPC_NETVALUE_CREATE                                                            | 11 | 200        |
+      | Validate Basket Service return correct response for a SPA_EPC_NETVALUE_MODIFY                                                            | 12 | 200        |
+      | Regional - Validate that if Base is queried, and record in BaseTrailer Exists it should return Base Item Data                            | 42 | 200        |
+      | Regional - Validate that if trailer is queried, and record in BaseTrailer Exists it should return Base Item Data                         | 43 | 200        |
+      | Regional - Validate that if trailer is queried, and record in BaseTrailer Exists it should return Base Item Data with multiple items     | 44 | 200        |
+      | Regional - Validate that if trailer is queried and base is queried and baseTrailer Record exists, should return both prices              | 45 | 200        |
+      | Regional - Validate that if trailer is queried and base is queried and baseTrailer Record does not exists, should return just base price | 46 | 206        |
+      | Regional - Verify that if Trailer - Base record exists, but base prices does not exists basket should throw a 204.                       | 47 | 204        |
+
+
 
   @maintenance
   Scenario Outline: <scenario>

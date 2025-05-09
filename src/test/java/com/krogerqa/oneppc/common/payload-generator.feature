@@ -167,6 +167,12 @@ Feature: create test payloads
             else if (event.eventHeader.type == 'LINKED_OFFER_UPSERT_DETAILS'){
             karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', event)
             }
+            else if (event.eventHeader.type == 'BASE_TRAILER_INSERT'){
+              karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@insert_base_trailer_lkp', {"trailer_item_id": event.trailer_item_id, "base_item_id": event.base_item_id})
+            }
+            else if (event.eventHeader.type == 'BASE_TRAILER_DELETE'){
+              karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_base_trailer_lkp', {"trailer_item_id": event.trailer_item_id})
+            }
             else{
               karate.log('Event is unknown');
             }
