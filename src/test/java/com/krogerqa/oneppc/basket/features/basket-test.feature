@@ -98,4 +98,4 @@ Feature: basket service
       | Regional - Verify that if Trailer - Base record exists, but base prices does not exists basket should throw a 204.                                                   | 47 | 204        |
 
       #Marked as maintenance but should be Smoke
-      | Validate Basket Service return correct response for a Regional Regular price                                                                                         | 7  |
+      | Validate Basket Service return correct response for a Regional Regular price                                                                                         | 7  | 200        |
