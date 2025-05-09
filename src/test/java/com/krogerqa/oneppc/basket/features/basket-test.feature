@@ -30,7 +30,7 @@ Feature: basket service
       | Validate Regular Local Item OrderBy Unit & SellBy Weight in Basket Service ordered by Weight   | 3  |
       | Validate Regular Local Item OrderBy Unit & SellBy Weight in Basket Service ordered by Quantity | 4  |
       | Validate Basket Service return correct response for a Store Regular price with CallPXE False   | 8  |
-#      | Validate Basket Service return correct response for a Store Promo price (NET_VALUE)            | 9  |
+      | Validate Basket Service return correct response for a Store Promo price (NET_VALUE)            | 9  |
       | Validate Basket Service return correct response for a Store price with an EPC INSERT_REGULAR   | 10 |
       | Validate Basket Service return correct response for a SPA_EPC_NETVALUE_CREATE                  | 11 |
       | Validate Basket Service return correct response for a SPA_EPC_NETVALUE_MODIFY                  | 12 |
