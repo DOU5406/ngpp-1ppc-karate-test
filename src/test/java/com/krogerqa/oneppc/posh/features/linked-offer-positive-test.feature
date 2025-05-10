@@ -20,7 +20,7 @@ Feature: Linked Offer (Azure) Positive test cases
   #----------------------------------------------------Scenario 1----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
   @smoke @regression
-  Scenario: Create Net Value promotion by 'LINKED_OFFER_DELETE_DETAILS' event
+  Scenario: Create Net Value promotion by 'LINKED_OFFER_UPSERT_DETAILS' event
 
     * def linked_offer_cd = '2025022400000'
     * def division_id = payloads_array[0].cpurKma
@@ -60,7 +60,7 @@ Feature: Linked Offer (Azure) Positive test cases
   #----------------------------------------------------Scenario 2----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
   @smoke @regression
-  Scenario: Create BOGO promotion by 'LINKED_OFFER_DELETE_DETAILS' event
+  Scenario: Create BOGO promotion by 'LINKED_OFFER_UPSERT_DETAILS' event
 
     * def linked_offer_cd = '2025022400001'
     * def division_id = payloads_array[1].cpurKma
@@ -97,8 +97,8 @@ Feature: Linked Offer (Azure) Positive test cases
 
   #----------------------------------------------------Scenario 3----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
-  @smoke @regression
-  Scenario: Create Cents Off promotion by 'LINKED_OFFER_DELETE_DETAILS' event
+  @regression
+  Scenario: Create Cents Off promotion by 'LINKED_OFFER_UPSERT_DETAILS' event
 
     * def linked_offer_cd = '2025022400002'
     * def division_id = payloads_array[2].cpurKma
@@ -135,8 +135,8 @@ Feature: Linked Offer (Azure) Positive test cases
 
   #----------------------------------------------------Scenario 4----------------------------------------------------
   #------------------------------------------------------------------------------------------------------------------
-  @smoke @regression
-  Scenario: Create Percent Off promotion by 'LINKED_OFFER_DELETE_DETAILS' event
+  @regression
+  Scenario: Create Percent Off promotion by 'LINKED_OFFER_UPSERT_DETAILS' event
 
     * def linked_offer_cd = '2025022400003'
     * def division_id = payloads_array[3].cpurKma

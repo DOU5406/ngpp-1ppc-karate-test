@@ -53,7 +53,7 @@ Feature: Cassandra database utility
 
   @select_dlt_facility_id_xref
   Scenario: get record from one_ppc_dlt_facility_id_xref table
-    # get record from one_ppc_store_prices table with division and store
+    # get record from one_ppc_dlt_facility_id_xref table with division and store
     Given def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
     When def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
     And def facility_id = dlt_facility_id_xref_row.facility_id
@@ -69,7 +69,6 @@ Feature: Cassandra database utility
   Scenario: delete records from one_ppc_dlt_facility_id_xref table
     # delete record from one_ppc_dlt_facility_id_xref table with division_id and store_id
     Given cassandra_utility.query(cassandra_session, "delete from one_ppc_dlt_facility_id_xref where division_id = '" + division_id + "' and store_id = '" + store_id + "';")
-
 
   @delete_local_price_coupons_epc_lkp
   Scenario: delete record from one_ppc_local_price_coupons_epc_lkp table
@@ -101,6 +100,14 @@ Feature: Cassandra database utility
     Given def deleted_linked_offer_list = cassandra_utility.query(cassandra_session, "select count(*) from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division + "' ALLOW FILTERING;")
     And def row = get[0] deleted_linked_offer_list[0:]
     And def count = row.count
+
+  @select_exist_local_price_linked_offer_details_lkp
+  Scenario: get records count from one_ppc_local_price_linked_offer_details_lkp table
+    # get record count from one_ppc_local_price_linked_offer_details_lkp table with facility_id and item_id
+    Given def deleted_linked_offer_list = cassandra_utility.query(cassandra_session, "select count(*) from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division + "' ALLOW FILTERING;")
+    And def row = get[0] deleted_linked_offer_list[0:]
+    * def exist = row.count >= 1
+    And match exist == true
 
   @select_unit_of_measure_from_item_attribute
   Scenario: get record from one_ppc_item_attributes table

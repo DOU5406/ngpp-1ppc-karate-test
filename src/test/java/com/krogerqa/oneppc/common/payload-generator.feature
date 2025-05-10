@@ -154,6 +154,13 @@ Feature: create test payloads
           if (event.eventHeader !== undefined){
             if ( event.eventHeader.type == 'UPSERT_PRICE_INFO'){
               karate.call('classpath:com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', event)
+              var upc = event.upc
+              var division = event.division
+              var store = event.store
+              //Get facility id
+              var facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+              //Validate upsert applied
+              karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"})
             }
             else if (event.eventHeader.type == 'DELETE_PRICE_INFO' ){
               karate.call('classpath:com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', event)
@@ -166,6 +173,11 @@ Feature: create test payloads
             }
             else if (event.eventHeader.type == 'LINKED_OFFER_UPSERT_DETAILS'){
             karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', event)
+            var division = event.cpurKma
+            var linked_offer_cd = event.cpurCoupon
+            //Validate upsert applied
+            karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@ select_exist_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
+
             }
             else{
               karate.log('Event is unknown');
@@ -174,10 +186,26 @@ Feature: create test payloads
           else if (event.type !== undefined){
             if (event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY'){
             karate.call('classpath:com/krogerqa/oneppc/nonposh/spa/features/spa.feature', event)
+              var upc = event.jsonPayload.itemId[0]
+              var division = event.jsonPayload.division
+              var store = event.jsonPayload.store
+              var type = event.type
+              //Get facility id
+              var facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+              //Validate epc applied
+              karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": type})
             }
           }
           else if (event.hasOwnProperty('emergencyPriceChanges')){
             karate.call('classpath:com/krogerqa/oneppc/nonposh/epc/features/epc.feature', event)
+            var upc = event.emergencyPriceChanges[0].itemId
+            var division = event.emergencyPriceChanges[0].division
+            var store = event.emergencyPriceChanges[0].store
+            var type = event.emergencyPriceChanges[0].eventType
+            //Get facility id
+            var facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+            //Validate epc applied
+            karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": type})
           }
           else{
             karate.log('Event is unknown');
