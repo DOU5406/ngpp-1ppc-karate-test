@@ -131,7 +131,17 @@ Feature: Cassandra database utility
     And def regional_combined_prices_row = karate.eval(regional_combined_prices_list).filter(row => row.effective_ts == effective_date)[0]
     And karate.log(regional_combined_prices_row)
 
-  @select_base_trailer_lkp
+  @select_base_trailer_lkp_base_item
   Scenario: get record from one_ppc_base_trailer_lkp table
-    # get record from one_ppc_base_trailer_lkp table with cluster_code and item_id
-    Given def baseTrailerTable = cassandra_utility.query(cassandra_session, "select * from one_ppc_base_trailer_lkp;")
+    # get record from one_ppc_base_trailer_lkp table based on the base_item_id
+    Given def baseTrailerTable = cassandra_utility.query(cassandra_session, "select * from one_ppc_base_trailer_lkp where base_item_id = '"+ base_item_id + "'ALLOW FILTERING;")
+
+  @insert_base_trailer_lkp
+  Scenario: inserts record to one_ppc_base_trailer_lkp table
+    # inserts record to one_ppc_base_trailer_lkp table with base_item_id and trailer_item_id
+    * cassandra_utility.executeQuery(cassandra_session, "INSERT INTO one_ppc_base_trailer_lkp ( trailer_item_id, base_item_id, modified_ts ) VALUES ('"+ trailer_item_id +"','"+ base_item_id +"', toTimestamp(now()));")
+
+  @delete_base_trailer_lkp
+  Scenario: deletes record from one_ppc_base_trailer_lkp table
+    # deletes record from one_ppc_base_trailer_lkp table based on its trailer_item_id.
+    * cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_base_trailer_lkp where trailer_item_id = '"+ trailer_item_id +"';")
