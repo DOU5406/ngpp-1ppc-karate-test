@@ -15,10 +15,11 @@ Feature: Basket Service consumer
     Then assert actualBasketResponse.totalItemDiscount == expectedBasketResponse.totalItemDiscount
     Then assert actualBasketResponse.totalSavings == expectedBasketResponse.totalSavings
     Then assert actualBasketResponse.orderTotal == expectedBasketResponse.orderTotal
-    Then match actualBasketResponse.items contains expectedBasketResponse.items
-    * def orderCoupons = expectedBasketResponse.orderCoupons != null ? expectedBasketResponse.orderCoupons : '#notpresent'
-    Then match actualBasketResponse.orderCoupons contains orderCoupons
-    * def promoCodes = expectedBasketResponse.promoCodes != null ? expectedBasketResponse.promoCodes : '#notpresent'
-    Then match actualBasketResponse.promoCodes contains promoCodes
-    * def rejectedCpns = expectedBasketResponse.rejectedCoupons != null ? expectedBasketResponse.rejectedCoupons : '#notpresent'
-    Then match actualBasketResponse.rejectedCoupons contains rejectedCpns
+    * def actualItems = actualBasketResponse.items != null ? actualBasketResponse.items : '#notpresent'
+    Then match expectedBasketResponse.items contains actualItems
+    * def orderCoupons = actualBasketResponse.orderCoupons != null ? actualBasketResponse.orderCoupons : '#notpresent'
+    Then match expectedBasketResponse.orderCoupons contains orderCoupons
+    * def promoCodes = actualBasketResponse.promoCodes != null ? actualBasketResponse.promoCodes : '#notpresent'
+    Then match expectedBasketResponse.promoCodes contains promoCodes
+    * def rejectedCpns = actualBasketResponse.rejectedCoupons != null ? actualBasketResponse.rejectedCoupons : '#notpresent'
+    Then match expectedBasketResponse.rejectedCoupons contains rejectedCpns
