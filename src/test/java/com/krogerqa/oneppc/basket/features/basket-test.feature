@@ -9,11 +9,13 @@ Feature: basket service
     * def events = scenarios_array[<id>].data
     * def eventsDelete = scenarios_array[<id>].deleteData
 
+    Given karate.log(events)
+
     #Create TestData Basket
-    Given karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@basket_test_data_generator', events)
+    When karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@basket_test_data_generator', { events: events })
 
     #Basket Service Call
-    When def actResponse = karate.call('classpath:com/krogerqa/oneppc/basket/features/inquiry-basket-service.feature', payload)
+    And def actResponse = karate.call('classpath:com/krogerqa/oneppc/basket/features/inquiry-basket-service.feature', payload)
     Then match actResponse.responseStatus == <statusCode>
 
     #Validate Basket Response
@@ -45,7 +47,7 @@ Feature: basket service
     * def eventsDelete = scenarios_array[<id>].deleteData
 
     #Create TestData Basket
-    Given karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@basket_test_data_generator', events)
+    Given karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@basket_test_data_generator', { events: events })
 
     #Basket Service Call
     When def actResponse = karate.call('classpath:com/krogerqa/oneppc/basket/features/inquiry-basket-service.feature', payload)
