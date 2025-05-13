@@ -1512,7 +1512,7 @@ Feature: posh consumer
       | upsert-ace-immediate-event.feature | STORE_PRICE_ACE_IMMEDIATE_EVENT | "0073468949245" | "0010000011692" |
       | upsert-full-load-event.feature     | STORE_PRICE_FULL_LOAD_EVENT     | "0073468949246" | "0010000011693" |
 
-  @regression
+  @regression2
   Scenario Outline: upsert_price_info with TWTR label and Reference Price give PriceDrop Tag
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
@@ -1656,12 +1656,12 @@ Feature: posh consumer
 
     Examples:
       | api-event-call                     | type-of-event                   | upc             |
-      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "9988774593001" |
-      | upsert-ace-immediate-event.feature | STORE_PRICE_ACE_IMMEDIATE_EVENT | "9988774593004" |
-      | upsert-full-load-event.feature     | STORE_PRICE_FULL_LOAD_EVENT     | "9988774593005" |
+      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "0505202500000" |
+      | upsert-ace-immediate-event.feature | STORE_PRICE_ACE_IMMEDIATE_EVENT | "0505202500001" |
+      | upsert-full-load-event.feature     | STORE_PRICE_FULL_LOAD_EVENT     | "0505202500002" |
 
   @regression
-  Scenario Outline: upsert_price_info with TWTR label but not Reference Price does give PriceDrop Tag
+  Scenario Outline: upsert_price_info with TWTR label but not Reference Price does not give PriceDrop Tag
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
     * set upsert_price_info_payload.upc = <upc>
@@ -1804,6 +1804,6 @@ Feature: posh consumer
 
     Examples:
       | api-event-call                     | type-of-event                   | upc             |
-      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "9988774593001" |
-      | upsert-ace-immediate-event.feature | STORE_PRICE_ACE_IMMEDIATE_EVENT | "9988774593004" |
-      | upsert-full-load-event.feature     | STORE_PRICE_FULL_LOAD_EVENT     | "9988774593005" |
+      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "0506202500000" |
+      | upsert-ace-immediate-event.feature | STORE_PRICE_ACE_IMMEDIATE_EVENT | "0506202500001" |
+      | upsert-full-load-event.feature     | STORE_PRICE_FULL_LOAD_EVENT     | "0506202500002" |

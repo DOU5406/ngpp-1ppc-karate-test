@@ -18,6 +18,8 @@ env:
   AZURE_DESP_CLIENT_ID_REF: ${{ secrets.AZ_DESP_CLIENT_ID_STAGE }}
   AZURE_DESP_CLIENT_SECRET_REF: ${{ secrets.AZ_DESP_CLIENT_SECRET_STAGE }}
   AZURE_DESP_TENANT_ID_REF: ${{ secrets.AZ_TENANT_ID_STAGE }}
+  SPA_CLIENT_ID_REF: ${{ secrets.SPA_CLIENT_ID }}
+  SPA_CLIENT_SECRET_REF: ${{ secrets.SPA_CLIENT_SECRET }}
 
 jobs:
   build_and_publish:
@@ -75,6 +77,8 @@ jobs:
           -Dkarate.cassandra_password=${{ env.CASSANDRA_PASSWORD_STAGE }} 
           -Dkarate.msqlserver_username=${{ env.MSSQLSERVER_USERNAME_STAGE }} 
           -Dkarate.msqlserver_password=${{ env.MSSQLSERVER_PASSWORD_STAGE }}
+          -Dkarate.spa_clientId=${{ env.SPA_CLIENT_ID_REF }}
+          -Dkarate.spa_secret=${{ env.SPA_CLIENT_SECRET_REF }}
           -DschemaRegistryPwd="$DESP_SCHEMA_REGISTRY_PWD_REF"
           -f pom.xml
 
