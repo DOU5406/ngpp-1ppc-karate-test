@@ -94,7 +94,7 @@ jobs:
         uses: josStorer/get-current-time@v2
         id: date
         with:
-          format: "YYYY-MM-DD HH-MM-SS"
+          format: "YYYY-MM-DD HH:MM:SS"
           utcOffset: "-04:00"
 
       - name: Set the test runner name
@@ -138,6 +138,8 @@ jobs:
           -Dkarate.basket_clientId=${{ env.BASKET_CLIENT_ID_REF }}
           -Dkarate.basket_clientSecret=${{ env.BASKET_CLIENT_SECRET_REF }}
           -Dkarate.basket_scope=${{ env.BASKET_SCOPE_REF }}
+          -Dreportportal=true
+          "-Drp.attributes=RunDate:${{ steps.date.outputs.formattedTime }};Suite:${{ github.event.inputs.groups }};Git:manual;Environment:${{ github.event.inputs.env }};App:${{ github.event.inputs.application }}"
           -f pom.xml
 
       - name: Publish Test Report

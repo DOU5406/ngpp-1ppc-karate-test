@@ -92,7 +92,7 @@ jobs:
         uses: josStorer/get-current-time@v2
         id: date
         with:
-          format: "YYYY-MM-DD HH-MM-SS"
+          format: "YYYY-MM-DD HH:MM:SS"
           utcOffset: "-04:00"
 
       - name: Run Karate API Test
@@ -111,6 +111,8 @@ jobs:
           -Dkarate.basket_clientId=${{ env.BASKET_CLIENT_ID_REF }}
           -Dkarate.basket_clientSecret=${{ env.BASKET_CLIENT_SECRET_REF }}
           -Dkarate.basket_scope=${{ env.BASKET_SCOPE_REF }}
+          -Dreportportal=true
+          "-Drp.attributes=RunDate:${{ steps.date.outputs.formattedTime }};Suite:smoke;Git:pr;Environment:stage;App:all"
           -f pom.xml
 
       - name: Publish Test Report

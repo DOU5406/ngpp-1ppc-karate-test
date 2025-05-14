@@ -190,7 +190,7 @@ Feature: Negative test cases for EPC
     * def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[5])
 
     #Validate epc applied
-    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_epc_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
 
     #Produce epc's INSERT_CENTSOFF_BY_LINKED_OFFER in desp
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[6])
@@ -404,7 +404,7 @@ Feature: Negative test cases for EPC
     And def response =  karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[12])
 
     #Validate epc applied
-    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_epc_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
 
     #Produce epc's INSERT_CENTSOFF_BY_LINKED_OFFER in desp
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[13])
@@ -488,7 +488,7 @@ Feature: Negative test cases for EPC
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[15])
 
     #Validate epc applied
-    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_epc_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
 
     #Produce epc's INSERT_CENTSOFF_BY_LINKED_OFFER in desp
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[16])
@@ -572,7 +572,7 @@ Feature: Negative test cases for EPC
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[18])
 
     #Validate epc applied
-    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_epc_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
+    And karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "INSERT_LINKED_OFFER"})
 
     #Produce epc's INSERT_CENTSOFF_BY_LINKED_OFFER in desp
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[19])
