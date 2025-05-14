@@ -61,7 +61,7 @@ jobs:
         uses: josStorer/get-current-time@v2
         id: date
         with:
-          format: "YYYY-MM-DD HH-MM-SS"
+          format: "YYYY-MM-DD HH:MM:SS"
           utcOffset: "-04:00"
 
       - name: Run Karate API Test
@@ -76,6 +76,8 @@ jobs:
           -Dkarate.msqlserver_username=${{ env.MSSQLSERVER_USERNAME_STAGE }} 
           -Dkarate.msqlserver_password=${{ env.MSSQLSERVER_PASSWORD_STAGE }}
           -DschemaRegistryPwd="$DESP_SCHEMA_REGISTRY_PWD_REF"
+          -Dreportportal=true
+          "-Drp.attributes=RunDate:${{ steps.date.outputs.formattedTime }};Suite:regression;Git:schedule;Environment:stage;App:posh"
           -f pom.xml
 
       - name: Publish Test Report

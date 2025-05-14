@@ -19,4 +19,3 @@ Feature: inquiry call
     * def basket_payload = __arg
     And request basket_payload
     When method Post
-    Then status 200

@@ -641,6 +641,9 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
+    #Insert Base_trailer record
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@insert_base_trailer_lkp', {"trailer_item_id":trailer_item, "base_item_id": upc})
+
     #Produce upsert_price_info in desp
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[16])
 
@@ -682,8 +685,9 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And match pricingServiceResponse[0].store.regular.nFor.count == 1
     And match pricingServiceResponse[0].store.regular.nFor.price == new_price
 
-    #Cleaning out the existing data with delete_price_info in desp
+    #Cleaning out the existing data with delete_price_info in desp and base_trailer record
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_base_trailer_lkp', {"trailer_item_id":trailer_item})
 
   @regression
   Scenario: Validate Pricing Service retrieves correct information of a Regional Item by using its trailer_item_id in the request.
@@ -695,6 +699,9 @@ Feature: Pricing Service (Azure) Automated smoke test suite
 
     #Cleaning out the existing data with delete_regional_regular in desp
     * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc, "clusterCode": clusterCode, "effectiveDate": effective_date})
+
+    #Insert Base_trailer record
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@insert_base_trailer_lkp', {"trailer_item_id":trailer_item, "base_item_id": upc})
 
     #Produce REGIONAL_REGULAR in desp
     And karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[18])
@@ -725,6 +732,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc, "clusterCode": clusterCode, "effectiveDate": payloads_array[17].effectiveDate})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_base_trailer_lkp', {"trailer_item_id":trailer_item})
 
   @regression
   Scenario: Validate Pricing Service retrieves correct information from the Base Item by using its trailer_item_id in the request.
@@ -741,6 +749,10 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc1, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc2, "division": division, "store": store})
+
+    #Insert Base_trailer record
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@insert_base_trailer_lkp', {"trailer_item_id":trailerItem1, "base_item_id": upc1})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@insert_base_trailer_lkp', {"trailer_item_id":trailerItem2, "base_item_id": upc2})
 
     #Produce upsert_price_info in desp for upc1
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[20])
@@ -819,6 +831,8 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc1, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc2, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_base_trailer_lkp', {"trailer_item_id":trailerItem1})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_base_trailer_lkp', {"trailer_item_id":trailerItem2})
 
   @regression
   Scenario: Validate Pricing service returns correct information for store items with mixed prices (regular/promo) and mixed upc types (base/trailer) in the request
@@ -834,6 +848,9 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc1, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc2, "division": division, "store": store})
+
+    #Insert Base_trailer record
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@insert_base_trailer_lkp', {"trailer_item_id":trailerItem2, "base_item_id": upc2})
 
     #Produce upsert_price_info in desp for upc1
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[23])
@@ -920,6 +937,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc1, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc2, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_base_trailer_lkp', {"trailer_item_id":trailerItem2})
 
   @regression
   Scenario: Validate Pricing Service retrieves correct information of a Regional Item by using its base_item_id in the request.
@@ -976,6 +994,10 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc1, "clusterCode": clusterCode, "effectiveDate": effective_date})
     * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc2, "clusterCode": clusterCode, "effectiveDate": effective_date})
 
+    #Insert Base_trailer record
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@insert_base_trailer_lkp', {"trailer_item_id":trailerItem1, "base_item_id": upc1})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@insert_base_trailer_lkp', {"trailer_item_id":trailerItem2, "base_item_id": upc2})
+
     #Produce REGIONAL_REGULAR calls for both upcs  in desp
     And karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[28])
     And karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[29])
@@ -1025,6 +1047,8 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_regional_regular in desp
     * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc1, "clusterCode": clusterCode, "effectiveDate": effective_date})
     * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc2, "clusterCode": clusterCode, "effectiveDate": effective_date})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_base_trailer_lkp', {"trailer_item_id":trailerItem1})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_base_trailer_lkp', {"trailer_item_id":trailerItem2})
 
   @regression
   Scenario: Validate Pricing Service retrieves correct information for Regional Regular prices in case we send two trailer items in the request.
@@ -1040,6 +1064,10 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_regional_regular in desp
     * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc1, "clusterCode": clusterCode, "effectiveDate": effective_date})
     * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc2, "clusterCode": clusterCode, "effectiveDate": effective_date})
+
+    #Insert Base_trailer record
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@insert_base_trailer_lkp', {"trailer_item_id":trailerItem1, "base_item_id": upc1})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@insert_base_trailer_lkp', {"trailer_item_id":trailerItem2, "base_item_id": upc2})
 
     #Produce REGIONAL_REGULAR calls for both upcs  in desp
     And karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', payloads_array[31])
@@ -1090,4 +1118,6 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data with delete_regional_regular in desp
     * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc1, "clusterCode": clusterCode, "effectiveDate": effective_date})
     * karate.call('classpath:/com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', {"upc": upc2, "clusterCode": clusterCode, "effectiveDate": effective_date})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_base_trailer_lkp', {"trailer_item_id":trailerItem1})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_base_trailer_lkp', {"trailer_item_id":trailerItem2})
 
