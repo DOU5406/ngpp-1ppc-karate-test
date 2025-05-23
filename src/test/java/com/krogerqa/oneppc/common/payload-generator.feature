@@ -211,7 +211,7 @@ Feature: create test payloads
           var store = event.emergencyPriceChanges[0].store;
           var type = event.emergencyPriceChanges[0].eventType;
           var cpn = event.emergencyPriceChanges[0].linkedOffer != undefined ? "00100000" + event.emergencyPriceChanges[0].linkedOffer : null;
-          var upc = event.emergencyPriceChanges[0].itemId !== undefined ? event.emergencyPriceChanges[0].itemId : find_gtin_from_previous_events_for_epc(events_array, cpn);
+          var upc = event.emergencyPriceChanges[0].itemId !== undefined ? event.emergencyPriceChanges[0].itemId : find_gtin_from_previous_events_for_epc(events, cpn);
           //Get facility id
           var facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
           //Validate event applied
@@ -236,40 +236,6 @@ Feature: create test payloads
         }
         """
 
-      #Locate last event and check if event applied in its respective table
-      * def check_last_event_applied =
-        """
-        function(array) {
-          var last_event_position = karate.sizeOf(array) - 1;
-          var event = array[last_event_position];
-          var eventHeaderFound = event.eventHeader !== undefined;
-
-          if (eventHeaderFound && event.eventHeader.type == 'UPSERT_PRICE_INFO') {
-              set_upsert_price_info(event);
-          } else if (eventHeaderFound && event.eventHeader.type == 'DELETE_PRICE_INFO' ) {
-              karate.log("DELETE_PRICE_INFO Event applied check not implemented yet.");
-          } else if (eventHeaderFound && event.eventHeader.type == 'REGIONAL_REGULAR_UPDATE') {
-              set_regional_regular_update(event);
-          } else if (eventHeaderFound && event.eventHeader.type == 'REGIONAL_REGULAR_DELETE') {
-              karate.log("REGIONAL_REGULAR_DELETE Event applied check not implemented yet.")
-          } else if (eventHeaderFound && event.eventHeader.type == 'LINKED_OFFER_UPSERT_DETAILS') {
-              set_linked_offer_upsert(event);
-          } else if (eventHeaderFound && event.eventHeader.type == 'BASE_TRAILER_INSERT') {
-              karate.log("BASE_TRAILER_INSERT Event applied check not implemented yet.")
-          } else if (eventHeaderFound && event.eventHeader.type == 'BASE_TRAILER_DELETE') {
-              karate.log("BASE_TRAILER_DELETE Event applied check not implemented yet.")
-          } else if (event.type !== undefined && (event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY')) {
-              set_spa_epc_netvalue_create_modify(event);
-          } else if (event.type !== undefined && event.type == 'UPSERT_ITEM_ATTR') {
-              karate.log("UPSERT_ITEM_ATTR Event applied check not implemented yet.");
-          } else if (event.hasOwnProperty('emergencyPriceChanges')) {
-              set_epcs(event);
-          } else {
-            karate.log("Invalid event");
-          }
-        }
-        """
-
       * def produce_events =
         """
         function(event) {
@@ -277,24 +243,29 @@ Feature: create test payloads
 
           if (eventHeaderFound && event.eventHeader.type == 'UPSERT_PRICE_INFO') {
               karate.call('classpath:com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', event);
+              set_upsert_price_info(event);
           } else if (eventHeaderFound && event.eventHeader.type == 'DELETE_PRICE_INFO' ) {
               karate.call('classpath:com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', event)
           } else if (eventHeaderFound && event.eventHeader.type == 'REGIONAL_REGULAR_UPDATE') {
               karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', event);
           } else if (eventHeaderFound && event.eventHeader.type == 'REGIONAL_REGULAR_DELETE') {
-              karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', event)
+              karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', event);
+              set_regional_regular_update(event);
           } else if (eventHeaderFound && event.eventHeader.type == 'LINKED_OFFER_UPSERT_DETAILS') {
               karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', event);
+              set_linked_offer_upsert(event);
           } else if (eventHeaderFound && event.eventHeader.type == 'BASE_TRAILER_INSERT') {
               karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@insert_base_trailer_lkp', {"trailer_item_id": event.trailer_item_id, "base_item_id": event.base_item_id})
           } else if (eventHeaderFound && event.eventHeader.type == 'BASE_TRAILER_DELETE') {
               karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_base_trailer_lkp', {"trailer_item_id": event.trailer_item_id})
           } else if (event.type !== undefined && (event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY')) {
               karate.call('classpath:com/krogerqa/oneppc/nonposh/spa/features/spa.feature', event);
+              set_spa_epc_netvalue_create_modify(event);
           } else if (event.type !== undefined && event.type == 'UPSERT_ITEM_ATTR') {
               set_item_attributes(event);
           } else if (event.hasOwnProperty('emergencyPriceChanges')) {
               karate.call('classpath:com/krogerqa/oneppc/nonposh/epc/features/epc.feature', event);
+              set_epcs(event);
           } else {
             karate.log("Invalid event");
           }
@@ -303,4 +274,3 @@ Feature: create test payloads
 
       # call the create_data with the events array to Create/Delete the Basket Test Data
       * karate.forEach(events, produce_events)
-      * check_last_event_applied(events)
