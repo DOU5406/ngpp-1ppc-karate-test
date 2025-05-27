@@ -53,7 +53,7 @@ Feature: Cassandra database utility
 
   @select_dlt_facility_id_xref
   Scenario: get record from one_ppc_dlt_facility_id_xref table
-    # get record from one_ppc_store_prices table with division and store
+    # get record from one_ppc_dlt_facility_id_xref table with division and store
     Given def dlt_facility_id_xref_list = cassandra_utility.query(cassandra_session, "select facility_id from one_ppc_dlt_facility_id_xref where division_id = '" + division + "' and store_id = '" + store + "';")
     When def dlt_facility_id_xref_row = get[0] dlt_facility_id_xref_list[0:]
     And def facility_id = dlt_facility_id_xref_row.facility_id
@@ -69,7 +69,6 @@ Feature: Cassandra database utility
   Scenario: delete records from one_ppc_dlt_facility_id_xref table
     # delete record from one_ppc_dlt_facility_id_xref table with division_id and store_id
     Given cassandra_utility.query(cassandra_session, "delete from one_ppc_dlt_facility_id_xref where division_id = '" + division_id + "' and store_id = '" + store_id + "';")
-
 
   @delete_local_price_coupons_epc_lkp
   Scenario: delete record from one_ppc_local_price_coupons_epc_lkp table
@@ -102,6 +101,14 @@ Feature: Cassandra database utility
     And def row = get[0] deleted_linked_offer_list[0:]
     And def count = row.count
 
+  @select_exist_local_price_linked_offer_details_lkp
+  Scenario: get records count from one_ppc_local_price_linked_offer_details_lkp table
+    # get record count from one_ppc_local_price_linked_offer_details_lkp table with facility_id and item_id
+    Given def deleted_linked_offer_list = cassandra_utility.query(cassandra_session, "select count(*) from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division + "' ALLOW FILTERING;")
+    And def row = get[0] deleted_linked_offer_list[0:]
+    * def exist = row.count >= 1
+    And match exist == true
+
   @select_unit_of_measure_from_item_attribute
   Scenario: get record from one_ppc_item_attributes table
     # get record from one_ppc_item_attributes table with item_id
@@ -109,6 +116,31 @@ Feature: Cassandra database utility
     And karate.log(item_attribute_list)
     When json item_attribute_row = karate.filter(karate.eval(item_attribute_list), row => row.item_id == item_id)
     And def unit_of_measure = item_attribute_list == null || item_attribute_list == '[]' ? 'null' : item_attribute_row[0].unit_of_measure
+
+  @delete_item_attribute
+  Scenario: delete record from one_ppc_item_attributes table
+    # delete record from one_ppc_item_attributes table with item_id
+    * cassandra_utility.query(cassandra_session, "delete from one_ppc_item_attributes where division = 'CORP' and item_id = '" + item_id + "';")
+
+  @insert_item_attribute
+  Scenario: insert record into one_ppc_item_attributes table from json
+    # insert into one_ppc_item_attributes table from json
+    * def fc_sell_by = json.fc_sell_by != null ? "'" + json.fc_sell_by + "'" : null
+    * def fc_sell_by_override = json.fc_sell_by_override != null ? "'" + json.fc_sell_by_override + "'" : null
+    * def gtin_14 = json.gtin_14 != null ? "'" + json.gtin_14 + "'" : null
+    * def inactive_flag = json.inactive_flag != null ? "'" + json.inactive_flag + "'" : null
+    * def order_by = json.order_by != null ? "'" + json.order_by + "'" : null
+    * def sell_by = json.sell_by != null ? "'" + json.sell_by + "'" : null
+    * def unit_of_measure = json.unit_of_measure != null ? "'" + json.unit_of_measure + "'" : null
+
+    * def values = "'" + json.item_id + "', '" + json.division + "', " + json.average_weight_per_unit + ", " + fc_sell_by + ", " + fc_sell_by_override + ", " + gtin_14 + ", " + inactive_flag + ", '" + json.modified_ts + "', " + order_by + ", " + sell_by + ", " + unit_of_measure
+    * def query = "insert into oneppc.one_ppc_item_attributes (item_id, division, average_weight_per_unit, fc_sell_by, fc_sell_by_override, gtin_14, inactive_flag, modified_ts, order_by, sell_by, unit_of_measure) values (" + values + ");"
+    * cassandra_utility.executeQuery(cassandra_session, query)
+
+  @update_item_attribute
+  Scenario: update record from one_ppc_item_attributes table
+    # get record from one_ppc_item_attributes table with item_id
+    Given def item_attribute_list = cassandra_utility.query(cassandra_session, "update from one_ppc_item_attributes set order_by = '" + order_by + "', sell_by = '" + sell_by + "' where division = 'CORP' and item_id = '" + item_id + "' ALLOW FILTERING;")
 
   @select_regional_regular_reference_stage
   Scenario: get record from one_ppc_regional_regular_reference_stage table
@@ -123,6 +155,14 @@ Feature: Cassandra database utility
     Given def regional_combined_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_regional_combined_prices where cluster_code = '" + cluster_code + "' and item_id = '" + item_id + "' ALLOW FILTERING;")
     And def regional_combined_prices_row = karate.eval(regional_combined_prices_list).filter(row => row.effective_ts == effective_date)[0]
     And karate.log(regional_combined_prices_row)
+
+  @select_exist_regional_combined_prices
+  Scenario: check record exist from one_ppc_regional_combined_prices table
+    # get record from one_ppc_regional_combined_prices table with cluster_code and item_id
+    Given def regional_combined_prices_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_regional_combined_prices where cluster_code = '" + cluster_code + "' and item_id = '" + item_id + "' ALLOW FILTERING;")
+    And def regional_combined_prices_row = karate.eval(regional_combined_prices_list).filter(row => row.effective_ts == effective_date)[0]
+    And def exist = karate.sizeOf(regional_combined_prices_row) >= 1
+    And match exist == true
 
   @select_base_trailer_lkp_base_item
   Scenario: get record from one_ppc_base_trailer_lkp table

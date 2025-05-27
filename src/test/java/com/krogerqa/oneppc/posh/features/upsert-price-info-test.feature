@@ -487,7 +487,7 @@ Feature: posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
     * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
-  @smoke @regression
+  @regression
   Scenario: upsert_price_info event flow for item linked to Cents promo and loyalty flag L
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
@@ -649,7 +649,7 @@ Feature: posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_coupons_epc_lkp', {"facility_id": facility_id, "upc": upc})
     * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd})
 
-  @smoke @regression
+  @regression
   Scenario: upsert_price_info event flow for item linked to BOGO promo and loyalty flag L
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
