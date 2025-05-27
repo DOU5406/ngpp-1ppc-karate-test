@@ -1512,7 +1512,7 @@ Feature: posh consumer
       | upsert-ace-immediate-event.feature | STORE_PRICE_ACE_IMMEDIATE_EVENT | "0073468949245" | "0010000011692" |
       | upsert-full-load-event.feature     | STORE_PRICE_FULL_LOAD_EVENT     | "0073468949246" | "0010000011693" |
 
-  @regression2
+  @regression
   Scenario Outline: upsert_price_info with TWTR label and Reference Price give PriceDrop Tag
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
