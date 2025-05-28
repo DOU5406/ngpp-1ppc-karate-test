@@ -146,9 +146,9 @@ Feature: create test payloads
     # call the merge function to produce the new payloads from the sample payloads
     * karate.forEach(events, merge_payloads)
 
-    @basket_test_data_generator
-    Scenario: Basket Test data generator
-      * def set_item_attributes =
+  @basket_test_data_generator
+  Scenario: Basket Test data generator
+    * def set_item_attributes =
         """
         function(event) {
           karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_item_attribute', {item_id: event.item_id});
@@ -156,7 +156,7 @@ Feature: create test payloads
         }
         """
 
-      * def set_upsert_price_info =
+    * def set_upsert_price_info =
         """
         function(event) {
           var upc = event.upc;
@@ -169,7 +169,7 @@ Feature: create test payloads
         }
         """
 
-      * def set_regional_regular_update =
+    * def set_regional_regular_update =
         """
         function(event) {
           var upc = event.upc;
@@ -180,7 +180,7 @@ Feature: create test payloads
         }
         """
 
-      * def set_linked_offer_upsert =
+    * def set_linked_offer_upsert =
         """
         function(event) {
           var division = event.cpurKma;
@@ -190,7 +190,7 @@ Feature: create test payloads
         }
         """
 
-      * def set_spa_epc_netvalue_create_modify =
+    * def set_spa_epc_netvalue_create_modify =
         """
         function(event) {
           var upc = event.jsonPayload.itemId[0]
@@ -204,14 +204,17 @@ Feature: create test payloads
         }
         """
 
-      * def set_epcs =
+    And def set_epcs =
         """
         function(event) {
           var division = event.emergencyPriceChanges[0].division;
           var store = event.emergencyPriceChanges[0].store;
           var type = event.emergencyPriceChanges[0].eventType;
           var cpn = event.emergencyPriceChanges[0].linkedOffer != undefined ? "00100000" + event.emergencyPriceChanges[0].linkedOffer : null;
+          karate.log(events)
+          karate.log(cpn)
           var upc = event.emergencyPriceChanges[0].itemId !== undefined ? event.emergencyPriceChanges[0].itemId : find_gtin_from_previous_events_for_epc(events, cpn);
+          karate.log(upc)
           //Get facility id
           var facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
           //Validate event applied
@@ -220,14 +223,14 @@ Feature: create test payloads
         """
 
       #Find gtin from previous events (UPSERT_PRICE_INFO, SPA_EPC_NETVALUE_CREATE, SPA_EPC_NETVALUE_MODIFY)
-      * def find_gtin_from_previous_events_for_epc =
+    And def find_gtin_from_previous_events_for_epc =
         """
         function(events, linked_offer) {
-          //events_array is defined at scenario level
-          if (events_array.length) {
+          //events is defined at scenario level
+          if (events.length) {
             for (const event of events) {
-              if ((event.type == 'UPSERT_PRICE_INFO' && event.cpnNo == cpn) || (event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY' && event.linkCode == cpn)) {
-                return event.type == 'UPSERT_PRICE_INFO' && event.cpnNo == linked_offer ? event.upc : event.jsonPayload.itemId[0];
+              if ((event.eventHeader.type == 'UPSERT_PRICE_INFO' && event.cpnNo == linked_offer) || (event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY' && event.linkCode == linked_offer)) {
+                return event.eventHeader.type == 'UPSERT_PRICE_INFO' && event.cpnNo == linked_offer ? event.upc : event.jsonPayload.itemId[0];
               } else {
                 return '';
               }
@@ -236,7 +239,7 @@ Feature: create test payloads
         }
         """
 
-      * def produce_events =
+    And def produce_events =
         """
         function(event) {
           var eventHeaderFound = event.eventHeader !== undefined;
@@ -273,4 +276,4 @@ Feature: create test payloads
         """
 
       # call the create_data with the events array to Create/Delete the Basket Test Data
-      * karate.forEach(events, produce_events)
+    And karate.forEach(events, produce_events)
