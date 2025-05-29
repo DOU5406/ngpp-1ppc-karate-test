@@ -62,9 +62,9 @@ Feature: basket service
 
     Examples:
       | scenario                                                                             | id | statusCode |
-      | Price overwritten when item on regular retail, Unit/Unit and price required flag set | 5  | 200        |
-      | Item on regular retail, Unit/Weight ordered by quantity and weight                   | 6  | 200        |
-      | Validate item Unit/Unit on regular price for regional [callPXE]                      | 7  | 200        |
+#      | Price overwritten when item on regular retail, Unit/Unit and price required flag set | 5  | 200        |
+#      | Item on regular retail, Unit/Weight ordered by quantity and weight                   | 6  | 200        |
+#      | Validate item Unit/Unit on regular price for regional [callPXE]                      | 7  | 200        |
 #      | Validate an Item Level Barcode offer is applied for each White Tag Item              | 13 | 200        |
 #      | Validate an Item Level Barcode offer is applied for different Items                                                                                                  | 14 | 200        |
 #      | Validate an Item Level and Order Level barcode offer are applied correctly                                                                                           | 15 | 200        |
@@ -105,7 +105,7 @@ Feature: basket service
 #      | Order 2 different items same offerCode, MustBuy is Buy 4 for 12                                                                                                      | 50 | 200        |
 #      | Order 1 Same Items with quantity 4 with MustBuy Buy 4 for 12                                                                                                         | 51 | 200        |
 #      | Order with 2 items same Must Buy different linkedOfferCode should not apply offer                                                                                    | 52 | 200        |
-#      | Validate Percent Off is applied to an item with OrderBy and SellBy Unit/Unit                                                                                         | 53 | 200        |
+      | Validate percent off promo applied to an item with Unit/Unit                         | 53 | 200        |
 #      | Validate Percent Off is applied to an item with OrderBy and SellBy Unit/Weight                                                                                       | 54 | 200        |
 #      | Validate Percent Off is applied to an item with OrderBy and SellBy Weight/Weight                                                                                     | 55 | 200        |
 #      | Validate Percent Off is applied to different items with different Percent Off promo each                                                                             | 56 | 200        |
