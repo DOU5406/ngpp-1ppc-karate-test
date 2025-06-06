@@ -223,11 +223,11 @@ Feature: create test payloads
       * def find_gtin_from_previous_events_for_epc =
         """
         function(events, linked_offer) {
-          //events_array is defined at scenario level
-          if (events_array.length) {
+        //events is defined at scenario level
+          if (events.length) {
             for (const event of events) {
-              if ((event.type == 'UPSERT_PRICE_INFO' && event.cpnNo == cpn) || (event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY' && event.linkCode == cpn)) {
-                return event.type == 'UPSERT_PRICE_INFO' && event.cpnNo == linked_offer ? event.upc : event.jsonPayload.itemId[0];
+              if ((event.eventHeader !== undefined && event.eventHeader.type == 'UPSERT_PRICE_INFO' && event.cpnNo == linked_offer) || (event.type !== undefined && event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY' && event.linkCode == linked_offer)) {
+                return event.eventHeader.type == 'UPSERT_PRICE_INFO' ? event.upc : event.jsonPayload.itemId[0];
               } else {
                 return '';
               }
@@ -248,9 +248,9 @@ Feature: create test payloads
               karate.call('classpath:com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', event)
           } else if (eventHeaderFound && event.eventHeader.type == 'REGIONAL_REGULAR_UPDATE') {
               karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', event);
+              set_regional_regular_update(event);
           } else if (eventHeaderFound && event.eventHeader.type == 'REGIONAL_REGULAR_DELETE') {
               karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', event);
-              set_regional_regular_update(event);
           } else if (eventHeaderFound && event.eventHeader.type == 'LINKED_OFFER_UPSERT_DETAILS') {
               karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', event);
               set_linked_offer_upsert(event);
