@@ -37,6 +37,13 @@ Feature: Positive test cases for EPC
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
+    #Read and mock the test payload
+    * table events
+      | event                         | cpurKma | cpurDiv | cpurCoupon      | cpurEffDate                      | cpurExpDate                     | cpurRedPrice1 | cpurRedQty    | cpurCentsOff  | cpurPcntItems | cpurBuyxGet1  | cpurCouponType |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000018374' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '0'           | 1             | '#notpresent' | '60'          | '#notpresent' | 'P'            |
+
+    * def loud_payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
+
   @smoke @regression
   Scenario: Validate event type "INSERT_REGULAR" is working as expected
     Given karate.log(payloads_array[0])
@@ -545,6 +552,7 @@ Feature: Positive test cases for EPC
   @smoke @regression
   Scenario: Validate event type "INSERT_REGULAR_WITH_PROMO_DELETE" is working as expected
     Given karate.log(payloads_array[15])
+    And karate.log(loud_payloads_array[0])
     And karate.log(payloads_array[16])
     And karate.log(payloads_array[17])
     * def type = payloads_array[17].emergencyPriceChanges[0].eventType
@@ -561,6 +569,9 @@ Feature: Positive test cases for EPC
 
     #Produce upsert_price_info in desp
     When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[15])
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[0])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
