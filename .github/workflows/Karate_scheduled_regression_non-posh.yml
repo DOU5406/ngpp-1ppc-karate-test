@@ -20,6 +20,7 @@ env:
   AZURE_DESP_TENANT_ID_REF: ${{ secrets.AZ_TENANT_ID_STAGE }}
   SPA_CLIENT_ID_REF: ${{ secrets.SPA_CLIENT_ID }}
   SPA_CLIENT_SECRET_REF: ${{ secrets.SPA_CLIENT_SECRET }}
+  SPA_SCOPE_REF: ${{ secrets.SPA_SCOPE_SECRET }}
 
 jobs:
   build_and_publish:
@@ -79,6 +80,7 @@ jobs:
           -Dkarate.msqlserver_password=${{ env.MSSQLSERVER_PASSWORD_STAGE }}
           -Dkarate.spa_clientId=${{ env.SPA_CLIENT_ID_REF }}
           -Dkarate.spa_secret=${{ env.SPA_CLIENT_SECRET_REF }}
+          -Dkarate.spa_scope=${{ env.SPA_SCOPE_REF }}
           -DschemaRegistryPwd="$DESP_SCHEMA_REGISTRY_PWD_REF"
           -Dreportportal=true
           "-Drp.attributes=RunDate:${{ steps.date.outputs.formattedTime }};Suite:regression;Git:schedule;Environment:stage;App:nonposh"
