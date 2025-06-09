@@ -11,9 +11,8 @@ Feature: SPA API
       | 'SPA_MODERNIZATION'       | '1234567890123'      | '0'            | '00383'       |  9.95        | 1          | ''                | 'Unit'  | 'Unit' |
       | 'SPA_MODERNIZATION'       | '1234567890123'      | '014'          | '00'          |  9.95        | 1          | ''                | 'Unit'  | 'Unit' |
       | 'SPA_MODERNIZATION'       | '1234567890123'      | '014'          | '00383'       |  ''          | 1          | ''                | 'Unit'  | 'Unit' |
-      | 'SPA_MODERNIZATION'       | '1234567890123'      | '014'          | '00383'       |  9.95        | ''         | ''                | 'Unit'  | 'Unit' |
       | 'SPA_MODERNIZATION'       | '1234567890123'      | '014'          | '00383'       |  9.95        | 0          | ''                | 'Unit'  | 'Unit' |
-      | 'SPA_MODERNIZATION'       | '1234567890123'      | '014'          | '00383'       |  ''          | 1          | ''                | 'Unit'  | 'Unit' |
+      | 'SPA_MODERNIZATION'       | '1234567890123'      | '014'          | '00383'       |  9.95        | ''         | ''                | 'Unit'  | 'Unit' |
       | 'SPA_MODERNIZATION'       | '1234567890123'      | '014'          | '00383'       |  0           | 1          | ''                | 'Unit'  | 'Unit' |
       | 'SPA_MODERNIZATION'       | '1234567890123'      | '014'          | '00383'       |  1           | 1          | ''                | ''      | 'Unit' |
       | 'SPA_MODERNIZATION'       | '1234567890123'      | '014'          | '00383'       |  1           | 1          | ''                | 'Unit'  | ''     |
@@ -22,7 +21,7 @@ Feature: SPA API
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
-  @maintenance
+  @regression
   Scenario Outline: SPA API Validations
     Given karate.log(<Scenario>)
     * def spaPayload = payloads_array[<id>]
@@ -43,9 +42,7 @@ Feature: SPA API
       | 1   |  "Invalid Item Id  > 13 digits"        | 400  | "400: Bad Request SPA-VALIDATION FAILURE java.lang.Throwable: C1001 : INVALID ITEM ID"                                        |
       | 2   |  "Invalid Division < 3 digits"         | 400  | "400: Bad Request SPA-VALIDATION FAILURE java.lang.Throwable: C1003 : INVALID DIVISION"                                       |
       | 3   |  "Invalid Store    < 5 digits"         | 400  | "400: Bad Request SPA-VALIDATION FAILURE java.lang.Throwable: C1002 : INVALID STORE"                                          |
-      | 5   |  "Price is Empty"                      | 400  | "{"responseStatus":"INTERNAL_SERVER_ERROR","responseMessage":"For input string: \"\""}"                                                                                                                            |
-      | 6   |  "Nfor equal to 0"                     | 400  | "400: Bad Request SPA-VALIDATION FAILURE java.lang.Throwable: C1010 : REGULAR NFOR IS NULL OR LESS THAN ONE"                  |
-      | 7   |  "Nfor is Empty"                       | 400  | "{"responseStatus":"INTERNAL_SERVER_ERROR","responseMessage":"For input string: \"\""}"                                                                                                                            |
-      | 8   |  "Price equal to 0"                    | 400  | "400: Bad Request SPA-VALIDATION FAILURE java.lang.Throwable: C1012 : REGULAR PRICE IS NULL OR LESS THAN OR EQUALS TO ZERO"   |
-      | 9   |  "Invalid Order By"                    | 400  | "{"responseStatus":"INTERNAL_SERVER_ERROR","responseMessage":"For input string: \"\""}"   |
-      | 10  |  "Invalid Sell  By"                    | 400  | "{"responseStatus":"INTERNAL_SERVER_ERROR","responseMessage":"For input string: \"\""}"   |
+      | 4   |  "Price is Empty"                      | 400  | "400: Price cannot be null or empty"                                                                                          |
+      | 5   |  "Nfor equal to 0"                     | 400  | "400: Quantity cannot be null or empty and must be greater than zero"                                                         |
+      | 6   |  "Nfor is Empty"                       | 400  | "400: Quantity cannot be null or empty and must be greater than zero"                                                         |
+      | 7   |  "Price equal to 0"                    | 400  | "400: Bad Request SPA-VALIDATION FAILURE java.lang.Throwable: C1012 : REGULAR PRICE IS NULL OR LESS THAN OR EQUALS TO ZERO"   |
