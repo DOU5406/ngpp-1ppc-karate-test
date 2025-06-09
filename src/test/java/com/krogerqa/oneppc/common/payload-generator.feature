@@ -190,6 +190,16 @@ Feature: create test payloads
       }
       """
 
+    * def set_linked_offer_upsert_not_applied =
+      """
+      function(event) {
+        var division = event.cpurKma;
+        var linked_offer_cd = event.cpurCoupon;
+        //Validate linked offer NOT applied
+        karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_not_exist_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd});
+      }
+      """
+
     * def set_spa_epc_netvalue_create_modify =
       """
       function(event) {
@@ -218,6 +228,20 @@ Feature: create test payloads
         karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": type});
       }
       """
+    * def set_epcs_not_applied =
+      """
+        function(event) {
+        var division = event.emergencyPriceChanges[0].division;
+        var store = event.emergencyPriceChanges[0].store;
+        var type = event.emergencyPriceChanges[0].eventType;
+        var cpn = event.emergencyPriceChanges[0].linkedOffer != undefined ? "00100000" + event.emergencyPriceChanges[0].linkedOffer : null;
+        var upc = event.emergencyPriceChanges[0].itemId !== undefined ? event.emergencyPriceChanges[0].itemId : find_gtin_from_previous_events_for_epc(events, cpn);
+        //Get facility id
+        var facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+        //Validate event applied
+        karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_epc_not_applied', {"facility_id": facility_id, "item_id": upc, "event": type});
+      }
+      """
 
     #Find gtin from previous events (UPSERT_PRICE_INFO, SPA_EPC_NETVALUE_CREATE, SPA_EPC_NETVALUE_MODIFY)
     * def find_gtin_from_previous_events_for_epc =
@@ -233,42 +257,106 @@ Feature: create test payloads
         }
       }
       """
-
     * def produce_events =
       """
       function(event) {
-        var eventHeaderFound = event.eventHeader !== undefined;
-
-        if (eventHeaderFound && event.eventHeader.type == 'UPSERT_PRICE_INFO') {
-            karate.call('classpath:com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', event);
-            set_upsert_price_info(event);
-        } else if (eventHeaderFound && event.eventHeader.type == 'DELETE_PRICE_INFO' ) {
-            karate.call('classpath:com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', event)
-        } else if (eventHeaderFound && event.eventHeader.type == 'REGIONAL_REGULAR_UPDATE') {
-            karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', event);
-        } else if (eventHeaderFound && event.eventHeader.type == 'REGIONAL_REGULAR_DELETE') {
-            karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', event);
-            set_regional_regular_update(event);
-        } else if (eventHeaderFound && event.eventHeader.type == 'LINKED_OFFER_UPSERT_DETAILS') {
-            karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', event);
-            set_linked_offer_upsert(event);
-        } else if (eventHeaderFound && event.eventHeader.type == 'BASE_TRAILER_INSERT') {
-            karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@insert_base_trailer_lkp', {"trailer_item_id": event.trailer_item_id, "base_item_id": event.base_item_id})
-        } else if (eventHeaderFound && event.eventHeader.type == 'BASE_TRAILER_DELETE') {
-            karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_base_trailer_lkp', {"trailer_item_id": event.trailer_item_id})
-        } else if (event.type !== undefined && (event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY')) {
-            karate.call('classpath:com/krogerqa/oneppc/nonposh/spa/features/spa.feature', event);
-            set_spa_epc_netvalue_create_modify(event);
-        } else if (event.type !== undefined && event.type == 'UPSERT_ITEM_ATTR') {
-            set_item_attributes(event);
-        } else if (event.type !== undefined && event.type == 'DELETE_ITEM_ATTR') {
-            karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_item_attribute', {item_id: event.item_id});
-        } else if (event.hasOwnProperty('emergencyPriceChanges')) {
-            karate.call('classpath:com/krogerqa/oneppc/nonposh/epc/features/epc.feature', event);
-            set_epcs(event);
-        } else {
-          karate.log("Invalid event");
+        function isEventType(type) {
+          return event.eventHeader && event.eventHeader.type === type;
         }
+
+        function isType(type) {
+          return event.type && event.type === type;
+        }
+
+        // Price Info Events
+        if (isEventType('UPSERT_PRICE_INFO')) {
+          karate.call('classpath:com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', event);
+          set_upsert_price_info(event);
+          return;
+        }
+
+        if (isEventType('DELETE_PRICE_INFO')) {
+          karate.call('classpath:com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', event);
+          return;
+        }
+
+        // Regional Events
+        if (isEventType('REGIONAL_REGULAR_UPDATE')) {
+          karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', event);
+          return;
+        }
+
+        if (isEventType('REGIONAL_REGULAR_DELETE')) {
+          karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', event);
+          set_regional_regular_update(event);
+          return;
+        }
+
+        // Linked Offer
+        if (isEventType('LINKED_OFFER_UPSERT_DETAILS')) {
+          karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', event);
+          if (event.testcaseType === 'negative') {
+            set_linked_offer_upsert_not_applied(event);
+          } else {
+            set_linked_offer_upsert(event);
+          }
+          return;
+        }
+
+        // Base Trailer Lookup
+        if (isEventType('BASE_TRAILER_INSERT')) {
+          karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@insert_base_trailer_lkp', {
+            trailer_item_id: event.trailer_item_id,
+            base_item_id: event.base_item_id
+          });
+          return;
+        }
+
+        if (isEventType('BASE_TRAILER_DELETE')) {
+          karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_base_trailer_lkp', {
+            trailer_item_id: event.trailer_item_id
+          });
+          return;
+        }
+
+        // SPA EPC Events
+        if (isType('SPA_EPC_NETVALUE_CREATE') || isType('SPA_EPC_NETVALUE_MODIFY')) {
+          karate.call('classpath:com/krogerqa/oneppc/nonposh/spa/features/spa.feature', event);
+          set_spa_epc_netvalue_create_modify(event);
+          return;
+        }
+
+        // Item Attributes
+        if (isType('UPSERT_ITEM_ATTR')) {
+          set_item_attributes(event);
+          return;
+        }
+
+        if (isType('DELETE_ITEM_ATTR')) {
+          karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_item_attribute', {
+            item_id: event.item_id
+          });
+          return;
+        }
+
+        // Emergency Price Changes
+        if (event.hasOwnProperty('emergencyPriceChanges')) {
+          karate.call('classpath:com/krogerqa/oneppc/nonposh/epc/features/epc.feature', event);
+
+          var hasNegative = event.emergencyPriceChanges.some(function(change) {
+            return change.testcaseType === 'negative';
+          });
+
+          if (hasNegative) {
+            set_epcs_not_applied(event);
+          } else {
+            set_epcs(event);
+          }
+          return;
+        }
+
+        // Fallback
+        karate.log('Invalid or unhandled event', event);
       }
       """
 
