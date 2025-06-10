@@ -252,6 +252,8 @@ Feature: create test payloads
           for (const event of events) {
             if ((event.eventHeader !== undefined && event.eventHeader.type == 'UPSERT_PRICE_INFO' && event.cpnNo == linked_offer) || (event.type !== undefined && event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY' && event.linkCode == linked_offer)) {
               return event.eventHeader.type == 'UPSERT_PRICE_INFO' ? event.upc : event.jsonPayload.itemId[0];
+            } else {
+              return '';
             }
           }
         }
@@ -283,12 +285,13 @@ Feature: create test payloads
         // Regional Events
         if (isEventType('REGIONAL_REGULAR_UPDATE')) {
           karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', event);
+          set_regional_regular_update(event);
           return;
         }
 
         if (isEventType('REGIONAL_REGULAR_DELETE')) {
           karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/delete_regional_regular.feature', event);
-          set_regional_regular_update(event);
+
           return;
         }
 
