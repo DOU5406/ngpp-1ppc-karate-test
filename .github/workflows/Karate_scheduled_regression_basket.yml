@@ -64,7 +64,7 @@ jobs:
         uses: josStorer/get-current-time@v2
         id: date
         with:
-          format: "YYYY-MM-DD HH:MM:SS"
+          format: "YYYY-MM-DD HH-MM-SS"
           utcOffset: "-04:00"
 
       - name: Run Karate API Test
