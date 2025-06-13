@@ -29,7 +29,7 @@ env:
 jobs:
   Verify-PR-Title:
     runs-on: [ self-hosted, kubernetes ]
-    container: maven:3.8.5-openjdk-11
+    container: maven:3.9.9-eclipse-temurin-21
     steps:
       - name: add labels
         uses: actions-ecosystem/action-add-labels@v1
@@ -58,7 +58,7 @@ jobs:
     name: Karate Test Env:STAGE Group:SMOKE
     runs-on: [ gen3-central ]
     container:
-      image: docker-remote.artifactory-edge.kroger.com/maven:3.8.2-jdk-11
+      image: docker-remote.artifactory-edge.kroger.com/maven:3.9.9-eclipse-temurin-21
       credentials:
         username: ${{ env.ARTIFACTORY_EDGE_USERNAME_REF }}
         password: ${{ env.ARTIFACTORY_EDGE_TOKEN_REF }}
@@ -66,10 +66,15 @@ jobs:
       - name: checkout code
         uses: actions/checkout@v4
 
+      - name: Set safe directory for Git
+        run: git config --global --add safe.directory /__w/ngpp-1ppc-karate-test/ngpp-1ppc-karate-test
+
       - name: Setup JDK
-        uses: actions/setup-java@v1
+        uses: actions/setup-java@v2
         with:
-          java-version: 11
+          java-version: 21
+          distribution: 'temurin'
+          overwrite-settings: true
 
       # Create or append to the properties file dynamically using GitHub Secrets and environment variables
       - name: Generate Properties File
