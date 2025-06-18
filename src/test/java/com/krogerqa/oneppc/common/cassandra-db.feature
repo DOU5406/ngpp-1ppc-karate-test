@@ -38,14 +38,6 @@ Feature: Cassandra database utility
     * def exist = row.count >= 1
     And match exist == true
 
-  @select_epc_not_applied
-  Scenario: get records count from one_ppc_store_prices table
-  # get record count from one_ppc_store_prices table with facility_id and item_id
-    Given def store_prices_list = cassandra_utility.query(cassandra_session, "select count(*) from one_ppc_store_prices where facility_id = '" + facility_id + "' and item_id = '" + item_id + "' and event_type_cd = '" + event + "' ALLOW FILTERING;")
-    And def row = get[0] store_prices_list[0:]
-    * def exist = row.count >= 1
-    And match exist == false
-
   @select_store_prices_wo_filter
   Scenario: get record from one_ppc_store_prices table
     # get record from one_ppc_store_prices table with facility_id, item_id and effective_date
@@ -116,14 +108,6 @@ Feature: Cassandra database utility
     And def row = get[0] deleted_linked_offer_list[0:]
     * def exist = row.count >= 1
     And match exist == true
-
-  @select_not_exist_local_price_linked_offer_details_lkp
-  Scenario: get records count from one_ppc_local_price_linked_offer_details_lkp table
-    # get record count from one_ppc_local_price_linked_offer_details_lkp table with facility_id and item_id
-    Given def deleted_linked_offer_list = cassandra_utility.query(cassandra_session, "select count(*) from one_ppc_local_price_linked_offer_details_lkp where linked_offer_cd = '" + linked_offer_cd + "' and division_id = '" + division + "' ALLOW FILTERING;")
-    And def row = get[0] deleted_linked_offer_list[0:]
-    * def exist = row.count >= 1
-    And match exist == false
 
   @select_unit_of_measure_from_item_attribute
   Scenario: get record from one_ppc_item_attributes table
