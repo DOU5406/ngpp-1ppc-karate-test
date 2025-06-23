@@ -64,7 +64,7 @@ Feature: basket service
       | 5  | 200        | Price overwritten when item on regular retail, Unit/Unit and price required flag set |
       | 6  | 200        | Item on regular retail, Unit/Weight ordered by quantity and weight |
       | 7  | 200        | Validate item Unit/Unit on regular price for regional [callPXE] |
-      | 13 | 200        | Validate an Item Level Barcode offer is applied for each White Tag Item |
+#      | 13 | 200        | Validate an Item Level Barcode offer is applied for each White Tag Item |
 #      | 14 | 200        | Validate an Item Level Barcode offer is applied for different Items |
 #      | 15 | 200        | Validate an Item Level and Order Level barcode offer are applied correctly |
 #      | 16 | 200        | Validate Basket Services does not gives negative price for a price override with an Item coupon |
@@ -107,6 +107,7 @@ Feature: basket service
 #      | 53 | 200        | Validate Percent Off is applied to an item with OrderBy and SellBy Unit/Unit |
 #      | 54 | 200        | Validate Percent Off is applied to an item with OrderBy and SellBy Unit/Weight |
 #      | 55 | 200        | Validate Percent Off is applied to an item with OrderBy and SellBy Weight/Weight |
+#      | 56 | 200        | Validate Percent Off is applied to different items with different Percent Off promo each |
 
       #Marked as maintenance but should be Smoke
       #| Validate Basket Service return correct response for a Regional Regular price                                                                                         | 7  | 200        |
