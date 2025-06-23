@@ -38,13 +38,6 @@ jobs:
       - name: Set safe directory for Git
         run: git config --global --add safe.directory /__w/ngpp-1ppc-karate-test/ngpp-1ppc-karate-test
 
-      - name: Setup JDK
-        uses: actions/setup-java@v2
-        with:
-          java-version: 21
-          distribution: 'temurin'
-          overwrite-settings: true
-
       # Create or append to the properties file dynamically using GitHub Secrets and environment variables
       - name: Generate Properties File
         env:
