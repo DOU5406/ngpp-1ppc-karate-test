@@ -4,7 +4,7 @@ Feature: posh consumer
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
 
-  @smoke @regression
+  @maintenance
   Scenario Outline: upsert_price_info and delete_price_info events for item on regular retail
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
