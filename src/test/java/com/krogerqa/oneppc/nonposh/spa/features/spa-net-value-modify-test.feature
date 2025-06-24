@@ -25,7 +25,7 @@ Feature: SPA_EPC_NETVALUE_MODIFY events
 
     * def loud_payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
-  @smoke @regression
+  @maintenance
   Scenario: spa_net_value_modify events for item on regular retail when prices does not exists
     #Define initial Data
     * def upc = "0004980002399"

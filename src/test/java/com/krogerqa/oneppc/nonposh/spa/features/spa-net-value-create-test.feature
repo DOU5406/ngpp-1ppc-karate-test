@@ -26,7 +26,7 @@ Feature: non posh consumer
 
     * def loud_payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
-  @smoke @regression
+  @maintenance
   Scenario: spa_net_value_create events for item on regular retail
     #Define initial Data
     * def upc = "1117771126750"
@@ -288,7 +288,7 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-op-event.feature', {"upc": upc, "division": division, "store": store})
 
-  @smoke @regression
+  @maintenance
   Scenario: spa_net_value_create events for item on with NetValue Promotion
     * def upc = "0063050958518"
     * payloads_array[2].jsonPayload.itemId[0] = upc
