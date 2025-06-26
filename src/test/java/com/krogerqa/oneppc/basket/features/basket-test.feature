@@ -64,6 +64,23 @@ Feature: basket service
       | 5  | 200        | Price overwritten when item on regular retail, Unit/Unit and price required flag set |
       | 6  | 200        | Item on regular retail, Unit/Weight ordered by quantity and weight |
       | 7  | 200        | Validate item Unit/Unit on regular price for regional [callPXE] |
+      | 57 | 200        | POSH - BOGO - 3 items with BOGO                                                                                                          |
+      | 58 | 200        | POSH - BOGO - 2 items with different BOGO promo each                                                                                     |
+      | 59 | 200        | POSH - Validate that if trailer is queried, and record in BaseTrailer exist, it should return Base Item Data                             |
+      | 60 | 200        | POSH - Validate that if trailer is queried, and record in BaseTrailer Exists it should return Base Item Data with multiple items         |
+      | 61 | 200        | POSH - Rounding Scenarios: Single UPC with promo price as 10 and promo quantity is 10 and promo type is MustBuy                          |
+      | 62 | 206        | POSH - Rounding Scenarios: Send Weighted BOGO with weight in request                                                                     |
+      | 66 | 200        | POSH - Rejected Coupons -  Verify error is not shown because CALL PXE is False                                                           |
+      | 67 | 400        | Negative - Validate that Basket Service returns error for Regular Local Unit/Unit Item with priceRequired Flag and price is not sent     |
+      | 68 | 400        | Negative - Basket Service request with an Invalid FacilityId                                                                             |
+      | 69 | 400        | Negative - Basket Service request with an Invalid Store                                                                                  |
+      | 70 | 400        | Negative - Basket Service request with an Invalid ConsumerUpc                                                                            |
+      | 71 | 400        | Negative - Basket Service request with an Invalid FamilyCode                                                                             |
+      | 72 | 400        | Negative - Basket Service request with an Invalid Price                                                                                  |
+      | 73 | 400        | Negative - Basket Service request with an Invalid Quantity                                                                               |
+      | 74 | 400        | Negative - Basket Service request with an Invalid Weight                                                                                 |
+      | 75 | 400        | Negative - Basket Service request with an Invalid Division                                                                               |
+      | 76 | 400        | Negative - Basket Service request with an Invalid ZipCode (Regional)                                                                     |
 #      | 13 | 200        | Validate an Item Level Barcode offer is applied for each White Tag Item |
 #      | 14 | 200        | Validate an Item Level Barcode offer is applied for different Items |
 #      | 15 | 200        | Validate an Item Level and Order Level barcode offer are applied correctly |
@@ -108,25 +125,9 @@ Feature: basket service
 #      | 54 | 200        | Validate Percent Off is applied to an item with OrderBy and SellBy Unit/Weight |
 #      | 55 | 200        | Validate Percent Off is applied to an item with OrderBy and SellBy Weight/Weight |
 #      | 56 | 200        | Validate Percent Off is applied to different items with different Percent Off promo each |
-#      | 57 | 200        | POSH - BOGO - 3 items with BOGO                                                                                                          |
-#      | 58 | 200        | POSH - BOGO - 2 items with different BOGO promo each                                                                                     |
-#      | 59 | 200        | POSH - Validate that if trailer is queried, and record in BaseTrailer exist, it should return Base Item Data                             |
-#      | 60 | 200        | POSH - Validate that if trailer is queried, and record in BaseTrailer Exists it should return Base Item Data with multiple items         |
-#      | 61 | 200        | POSH - Rounding Scenarios: Single UPC with promo price as 10 and promo quantity is 10 and promo type is MustBuy                          |
-#      | 62 | 206        | POSH - Rounding Scenarios: Send Weighted BOGO with weight in request                                                                     |
 #      | 63 | 200        | POSH - Validate Basket with Local Unit items with Cents Off Promotion                                                                    |
 #      | 64 | 200        | POSH - Validate Basket with Local Weighted items with Cents Off Promotion                                                                |
 #      | 65 | 200        | POSH - Validate Cents Off is applied and Basket gives prices of 0.01 (Price: 0.80/ CentsOff: 0.79)                                       |
-#      | 66 | 200        | POSH - Rejected Coupons -  Verify error is not shown because CALL PXE is False                                                           |
-#      | 67 | 400        | Negative - Validate that Basket Service returns error for Regular Local Unit/Unit Item with priceRequired Flag and price is not sent     |
-#      | 68 | 400        | Negative - Basket Service request with an Invalid FacilityId                                                                             |
-#      | 69 | 400        | Negative - Basket Service request with an Invalid Store                                                                                  |
-#      | 70 | 400        | Negative - Basket Service request with an Invalid ConsumerUpc                                                                            |
-#      | 71 | 400        | Negative - Basket Service request with an Invalid FamilyCode                                                                             |
-#      | 72 | 400        | Negative - Basket Service request with an Invalid Price                                                                                  |
-#      | 73 | 400        | Negative - Basket Service request with an Invalid Quantity                                                                               |
-#      | 74 | 400        | Negative - Basket Service request with an Invalid Weight                                                                                 |
-#      | 75 | 400        | Negative - Basket Service request with an Invalid Division                                                                               |
-#      | 76 | 400        | Negative - Basket Service request with an Invalid ZipCode (Regional)                                                                     |
+
       #Marked as maintenance but should be Smoke
       #| Validate Basket Service return correct response for a Regional Regular price                                                                                         | 7  | 200        |
