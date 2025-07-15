@@ -22,9 +22,6 @@ env:
   BASKET_CLIENT_ID_REF: ${{ secrets.BASKET_CLIENT_ID }}
   BASKET_CLIENT_SECRET_REF: ${{ secrets.BASKET_CLIENT_SECRET }}
   BASKET_SCOPE_REF: ${{ secrets.BASKET_SCOPE }}
-  SPA_CLIENT_ID_REF: ${{ secrets.SPA_CLIENT_ID }}
-  SPA_CLIENT_SECRET_REF: ${{ secrets.SPA_CLIENT_SECRET }}
-  SPA_SCOPE_REF: ${{ secrets.SPA_SCOPE_SECRET }}
 
 jobs:
   Verify-PR-Title:
@@ -112,9 +109,6 @@ jobs:
           -Dkarate.basket_clientId=${{ env.BASKET_CLIENT_ID_REF }}
           -Dkarate.basket_clientSecret=${{ env.BASKET_CLIENT_SECRET_REF }}
           -Dkarate.basket_scope=${{ env.BASKET_SCOPE_REF }}
-          -Dkarate.spa_clientId=${{ env.SPA_CLIENT_ID_REF }}
-          -Dkarate.spa_secret=${{ env.SPA_CLIENT_SECRET_REF }}
-          -Dkarate.spa_scope=${{ env.SPA_SCOPE_REF }}
           -Dreportportal=true
           "-Drp.attributes=RunDate:${{ steps.date.outputs.formattedTime }};Suite:smoke;Git:pr;Environment:stage;App:all"
           -f pom.xml
