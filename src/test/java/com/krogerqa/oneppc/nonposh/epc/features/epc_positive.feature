@@ -41,10 +41,16 @@ Feature: Positive test cases for EPC
     * table events
       | event                         | cpurKma | cpurDiv | cpurCoupon      | cpurEffDate                      | cpurExpDate                     | cpurRedPrice1 | cpurRedQty    | cpurCentsOff  | cpurPcntItems | cpurBuyxGet1  | cpurCouponType |
       | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000018374' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '0'           | 1             | '#notpresent' | '60'          | '#notpresent' | 'P'            |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000028250' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '2.5'         | 1             | '#notpresent' | '0'           | '#notpresent' | 'N'            |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000011772' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '64.99'       | 1             | '#notpresent' | '0'           | '#notpresent' | 'N'            |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000018372' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '0'           | 1             | '#notpresent' | '25'          | '#notpresent' | 'P'            |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000016153' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '9.99'        | 1             | '#notpresent' | '0'           | '#notpresent' | 'N'            |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000018373' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '3.99'        | 1             | '#notpresent' | '0'           | '#notpresent' | 'N'            |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000028250' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '2.5'         | 1             | '#notpresent' | '0'           | '#notpresent' | 'N'            |
 
     * def loud_payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
-  @maintenance
+  @smoke @regression
   Scenario: Validate event type "INSERT_REGULAR" is working as expected
     Given karate.log(payloads_array[0])
     And karate.log(payloads_array[1])
@@ -114,7 +120,7 @@ Feature: Positive test cases for EPC
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
-  @maintenance
+  @smoke @regression
   Scenario: Validate event type "INSERT_PROMO" is working as expected
     Given karate.log(payloads_array[2])
     And karate.log(payloads_array[3])
@@ -189,7 +195,7 @@ Feature: Positive test cases for EPC
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
-  @maintenance
+  @smoke @regression
   Scenario: Validate event type "INSERT_LINKED_OFFER" is working as expected
     Given karate.log(payloads_array[4])
     And karate.log(payloads_array[5])
@@ -204,6 +210,7 @@ Feature: Positive test cases for EPC
     #Get linked offer from 'local_price_linked_offer_details_lkp' table
     * def linked_offer_cd_13_digits = '00100000' + linked_offer_cd
     And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd_13_digits}).linked_offer_details_lkp_row
+    * karate.log(linked_offer_details_lkp_row)
 
     * def lo_reduced_price = linked_offer_details_lkp_row.reduced_price_amt
     * def lo_reduced_qty = linked_offer_details_lkp_row.reduced_qty_cnt
@@ -212,9 +219,13 @@ Feature: Positive test cases for EPC
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
 
     #Produce upsert_price_info in desp
     When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[4])
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[1])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -271,8 +282,10 @@ Feature: Positive test cases for EPC
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
 
-  @maintenance
+
+  @smoke @regression
   Scenario: Validate event type "INSERT_CENTSOFF_BY_LINKED_OFFER" is working as expected
     Given karate.log(payloads_array[6])
     And karate.log(payloads_array[7])
@@ -286,20 +299,17 @@ Feature: Positive test cases for EPC
     * def linked_offer_cd = payloads_array[8].emergencyPriceChanges[0].linkedOffer
     * def epc_promo_effective = parser.parseDate(payloads_array[8].emergencyPriceChanges[0].timestamp, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     * def payload_cents_off_amt = payloads_array[8].emergencyPriceChanges[0].centsOffAmount
-
-    #Get linked offer from 'local_price_linked_offer_details_lkp' table
-    * def linked_offer_cd_13_digits = '00100000' + linked_offer_cd
-    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd_13_digits}).linked_offer_details_lkp_row
-
-    * def lo_expiration_date = parser.parseDate(linked_offer_details_lkp_row.expiration_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
-    * def coupon_type_cd = linked_offer_details_lkp_row.coupon_type_cd
-    * def lo_reduced_qty = linked_offer_details_lkp_row.reduced_qty_cnt
+    * def linked_offer_cd_13_digits = '00100000' + payloads_array[7].emergencyPriceChanges[0].linkedOffer
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
 
     #Produce upsert_price_info in desp
     When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[6])
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[2])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -316,12 +326,19 @@ Feature: Positive test cases for EPC
     #Produce epc's INSERT_CENTSOFF_BY_LINKED_OFFER in desp
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[8])
 
+    #Get linked offer from 'local_price_linked_offer_details_lkp' table
+    * def linked_offer_cd_13_digits = '00100000' + linked_offer_cd
+    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd_13_digits}).linked_offer_details_lkp_row
+
+    * def lo_expiration_date = parser.parseDate(linked_offer_details_lkp_row.expiration_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    * def lo_reduced_qty = linked_offer_details_lkp_row.reduced_qty_cnt
+
     #Validate store_prices record in table
     * def effective_date_tmp = parser.parseDate(payloads_array[6].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
     And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "INSERT_CENTSOFF_BY_LINKED_OFFER"}).store_prices_row
 
     Then match store_prices_row.item_id == upc
-    And match store_prices_row.coupon_type_cd == coupon_type_cd
+    And match store_prices_row.coupon_type_cd == 'C'
     And match store_prices_row.cents_off_amt == payloads_array[8].emergencyPriceChanges[0].centsOffAmount
     * def actual_modified_ts = parser.parseDate(store_prices_row.modified_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
     And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
@@ -363,8 +380,9 @@ Feature: Positive test cases for EPC
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
 
-  @maintenance
+  @smoke @regression
   Scenario: Validate event type "INSERT_PERCENTOFF_BY_LINKED_OFFER" is working as expected
     Given karate.log(payloads_array[9])
     And karate.log(payloads_array[10])
@@ -390,9 +408,13 @@ Feature: Positive test cases for EPC
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
 
     #Produce upsert_price_info in desp
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[9])
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[3])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -455,8 +477,9 @@ Feature: Positive test cases for EPC
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
 
-  @maintenance
+  @smoke @regression
   Scenario: Validate event type "INSERT_REGULAR_BY_LINKED_OFFER" is working as expected
     Given karate.log(payloads_array[12])
     And karate.log(payloads_array[13])
@@ -483,9 +506,13 @@ Feature: Positive test cases for EPC
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
 
     #Produce upsert_price_info in desp
     When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[12])
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[4])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -548,8 +575,9 @@ Feature: Positive test cases for EPC
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
 
-  @maintenance
+  @smoke @regression
   Scenario: Validate event type "INSERT_REGULAR_WITH_PROMO_DELETE" is working as expected
     Given karate.log(payloads_array[15])
     And karate.log(loud_payloads_array[0])
@@ -563,9 +591,11 @@ Feature: Positive test cases for EPC
     * def effective_date = parser.parseDate(payloads_array[15].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def payload_regular_price = payloads_array[17].emergencyPriceChanges[0].regularPrice
     * def payload_regular_nfor = payloads_array[17].emergencyPriceChanges[0].regularNFor
+    * def linked_offer_cd_13_digits = '00100000' + payloads_array[16].emergencyPriceChanges[0].linkedOffer
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
 
     #Produce upsert_price_info in desp
     When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[15])
@@ -633,8 +663,9 @@ Feature: Positive test cases for EPC
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
 
-  @maintenance
+  @smoke @regression
   Scenario: Validate event type "DELETE_PROMO" is working as expected
     Given karate.log(payloads_array[18])
     And karate.log(payloads_array[19])
@@ -649,12 +680,17 @@ Feature: Positive test cases for EPC
     * def effective_date = parser.parseDate(payloads_array[18].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def epc_promo_effective = parser.parseDate(payloads_array[20].emergencyPriceChanges[0].timestamp, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     * def linked_offer_cd = payloads_array[20].emergencyPriceChanges[0].linkedOffer
+    * def linked_offer_cd_13_digits = '00100000' + payloads_array[19].emergencyPriceChanges[0].linkedOffer
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
 
     #Produce upsert_price_info in desp
     When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[18])
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[5])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -716,8 +752,9 @@ Feature: Positive test cases for EPC
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
 
-  @regression
+  @smoke @regression
   Scenario: Validate event type "INSERT_REGULAR" for a TwoTier Item deletes TwoTier Fields
     Given karate.log(payloads_array[21])
     And karate.log(payloads_array[22])
@@ -803,7 +840,7 @@ Feature: Positive test cases for EPC
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
-  @regression
+  @smoke @regression
   Scenario: Validate event type "INSERT_REGULAR_WITH_PROMO_DELETE" for a TwoTier Item deletes TwoTier Fields
     Given karate.log(payloads_array[23])
     And karate.log(payloads_array[24])
@@ -986,12 +1023,17 @@ Feature: Positive test cases for EPC
     * def type_pos = payloads_array[27].eventHeader.type
     * def type = payloads_array[28].emergencyPriceChanges[0].eventType
     * set payloads_array[27].twoTierEligibleFlag = 'Y'
+    * def linked_offer_cd_13_digits = '00100000' + payloads_array[28].emergencyPriceChanges[0].linkedOffer
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
 
     #Produce upsert_price_info in desp
     When karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[27])
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[6])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -1009,7 +1051,7 @@ Feature: Positive test cases for EPC
     And match store_prices_row.two_tier_eligible_flag == "Y"
     And match store_prices_row.event_type_cd == "STORE_PRICE_UPDATE_EVENT"
 
-    #Produce epc's INSERT_REGULAR in desp
+    #Produce epc's INSERT_LINKED_OFFER in desp
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[28])
 
     #Validate store_prices record in table
@@ -1058,3 +1100,4 @@ Feature: Positive test cases for EPC
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
