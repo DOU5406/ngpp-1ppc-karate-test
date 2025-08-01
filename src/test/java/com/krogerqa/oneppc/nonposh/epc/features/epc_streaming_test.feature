@@ -51,6 +51,7 @@ Feature: epc non posh consumer
     * table events
       | event                         | cpurKma | cpurDiv | cpurCoupon      | cpurEffDate                      | cpurExpDate                     | cpurRedPrice1 | cpurRedQty | cpurCentsOff  | cpurPcntItems | cpurBuyxGet1  | cpurCouponType |
       | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000014899' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '20'          | 1          | '#notpresent' | '#notpresent' | '#notpresent' | 'N'            |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000024198' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '20'          | 1          | '#notpresent' | '#notpresent' | '#notpresent' | 'N'            |
 
     * def loud_payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
@@ -435,6 +436,7 @@ Feature: epc non posh consumer
     * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
     * def effective_date_tmp = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"
     * def type = payloads_array[26].emergencyPriceChanges[0].eventType
+    * def linked_offer_cd_13_digits = '00100000' + payloads_array[24].emergencyPriceChanges[0].linkedOffer
 
     Given karate.log(upsert_price_info_payload)
     And karate.log(payloads_array[24])
@@ -443,9 +445,13 @@ Feature: epc non posh consumer
 
      #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {"cpurKma": division, "cpurDiv": division, "cpurCoupon": linked_offer_cd_13_digits})
 
     #Produce upsert_price_info in desp
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[23])
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[1])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id

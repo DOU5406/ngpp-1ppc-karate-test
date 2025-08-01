@@ -1,0 +1,14 @@
+{
+  "type": "UPSERT_ITEM_ATTR",
+  "item_id": "2025071500001",
+  "division": "CORP",
+  "average_weight_per_unit": null,
+  "fc_sell_by": null,
+  "fc_sell_by_override": null,
+  "gtin_14": "20250715000011",
+  "inactive_flag": null,
+  "modified_ts": "2025-06-27 15:34:10.168+0000",
+  "order_by": "unit",
+  "sell_by": "weight",
+  "unit_of_measure": null
+}
