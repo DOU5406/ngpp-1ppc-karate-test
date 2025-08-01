@@ -14,7 +14,7 @@
         <maven-compiler-plugin.version>3.10.1</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.0.0-M7</maven-surefire-plugin.version>
         <karate-central-framework.version>2025.2.1</karate-central-framework.version>
-        <qmetry-import-utility.version>2025.2.1</qmetry-import-utility.version>
+        <qmetry-import-utility.version>2025.3.2</qmetry-import-utility.version>
         <com.datastax.cassandra.version>3.6.0</com.datastax.cassandra.version>
         <mssql-jdbc.version>11.2.0.jre11</mssql-jdbc.version>
         <msal4j.version>1.14.3</msal4j.version>
