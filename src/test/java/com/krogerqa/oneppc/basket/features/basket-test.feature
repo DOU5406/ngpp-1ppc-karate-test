@@ -64,6 +64,12 @@ Feature: basket service
       | 5  | 200        | Price overwritten when item on regular retail, Unit/Unit and price required flag set |
       | 6  | 200        | Item on regular retail, Unit/Weight ordered by quantity and weight |
       | 7  | 200        | Validate item Unit/Unit on regular price for regional [callPXE] |
+      | 42 | 200        | Regional - Validate that if Base is queried, and record in BaseTrailer Exists it should return Base Item Data |
+      | 43 | 200        | Regional - Validate that if trailer is queried, and record in BaseTrailer Exists it should return Base Item Data |
+      | 44 | 200        | Regional - Validate that if trailer is queried, and record in BaseTrailer Exists it should return Base Item Data with multiple items |
+      | 45 | 200        | Regional - Validate that if trailer is queried and base is queried and baseTrailer Record exists, should return both prices |
+      | 46 | 206        | Regional - Validate that if trailer is queried and base is queried and baseTrailer Record does not exists, should return just base price |
+      | 47 | 204        | Regional - Verify that if Trailer - Base record exists, but base prices does not exists basket should throw a 204 |
       | 57 | 200        | POSH - BOGO - 3 items with BOGO                                                                                                          |
       | 58 | 200        | POSH - BOGO - 2 items with different BOGO promo each                                                                                     |
       | 59 | 200        | POSH - Validate that if trailer is queried, and record in BaseTrailer exist, it should return Base Item Data                             |
@@ -110,12 +116,6 @@ Feature: basket service
 #      | 39 | 200        | Verify error is shown when basket spend is less than the coupon requirement when override price. Error with Rejected coupon ADDT'L SPEND NEEDED FOR ORDER CPN |
 #      | 40 | 200        | Verify error is shown when the customer has not enough points. Error with Rejected coupon ADDT'L POINTS NEEDED FOR CPN |
 #      | 41 | 200        | Verify error is shown when customer scans two identical coupons that only one of them applies. Error with Rejected coupon DUPLICATE CPN IN ORDER |
-#      | 42 | 200        | Regional - Validate that if Base is queried, and record in BaseTrailer Exists it should return Base Item Data |
-#      | 43 | 200        | Regional - Validate that if trailer is queried, and record in BaseTrailer Exists it should return Base Item Data |
-#      | 44 | 200        | Regional - Validate that if trailer is queried, and record in BaseTrailer Exists it should return Base Item Data with multiple items |
-#      | 45 | 200        | Regional - Validate that if trailer is queried and base is queried and baseTrailer Record exists, should return both prices |
-#      | 46 | 206        | Regional - Validate that if trailer is queried and base is queried and baseTrailer Record does not exists, should return just base price |
-#      | 47 | 204        | Regional - Verify that if Trailer - Base record exists, but base prices does not exists basket should throw a 204 |
 #      | 48 | 200        | Order 3 Different Items with same mustBuy OfferCode different quantities |
 #      | 49 | 200        | Order 3 different items quantity 1 same offerCode, MustBuy is Buy 4 for 12 |
 #      | 50 | 200        | Order 2 different items same offerCode, MustBuy is Buy 4 for 12 |
