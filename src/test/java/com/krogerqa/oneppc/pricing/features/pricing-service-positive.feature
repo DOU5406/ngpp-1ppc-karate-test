@@ -86,10 +86,15 @@ Feature: Pricing Service (Azure) Automated smoke test suite
       | 73 | 'UPSERT_PRICE_INFO'                 | '2025090200005' | '#notpresent' | '00383'       | 11.99         | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '14.15'           | null          | 'TWTR'       | 0             | null          | null          | 1             | '#notpresent' | '#notpresent'      | '#notpresent'        | 'Y'                 | '#notpresent'                      | '#notpresent' | '05/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
       | 74 | 'UPSERT_PRICE_INFO'                 | '2025090200005' | '#notpresent' | '00383'       | 15.99         | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '#notpresent'     | null          | 'L'          | 0             | null          | null          | 0             | '#notpresent' | '#notpresent'      | '#notpresent'        | 'N'                 | '#notpresent'                      | '#notpresent' | '05/05/2027'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
       | 75 | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'       | ['2025090200005']                  | '#notpresent' | '#notpresent' | "2024-10-22"    | true          | '#notpresent'  | '#notpresent'  |
-      | 74 | 'UPSERT_PRICE_INFO'                 | '2025090200006' | '#notpresent' | '00383'       | 15.99         | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '#notpresent'     | null          | 'L'          | 0             | null          | null          | 0             | '#notpresent' | '#notpresent'      | '#notpresent'        | 'N'                 | '#notpresent'                      | '#notpresent' | '05/05/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 75 | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'       | ['2025090200006']                  | '#notpresent' | '#notpresent' | "2025-10-22"    | false         | '#notpresent'  | '#notpresent'  |
-      | 76 | 'UPSERT_PRICE_INFO'                 | '2025090200007' | '#notpresent' | '00383'       | 11.99         | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '14.15'           | null          | 'TWTR'       | 0             | null          | null          | 1             | '#notpresent' | '#notpresent'      | '#notpresent'        | 'Y'                 | '#notpresent'                      | '#notpresent' | '05/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
-      | 77 | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'       | ['2025090200007']                  | '#notpresent' | '#notpresent' | "2025-10-22"    | false         | '#notpresent'  | '#notpresent'  |
+      | 76 | 'UPSERT_PRICE_INFO'                 | '2025090200006' | '#notpresent' | '00383'       | 15.99         | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '#notpresent'     | null          | 'L'          | 0             | null          | null          | 0             | '#notpresent' | '#notpresent'      | '#notpresent'        | 'N'                 | '#notpresent'                      | '#notpresent' | '05/05/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 77 | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'       | ['2025090200006']                  | '#notpresent' | '#notpresent' | "2025-10-22"    | false         | '#notpresent'  | '#notpresent'  |
+      | 78 | 'UPSERT_PRICE_INFO'                 | '2025090200007' | '#notpresent' | '00383'       | 11.99         | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '14.15'           | null          | 'TWTR'       | 0             | null          | null          | 1             | '#notpresent' | '#notpresent'      | '#notpresent'        | 'Y'                 | '#notpresent'                      | '#notpresent' | '05/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 79 | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'       | ['2025090200007']                  | '#notpresent' | '#notpresent' | "2025-10-22"    | false         | '#notpresent'  | '#notpresent'  |
+      | 80 | 'UPSERT_PRICE_INFO'                 | '2025090200008' | '#notpresent' | '00383'       | 11.99         | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '14.15'           | null          | 'TWTR'       | 0             | null          | null          | 1             | '#notpresent' | '#notpresent'      | '#notpresent'        | 'Y'                 | '#notpresent'                      | '#notpresent' | '05/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 81 | 'UPSERT_PRICE_INFO'                 | '2025090200009' | '#notpresent' | '00383'       | 9.99          | 15.50         | 2             | 99            | '46829'         | '#notpresent'     | null          | 'M'          | 1             | "Y"           | "Y"           | 0             | null          | "10/22/2024"       | "01/22/2025"         | '#notpresent'       | '#notpresent'                      | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 82 | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'       | ['2025090200008', '2025090200009'] | '#notpresent' | '#notpresent' | "2024-10-22"    | true          | '#notpresent'  | '#notpresent'  |
+      | 83 | 'UPSERT_PRICE_INFO'                 | '2025090200010' | '#notpresent' | '00383'       | 11.99         | '#notpresent' | '#notpresent' | null          | '#notpresent'   | '14.15'           | null          | 'TWTR'       | 0             | null          | null          | 1             | '#notpresent' | '#notpresent'      | '#notpresent'        | 'Y'                 | '#notpresent'                      | '#notpresent' | '05/01/2025'  | '#notpresent'   | '#notpresent' | '#notpresent'  | '#notpresent'  |
+      | 84 | 'PRICING_SERVICE'                   | '#notpresent'   | '#notpresent' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent'| '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'        | '#notpresent'       | ['2025090200100']                  | '#notpresent' | '#notpresent' | "2025-10-22"    | false         | '#notpresent'  | '#notpresent'  |
 
 
     * def payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
@@ -2803,7 +2808,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc1, "division": division, "store": store})
 
   @regression
-  Scenario: Verify Pricing Service does not returns calculatedReferenceUnitPrice if item sent in the request is not Twotier
+  Scenario: Verify Pricing Service returns calculatedReferenceUnitPrice if item sent in the request is Twotier
     * def upc1 = "2025090200007"
     * def posh_payload = payloads_array[78]
     * def pricing_payload = payloads_array[79]
@@ -2862,3 +2867,176 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data from store_price, item_attributes and one_ppc_local_price_linked_offer_details_lkp tables
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc1, "division": division, "store": store})
 
+  @regression
+  Scenario: Verify Pricing Service returns 'calculatedReferenceUnitPrice' field only for the items that are two tier and not promo.
+    * def upc1 = "2025090200008"
+    * def upc2 = "2025090200009"
+    * def posh_payload_1 = payloads_array[80]
+    * def posh_payload_2 = payloads_array[81]
+    * def pricing_payload = payloads_array[82]
+    * def division = posh_payload_1.division
+    * def store = posh_payload_1.store
+    * def effective_date_1 = parser.parseDate(posh_payload_1.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def effective_date_2 = parser.parseDate(posh_payload_2.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def promo_effective_date = parser.parseDate(posh_payload_2.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def promo_expiration_date = parser.parseDate(posh_payload_2.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+
+    #Cleaning out the existing data from store_price, item_attributes and one_ppc_local_price_linked_offer_details_lkp tables
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc1, "division": division, "store": store})
+
+    #Get facility id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Produce UPSERT_PRICE_INFO in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', posh_payload_1)
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', posh_payload_2)
+
+    #Produce pricing service call and store Pricing Service response in a variable
+    And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
+    * def pricingServiceResponse = karate.sort(pricingServiceCall.response, x => x.itemId)
+    Given karate.log(pricingServiceResponse)
+
+    Then match pricingServiceResponse[0].itemId == upc1
+    And match pricingServiceResponse[0].storePrices[0].displayTemplate == "WhiteTag"
+    And match pricingServiceResponse[0].storePrices[0].location.facilityId == facility_id
+    * def actual_effective_date = parser.parseDate(pricingServiceResponse[0].storePrices[0].price.effectiveDate, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_effective_date == effective_date_1
+    And match pricingServiceResponse[0].storePrices[0].price.regular.unitPrice ==  posh_payload_1.regularPrice
+    And match pricingServiceResponse[0].storePrices[0].price.regular.equivalizedPriceUnit.unit ==  "PER EACH"
+    And match pricingServiceResponse[0].storePrices[0].price.regular.equivalizedPriceUnit.denomination ==  "CENT"
+    And match pricingServiceResponse[0].storePrices[0].price.regular.equivalizedPriceUnit.amount == 0.0
+    And match pricingServiceResponse[0].storePrices[0].price.regular.nFor.count == +posh_payload_1.regularNFor
+    And match pricingServiceResponse[0].storePrices[0].price.regular.nFor.price == posh_payload_1.regularPrice
+    And match pricingServiceResponse[0].storePrices[0].orderBy == ""
+    And match pricingServiceResponse[0].storePrices[0].sellBy == ""
+    And match pricingServiceResponse[0].storePrices[0].electronicArticleSurveillanceCd == posh_payload_1.easCd
+    And match pricingServiceResponse[0].storePrices[0].womenInfantChildFlg == posh_payload_1.wicFl
+    And match pricingServiceResponse[0].storePrices[0].feeLinksCd == posh_payload_1.depPluNo
+    And match pricingServiceResponse[0].storePrices[0].healthSavingAccountFlag == "N"
+    And match pricingServiceResponse[0].storePrices[0].tareWeightCd == posh_payload_1.newTareCd
+    And match pricingServiceResponse[0].storePrices[0].restrictedSaleItemCd == posh_payload_1.rstSlsCd
+    And match pricingServiceResponse[0].storePrices[0].quantityRequiredFlg == "N"
+    And match pricingServiceResponse[0].storePrices[0].priceRequiredFlg == posh_payload_1.prcReqFl
+    And match pricingServiceResponse[0].storePrices[0].inStorePriceChangeFlg == "N"
+    And match pricingServiceResponse[0].storePrices[0].source == "merchandising-price"
+    * def actual_modified_ts = parser.parseDate(pricingServiceResponse[0].storePrices[0].modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match pricingServiceResponse[0].storePrices[0].upcType == "BASE"
+    And match pricingServiceResponse[0].storePrices[0].eventType == "STORE_PRICE_UPDATE_EVENT"
+    And match pricingServiceResponse[0].storePrices[0].referenceNFor == posh_payload_1.referenceNFor
+    And match pricingServiceResponse[0].storePrices[0].referencePrice == +posh_payload_1.referencePriceAmt
+    And match pricingServiceResponse[0].storePrices[0].labelCode == posh_payload_1.labelCode
+    And match pricingServiceResponse[0].storePrices[0].twoTierEligibleFlag == posh_payload_1.twoTierEligibleFlag
+    And match pricingServiceResponse[0].storePrices[0].calculatedReferenceUnitPrice == (+posh_payload_1.referencePriceAmt/+posh_payload_1.referenceNFor)
+
+    Then match pricingServiceResponse[1].itemId == upc2
+    And match pricingServiceResponse[1].storePrices[0].displayTemplate == "YellowTag"
+    And match pricingServiceResponse[1].storePrices[0].location.facilityId == facility_id
+    * def actual_effective_date = parser.parseDate(pricingServiceResponse[1].storePrices[0].price.effectiveDate, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_effective_date == effective_date_2
+    And match pricingServiceResponse[1].storePrices[0].price.regular.unitPrice ==  posh_payload_2.regularPrice
+    And match pricingServiceResponse[1].storePrices[0].price.regular.equivalizedPriceUnit.unit ==  "PER PAIR"
+    And match pricingServiceResponse[1].storePrices[0].price.regular.equivalizedPriceUnit.denomination ==  "DOLLAR"
+    And match pricingServiceResponse[1].storePrices[0].price.regular.equivalizedPriceUnit.amount == posh_payload_2.regularPrice
+    And match pricingServiceResponse[1].storePrices[0].price.regular.nFor.count == +posh_payload_2.regularNFor
+    And match pricingServiceResponse[1].storePrices[0].price.regular.nFor.price == posh_payload_2.regularPrice
+    And match pricingServiceResponse[1].storePrices[0].price.promo.unitPrice == posh_payload_2.promoPrice/posh_payload_2.promoNFor
+    * def pricing_service_promo_expiration_ts = parser.parseDate(pricingServiceResponse[1].storePrices[0].price.promo.expirationDate, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match pricing_service_promo_expiration_ts == promo_expiration_date
+    * def pricing_service_promo_effective_ts = parser.parseDate(pricingServiceResponse[1].storePrices[0].price.promo.effectiveDate, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match pricing_service_promo_effective_ts == promo_effective_date
+    And match pricingServiceResponse[1].storePrices[0].price.promo.defaultPromoDescription == "$7.75"
+    And match pricingServiceResponse[1].storePrices[0].price.promo.quantityLimit == posh_payload_2.maxCpnQty
+    And match pricingServiceResponse[1].storePrices[0].price.promo.equivalizedPriceUnit.unit == "PER PAIR"
+    And match pricingServiceResponse[1].storePrices[0].price.promo.equivalizedPriceUnit.denomination == "DOLLAR"
+    And match pricingServiceResponse[1].storePrices[0].price.promo.equivalizedPriceUnit.amount == posh_payload_2.promoPrice/posh_payload_2.promoNFor
+    And match pricingServiceResponse[1].storePrices[0].price.promo.nFor.count == posh_payload_2.promoNFor
+    And match pricingServiceResponse[1].storePrices[0].price.promo.nFor.price == posh_payload_2.promoPrice
+    And match pricingServiceResponse[1].storePrices[0].price.promo.linkedOfferCode == posh_payload_2.cpnNo
+    And match pricingServiceResponse[1].storePrices[0].orderBy == ""
+    And match pricingServiceResponse[1].storePrices[0].sellBy == ""
+    And match pricingServiceResponse[1].storePrices[0].electronicArticleSurveillanceCd == posh_payload_2.easCd
+    And match pricingServiceResponse[1].storePrices[0].womenInfantChildFlg == posh_payload_2.wicFl
+    And match pricingServiceResponse[1].storePrices[0].feeLinksCd == posh_payload_2.depPluNo
+    And match pricingServiceResponse[1].storePrices[0].healthSavingAccountFlag == "N"
+    And match pricingServiceResponse[1].storePrices[0].tareWeightCd == posh_payload_2.newTareCd
+    And match pricingServiceResponse[1].storePrices[0].restrictedSaleItemCd == posh_payload_2.rstSlsCd
+    And match pricingServiceResponse[1].storePrices[0].quantityRequiredFlg == "N"
+    And match pricingServiceResponse[1].storePrices[0].priceRequiredFlg == posh_payload_2.prcReqFl
+    And match pricingServiceResponse[1].storePrices[0].inStorePriceChangeFlg == "N"
+    And match pricingServiceResponse[1].storePrices[0].source == "merchandising-price"
+    * def actual_modified_ts = parser.parseDate(pricingServiceResponse[1].storePrices[0].modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match pricingServiceResponse[1].storePrices[0].upcType == "BASE"
+    And match pricingServiceResponse[1].storePrices[0].eventType == "STORE_PRICE_UPDATE_EVENT"
+    And match pricingServiceResponse[1].storePrices[0].labelCode == posh_payload_2.labelCode
+    And match pricingServiceResponse[1].storePrices[0].twoTierEligibleFlag == posh_payload_2.twoTierEligibleFlag
+
+    #Cleaning out the existing data from store_price, item_attributes and one_ppc_local_price_linked_offer_details_lkp tables
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc1, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc2, "division": division, "store": store})
+
+  @regression
+  Scenario: Verify Pricing Service returns calculatedReferenceUnitPrice if item sent in the request is Twotier and we use its trailer id
+    * def upc = "2025090200010"
+    * def trailer_id = "2025090200100"
+    * def posh_payload = payloads_array[83]
+    * def pricing_payload = payloads_array[84]
+    * def division = posh_payload.division
+    * def store = posh_payload.store
+    * def effective_date = parser.parseDate(posh_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+
+
+    #Cleaning out the existing data from store_price, item_attributes and one_ppc_local_price_linked_offer_details_lkp tables
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+
+    #Insert Base_trailer record
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@insert_base_trailer_lkp', {"trailer_item_id":trailer_id, "base_item_id": upc})
+
+    #Get facility id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+    #Produce UPSERT_PRICE_INFO in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', posh_payload)
+
+    #Produce pricing service call and store Pricing Service response in a variable
+    And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
+    * def pricingServiceResponse = karate.sort(pricingServiceCall.response, x => x.itemId)
+    Given karate.log(pricingServiceResponse)
+
+    Then match pricingServiceResponse[0].itemId == trailer_id
+    And match pricingServiceResponse[0].store.displayTemplate == "WhiteTag"
+    And match pricingServiceResponse[0].store.location.facilityId == facility_id
+    * def actual_effective_date = parser.parseDate(pricingServiceResponse[0].store.effectiveDate, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_effective_date == effective_date
+    And match pricingServiceResponse[0].store.regular.unitPrice ==  posh_payload.regularPrice
+    And match pricingServiceResponse[0].store.regular.equivalizedPriceUnit.unit ==  "PER EACH"
+    And match pricingServiceResponse[0].store.regular.equivalizedPriceUnit.denomination ==  "CENT"
+    And match pricingServiceResponse[0].store.regular.equivalizedPriceUnit.amount ==  0.00
+    And match pricingServiceResponse[0].store.regular.nFor.count == +posh_payload.regularNFor
+    And match pricingServiceResponse[0].store.regular.nFor.price == posh_payload.regularPrice
+    And match pricingServiceResponse[0].store.orderBy == ""
+    And match pricingServiceResponse[0].store.sellBy == ""
+    And match pricingServiceResponse[0].store.electronicArticleSurveillanceCd == posh_payload.easCd
+    And match pricingServiceResponse[0].store.womenInfantChildFlg == posh_payload.wicFl
+    And match pricingServiceResponse[0].store.feeLinksCd == posh_payload.depPluNo
+    And match pricingServiceResponse[0].store.healthSavingAccountFlag == "N"
+    And match pricingServiceResponse[0].store.tareWeightCd == posh_payload.newTareCd
+    And match pricingServiceResponse[0].store.restrictedSaleItemCd == posh_payload.rstSlsCd
+    And match pricingServiceResponse[0].store.quantityRequiredFlg == "N"
+    And match pricingServiceResponse[0].store.priceRequiredFlg == posh_payload.prcReqFl
+    And match pricingServiceResponse[0].store.inStorePriceChangeFlg == "N"
+    And match pricingServiceResponse[0].store.source == "merchandising-price"
+    * def actual_modified_ts = parser.parseDate(pricingServiceResponse[0].store.modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
+    And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match pricingServiceResponse[0].store.upcType == "TRAILER"
+    And match pricingServiceResponse[0].store.eventType == "STORE_PRICE_UPDATE_EVENT"
+    And match pricingServiceResponse[0].store.referenceNFor == posh_payload.referenceNFor
+    And match pricingServiceResponse[0].store.referencePrice == +posh_payload.referencePriceAmt
+    And match pricingServiceResponse[0].store.labelCode == posh_payload.labelCode
+    And match pricingServiceResponse[0].store.twoTierEligibleFlag == posh_payload.twoTierEligibleFlag
+    And match pricingServiceResponse[0].store.calculatedReferenceUnitPrice == (+posh_payload.referencePriceAmt/+posh_payload.referenceNFor)
+
+    #Cleaning out the existing data from store_price, item_attributes and one_ppc_local_price_linked_offer_details_lkp tables
+    * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
+    * karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@delete_base_trailer_lkp', {"trailer_item_id":trailer_id})
