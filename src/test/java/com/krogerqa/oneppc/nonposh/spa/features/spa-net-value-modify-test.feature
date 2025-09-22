@@ -36,7 +36,7 @@ Feature: SPA_EPC_NETVALUE_MODIFY events
     * def regularNfor = payloads_array[0].jsonPayload.quantity
     * def regularPrice = payloads_array[0].jsonPayload.price
     * def expectedTag = "WhiteTag"
-    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def expectedSource = "ngpp-ppcrealtimeprice"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[0].jsonPayload.timestamp
 
@@ -166,7 +166,7 @@ Feature: SPA_EPC_NETVALUE_MODIFY events
     * def regularNfor = payloads_array[1].jsonPayload.quantity
     * def regularPrice = payloads_array[1].jsonPayload.price
     * def expectedTag = "WhiteTag"
-    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def expectedSource = "ngpp-ppcrealtimeprice"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[1].jsonPayload.timestamp
     * def actual_link_code = payloads_array[2].jsonPayload.linkCode
@@ -297,7 +297,7 @@ Feature: SPA_EPC_NETVALUE_MODIFY events
     * def regularNfor = payloads_array[2].jsonPayload.quantity
     * def regularPrice = payloads_array[2].jsonPayload.price
     * def expectedTag = "YellowTag"
-    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def expectedSource = "ngpp-ppcrealtimeprice"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[2].jsonPayload.timestamp
 
@@ -424,7 +424,7 @@ Feature: SPA_EPC_NETVALUE_MODIFY events
     * def type = payloads_array[3].eventHeader.type
     * def division = payloads_array[4].jsonPayload.division
     * def store = payloads_array[4].jsonPayload.store
-    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def expectedSource = "ngpp-ppcrealtimeprice"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[4].jsonPayload.timestamp
     * def effective_date = parser.parseDate(payloads_array[3].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
@@ -555,7 +555,7 @@ Feature: SPA_EPC_NETVALUE_MODIFY events
     * def regularNfor = payloads_array[4].jsonPayload.quantity
     * def regularPrice = payloads_array[4].jsonPayload.price
     * def expectedTag = "YellowTag"
-    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def expectedSource = "ngpp-ppcrealtimeprice"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[4].jsonPayload.timestamp
 
@@ -681,7 +681,7 @@ Feature: SPA_EPC_NETVALUE_MODIFY events
     * def type = payloads_array[5].eventHeader.type
     * def division = payloads_array[6].jsonPayload.division
     * def store = payloads_array[6].jsonPayload.store
-    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def expectedSource = "ngpp-ppcrealtimeprice"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[6].jsonPayload.timestamp
     * def effective_date = parser.parseDate(payloads_array[5].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
@@ -804,7 +804,7 @@ Feature: SPA_EPC_NETVALUE_MODIFY events
     * def regularNfor = payloads_array[6].jsonPayload.quantity
     * def regularPrice = payloads_array[6].jsonPayload.price
     * def expectedTag = "YellowTag"
-    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def expectedSource = "ngpp-ppcrealtimeprice"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[6].jsonPayload.timestamp
 
