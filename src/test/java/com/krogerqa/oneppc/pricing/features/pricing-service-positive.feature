@@ -1808,7 +1808,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And match pricingServiceResponse[0].store.quantityRequiredFlg == "N"
     And match pricingServiceResponse[0].store.priceRequiredFlg == posh_payload.prcReqFl
     And match pricingServiceResponse[0].store.inStorePriceChangeFlg == "N"
-    And match pricingServiceResponse[0].store.source == "NGPP.PPCREALTIMEPRICE"
+    And match pricingServiceResponse[0].store.source == "ngpp-ppcrealtimeprice"
     * def actual_modified_ts = parser.parseDate(pricingServiceResponse[0].store.modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
     And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pricingServiceResponse[0].store.upcType == "BASE"
@@ -1907,7 +1907,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And match pricingServiceResponse[0].store.quantityRequiredFlg == "N"
     And match pricingServiceResponse[0].store.priceRequiredFlg == posh_payload.prcReqFl
     And match pricingServiceResponse[0].store.inStorePriceChangeFlg == "N"
-    And match pricingServiceResponse[0].store.source == "NGPP.PPCREALTIMEPRICE"
+    And match pricingServiceResponse[0].store.source == "ngpp-ppcrealtimeprice"
     * def actual_modified_ts = parser.parseDate(pricingServiceResponse[0].store.modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
     And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pricingServiceResponse[0].store.upcType == "BASE"
@@ -2007,7 +2007,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And match pricingServiceResponse[0].store.quantityRequiredFlg == "N"
     And match pricingServiceResponse[0].store.priceRequiredFlg == posh_payload.prcReqFl
     And match pricingServiceResponse[0].store.inStorePriceChangeFlg == "N"
-    And match pricingServiceResponse[0].store.source == "NGPP.PPCREALTIMEPRICE"
+    And match pricingServiceResponse[0].store.source == "ngpp-ppcrealtimeprice"
     * def actual_modified_ts = parser.parseDate(pricingServiceResponse[0].store.modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
     And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pricingServiceResponse[0].store.upcType == "BASE"
@@ -2095,7 +2095,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And match pricingServiceResponse[0].store.quantityRequiredFlg == "N"
     And match pricingServiceResponse[0].store.priceRequiredFlg == posh_payload.prcReqFl
     And match pricingServiceResponse[0].store.inStorePriceChangeFlg == "N"
-    And match pricingServiceResponse[0].store.source == "NGPP.PPCREALTIMEPRICE"
+    And match pricingServiceResponse[0].store.source == "ngpp-ppcrealtimeprice"
     * def actual_modified_ts = parser.parseDate(pricingServiceResponse[0].store.modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
     And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pricingServiceResponse[0].store.upcType == "BASE"
@@ -2170,7 +2170,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And match pricingServiceResponse[0].store.quantityRequiredFlg == "N"
     And match pricingServiceResponse[0].store.priceRequiredFlg == posh_payload.prcReqFl
     And match pricingServiceResponse[0].store.inStorePriceChangeFlg == "N"
-    And match pricingServiceResponse[0].store.source == "NGPP.PPCREALTIMEPRICE"
+    And match pricingServiceResponse[0].store.source == "ngpp-ppcrealtimeprice"
     * def actual_modified_ts = parser.parseDate(pricingServiceResponse[0].store.modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
     And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pricingServiceResponse[0].store.upcType == "BASE"
@@ -2268,7 +2268,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And match pricingServiceResponse[0].store.quantityRequiredFlg == "N"
     And match pricingServiceResponse[0].store.priceRequiredFlg == posh_payload.prcReqFl
     And match pricingServiceResponse[0].store.inStorePriceChangeFlg == "N"
-    And match pricingServiceResponse[0].store.source == "NGPP.PPCREALTIMEPRICE"
+    And match pricingServiceResponse[0].store.source == "ngpp-ppcrealtimeprice"
     * def actual_modified_ts = parser.parseDate(pricingServiceResponse[0].store.modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
     And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pricingServiceResponse[0].store.upcType == "BASE"
@@ -2358,7 +2358,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And match pricingServiceResponse[0].store.quantityRequiredFlg == "N"
     And match pricingServiceResponse[0].store.priceRequiredFlg == posh_payload.prcReqFl
     And match pricingServiceResponse[0].store.inStorePriceChangeFlg == "N"
-    And match pricingServiceResponse[0].store.source == "NGPP.PPCREALTIMEPRICE"
+    And match pricingServiceResponse[0].store.source == "ngpp-ppcrealtimeprice"
     * def actual_modified_ts = parser.parseDate(pricingServiceResponse[0].store.modifiedTS, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd")
     And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
     And match pricingServiceResponse[0].store.upcType == "BASE"
