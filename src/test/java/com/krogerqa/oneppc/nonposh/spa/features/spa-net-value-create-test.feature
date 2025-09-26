@@ -37,7 +37,7 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[0].jsonPayload.quantity
     * def regularPrice = payloads_array[0].jsonPayload.price
     * def expectedTag = "WhiteTag"
-    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def expectedSource = "ngpp-ppcrealtimeprice"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[0].jsonPayload.timestamp
 
@@ -166,7 +166,7 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[1].jsonPayload.quantity
     * def regularPrice = payloads_array[1].jsonPayload.price
     * def expectedTag = "YellowTag"
-    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def expectedSource = "ngpp-ppcrealtimeprice"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[1].jsonPayload.timestamp
     * def actual_link_code = payloads_array[1].jsonPayload.linkCode
@@ -298,7 +298,7 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[2].jsonPayload.quantity
     * def regularPrice = payloads_array[2].jsonPayload.price
     * def expectedTag = "YellowTag"
-    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def expectedSource = "ngpp-ppcrealtimeprice"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[2].jsonPayload.timestamp
     * def actual_link_code = payloads_array[2].jsonPayload.linkCode
@@ -434,7 +434,7 @@ Feature: non posh consumer
     * payloads_array[3].upc = upc
     * def division = payloads_array[4].jsonPayload.division
     * def store = payloads_array[4].jsonPayload.store
-    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def expectedSource = "ngpp-ppcrealtimeprice"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[4].jsonPayload.timestamp
     * def effective_date = parser.parseDate(payloads_array[3].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
@@ -565,7 +565,7 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[4].jsonPayload.quantity
     * def regularPrice = payloads_array[4].jsonPayload.price
     * def expectedTag = "YellowTag"
-    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def expectedSource = "ngpp-ppcrealtimeprice"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[4].jsonPayload.timestamp
 
@@ -688,7 +688,7 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[5].jsonPayload.quantity
     * def regularPrice = payloads_array[5].jsonPayload.price
     * def expectedTag = "WhiteTag"
-    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def expectedSource = "ngpp-ppcrealtimeprice"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[5].jsonPayload.timestamp
 
@@ -807,7 +807,7 @@ Feature: non posh consumer
     * def regularNfor = payloads_array[6].jsonPayload.quantity
     * def regularPrice = payloads_array[6].jsonPayload.price
     * def expectedTag = "YellowTag"
-    * def expectedSource = "NGPP.PPCREALTIMEPRICE"
+    * def expectedSource = "ngpp-ppcrealtimeprice"
     * def defaultExpTs = "9999-12-31T00:00:00Z"
     * def actual_spa_effective_date = payloads_array[6].jsonPayload.timestamp
     * def actual_link_code = payloads_array[6].jsonPayload.linkCode
