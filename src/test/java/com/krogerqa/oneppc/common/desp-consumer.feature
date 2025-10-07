@@ -50,6 +50,7 @@ Feature: Desp consumer
     And match message.referencePriceAmt == store_prices_row.reference_price_amt != "null" ? store_prices_row.reference_price_amt : '#null'
     And match message.referenceNFor == store_prices_row.reference_nfor_cnt != "null" ? store_prices_row.reference_nfor_cnt : '#null'
     And match message.twoTierEligibleFlag == store_prices_row.two_tier_eligible_flag != "null" ? store_prices_row.two_tier_eligible_flag : '#null'
+    And match message.calculatedReferenceUnitPriceAmt == store_prices_row.reference_nfor_cnt != "#notpresent" && store_prices_row.reference_price_amt != "#notpresent" && store_prices_row.two_tier_eligible_flag == 'Y' ? (store_prices_row.reference_price_amt / store_prices_row.reference_nfor_cnt )  : '#null'
 
     #Regular price fields
     And match message.regular.regularPriceAmt == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_price_amt : store_prices_row.regular_price_amt
