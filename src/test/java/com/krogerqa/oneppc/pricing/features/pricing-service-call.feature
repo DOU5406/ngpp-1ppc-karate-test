@@ -9,7 +9,7 @@ Feature: Pricing Service call
     And header Content-Type = 'application/json'
     * def pricing_service_payload = __arg
     And request pricing_service_payload
-    * testUtility.sleep(1)
+    * testUtility.sleep(3)
     When method Post
     Then status 200
     * def responseData = response
