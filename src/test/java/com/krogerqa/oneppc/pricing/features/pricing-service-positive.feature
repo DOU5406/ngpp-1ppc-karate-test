@@ -6,6 +6,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
+    * configure retry = { count: 3, interval: 500 }
 
     #Read and mock the test payload
     * table events
@@ -1888,6 +1889,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', epc_payload)
 
     #Produce pricing service call and store Pricing Service response in a variable
+    And retry until response[0].store.eventType == "INSERT_LINKED_OFFER"
     And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
     * def pricingServiceResponse = pricingServiceCall.response
     Given karate.log(pricingServiceResponse)
