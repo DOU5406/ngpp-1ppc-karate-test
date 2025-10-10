@@ -2616,21 +2616,16 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data from store_price, item_attributes and one_ppc_local_price_linked_offer_details_lkp tables
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc1, "division": division, "store": store})
 
-    #Get facility id
-    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
-
     #Produce UPSERT_PRICE_INFO in desp
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', posh_payload_1)
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', posh_payload_2)
 
+    #Get facility id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
     #Produce pricing service call and store Pricing Service response in a variable
-    Given url pricing_service_host
-    And header Content-Type = 'application/json'
-    And request pricing_payload
-    And retry until response[0].storePrices[1].displayTemplate == "WhiteTag"
-    When method Post
-    Then status 200
-    * def pricingServiceResponse = karate.sort(response, x => x.itemId)
+    And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
+    * def pricingServiceResponse = karate.sort(pricingServiceCall.response, x => x.itemId)
     Given karate.log(pricingServiceResponse)
 
     Then match pricingServiceResponse[0].itemId == upc1
@@ -2713,21 +2708,17 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data from store_price, item_attributes and one_ppc_local_price_linked_offer_details_lkp tables
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc1, "division": division, "store": store})
 
-    #Get facility id
-    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
-
     #Produce UPSERT_PRICE_INFO in desp
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', posh_payload_1)
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', posh_payload_2)
 
+    #Get facility id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
+
     #Produce pricing service call and store Pricing Service response in a variable
-    Given url pricing_service_host
-    And header Content-Type = 'application/json'
-    And request pricing_payload
-    And retry until response[0].storePrices[1].displayTemplate == "WhiteTag"
-    When method Post
-    Then status 200
-    * def pricingServiceResponse = karate.sort(response, x => x.itemId)
+    And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
+    * def pricingServiceResponse = karate.sort(pricingServiceCall.response, x => x.itemId)
     Given karate.log(pricingServiceResponse)
 
     Then match pricingServiceResponse[0].itemId == upc1
