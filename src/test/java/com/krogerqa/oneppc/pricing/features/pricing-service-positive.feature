@@ -2400,6 +2400,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', posh_payload_2)
 
     #Produce pricing service call and store Pricing Service response in a variable
+    * testUtility.sleep(3)
     And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
     * def pricingServiceResponse = karate.sort(pricingServiceCall.response, x => x.itemId)
     Given karate.log(pricingServiceResponse)
