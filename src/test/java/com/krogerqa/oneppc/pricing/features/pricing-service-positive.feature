@@ -1889,11 +1889,11 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', epc_payload)
 
     #Produce pricing service call and store Pricing Service response in a variable
-    And retry until response[0].store.eventType == "INSERT_LINKED_OFFER"
     And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
     * def pricingServiceResponse = pricingServiceCall.response
     Given karate.log(pricingServiceResponse)
 
+    And retry until pricingServiceResponse[0].store.displayTemplate == "YellowTag"
     Then match pricingServiceResponse[0].itemId == upc
     And match pricingServiceResponse[0].store.displayTemplate == "YellowTag"
     And match pricingServiceResponse[0].store.location.facilityId == facility_id
