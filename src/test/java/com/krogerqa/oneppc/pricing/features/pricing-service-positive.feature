@@ -6,6 +6,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     * def Json_Assert = Java.type('com.krogerqa.karatecentral.utilities.jsonXAssert')
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
+    * configure retry = { count: 3, interval: 500 }
 
     #Read and mock the test payload
     * table events
@@ -1789,8 +1790,13 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', epc_payload)
 
     #Produce pricing service call and store Pricing Service response in a variable
-    And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
-    * def pricingServiceResponse = pricingServiceCall.response
+    Given url pricing_service_host
+    And header Content-Type = 'application/json'
+    And request pricing_payload
+    And retry until response[0].store.eventType == "INSERT_LINKED_OFFER"
+    When method Post
+    Then status 200
+    * def pricingServiceResponse = response
     Given karate.log(pricingServiceResponse)
 
     Then match pricingServiceResponse[0].itemId == upc
@@ -1888,8 +1894,13 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', epc_payload)
 
     #Produce pricing service call and store Pricing Service response in a variable
-    And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
-    * def pricingServiceResponse = pricingServiceCall.response
+    Given url pricing_service_host
+    And header Content-Type = 'application/json'
+    And request pricing_payload
+    And retry until response[0].store.eventType == "INSERT_LINKED_OFFER"
+    When method Post
+    Then status 200
+    * def pricingServiceResponse = response
     Given karate.log(pricingServiceResponse)
 
     Then match pricingServiceResponse[0].itemId == upc
@@ -1988,8 +1999,13 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', epc_payload)
 
     #Produce pricing service call and store Pricing Service response in a variable
-    And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
-    * def pricingServiceResponse = pricingServiceCall.response
+    Given url pricing_service_host
+    And header Content-Type = 'application/json'
+    And request pricing_payload
+    And retry until response[0].store.eventType == "INSERT_LINKED_OFFER"
+    When method Post
+    Then status 200
+    * def pricingServiceResponse = response
     Given karate.log(pricingServiceResponse)
 
     Then match pricingServiceResponse[0].itemId == upc
@@ -2076,8 +2092,13 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', epc_payload)
 
     #Produce pricing service call and store Pricing Service response in a variable
-    And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
-    * def pricingServiceResponse = pricingServiceCall.response
+    Given url pricing_service_host
+    And header Content-Type = 'application/json'
+    And request pricing_payload
+    And retry until response[0].store.eventType == "INSERT_REGULAR"
+    When method Post
+    Then status 200
+    * def pricingServiceResponse = response
     Given karate.log(pricingServiceResponse)
 
     Then match pricingServiceResponse[0].itemId == upc
@@ -2151,8 +2172,13 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', epc_payload)
 
     #Produce pricing service call and store Pricing Service response in a variable
-    And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
-    * def pricingServiceResponse = pricingServiceCall.response
+    Given url pricing_service_host
+    And header Content-Type = 'application/json'
+    And request pricing_payload
+    And retry until response[0].store.eventType == "INSERT_PROMO"
+    When method Post
+    Then status 200
+    * def pricingServiceResponse = response
     Given karate.log(pricingServiceResponse)
 
     Then match pricingServiceResponse[0].itemId == upc
@@ -2249,8 +2275,13 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', epc_payload)
 
     #Produce pricing service call and store Pricing Service response in a variable
-    And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
-    * def pricingServiceResponse = pricingServiceCall.response
+    Given url pricing_service_host
+    And header Content-Type = 'application/json'
+    And request pricing_payload
+    And retry until response[0].store.eventType == "INSERT_LINKED_OFFER"
+    When method Post
+    Then status 200
+    * def pricingServiceResponse = response
     Given karate.log(pricingServiceResponse)
 
     Then match pricingServiceResponse[0].itemId == upc
@@ -2339,8 +2370,13 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', epc_payload)
 
     #Produce pricing service call and store Pricing Service response in a variable
-    And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
-    * def pricingServiceResponse = pricingServiceCall.response
+    Given url pricing_service_host
+    And header Content-Type = 'application/json'
+    And request pricing_payload
+    And retry until response[0].store.eventType == "DELETE_PROMO"
+    When method Post
+    Then status 200
+    * def pricingServiceResponse = response
     Given karate.log(pricingServiceResponse)
 
     Then match pricingServiceResponse[0].itemId == upc
@@ -2580,12 +2616,12 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data from store_price, item_attributes and one_ppc_local_price_linked_offer_details_lkp tables
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc1, "division": division, "store": store})
 
-    #Get facility id
-    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
-
     #Produce UPSERT_PRICE_INFO in desp
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', posh_payload_1)
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', posh_payload_2)
+
+    #Get facility id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Produce pricing service call and store Pricing Service response in a variable
     And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
@@ -2672,12 +2708,13 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     #Cleaning out the existing data from store_price, item_attributes and one_ppc_local_price_linked_offer_details_lkp tables
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc1, "division": division, "store": store})
 
-    #Get facility id
-    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
-
     #Produce UPSERT_PRICE_INFO in desp
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', posh_payload_1)
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', posh_payload_2)
+
+    #Get facility id
+    And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+
 
     #Produce pricing service call and store Pricing Service response in a variable
     And def pricingServiceCall = call read('classpath:/com/krogerqa/oneppc/pricing/features/pricing-service-call.feature') pricing_payload
