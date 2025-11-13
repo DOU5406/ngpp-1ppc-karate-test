@@ -230,15 +230,16 @@ Feature: create test payloads
         //events is defined at scenario level
         if (events.length) {
           for (const event of events) {
-            if ((event.eventHeader !== undefined && event.eventHeader.type == 'UPSERT_PRICE_INFO' && event.cpnNo == linked_offer) || (event.type !== undefined && event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY' && event.linkCode == linked_offer)) {
+            if ((event.eventHeader !== undefined && event.eventHeader.type == 'UPSERT_PRICE_INFO' && event.cpnNo == linked_offer) ||
+            (event.type !== undefined && event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY' && event.linkCode == linked_offer)) {
               return event.eventHeader.type == 'UPSERT_PRICE_INFO' ? event.upc : event.jsonPayload.itemId[0];
-            } else {
-              return '';
             }
           }
+          return '';
         }
       }
       """
+
     * def produce_events =
       """
       function(event) {

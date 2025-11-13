@@ -11,9 +11,17 @@ import org.json.JSONException;
 
 public class CassandraUtility extends Cassandra {
     private static final Logger log = new Logger(CassandraUtility.class);
-    private static final int RETRIES = 3;
+    private static final int RETRIES = 5;
     private static final int WAIT_TIME = 5;
 
+    /**
+     * Executes the provided CQL query and returns the result as a JSON string considering retry with wait when query is not returning anything.
+     * Note: only use this method for select queries.
+     *
+     * @param session the Cassandra session to use for executing the query
+     * @param query   the CQL query to execute
+     * @return the result of the query as a JSON string, or null if an error occurs
+     */
     public static String query(Session session, String query) {
         ResultSet resultSet = null;
         String jsonString = null;
@@ -27,7 +35,9 @@ public class CassandraUtility extends Cassandra {
 
                 jsonString = CassandraResultSetConverter.convertCassandraResultSetToJson(resultSet);
 
-            } while (retry++ < RETRIES && !StringUtils.isBlank(jsonString));
+            } while (retry++ < RETRIES && (StringUtils.isBlank(jsonString)
+                    || "[]".equals(jsonString)
+                    || "[{\"count\":0}]".equals(jsonString)));
         } catch (JSONException e) {
             log.error("Failed reading cassandra db with query {} or converting result set into json. {}", e.getMessage());
         }
