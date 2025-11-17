@@ -52,6 +52,7 @@ Feature: epc non posh consumer
       | event                         | cpurKma | cpurDiv | cpurCoupon      | cpurEffDate                      | cpurExpDate                     | cpurRedPrice1 | cpurRedQty | cpurCentsOff  | cpurPcntItems | cpurBuyxGet1  | cpurCouponType |
       | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000014899' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '20'          | 1          | '#notpresent' | '#notpresent' | '#notpresent' | 'N'            |
       | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000024198' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '20'          | 1          | '#notpresent' | '#notpresent' | '#notpresent' | 'N'            |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000013733' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '#notpresent' | 1          | '0.79'        | '#notpresent' | '#notpresent' | 'C'            |
 
     * def loud_payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
@@ -185,6 +186,9 @@ Feature: epc non posh consumer
 
     #Produce upsert_price_info in desp
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[6])
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[2])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
