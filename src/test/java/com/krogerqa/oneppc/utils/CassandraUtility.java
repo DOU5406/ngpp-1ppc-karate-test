@@ -14,6 +14,8 @@ public class CassandraUtility extends Cassandra {
     private static final int RETRIES = 4;
     private static final int WAIT_TIME = 5;
 
+    private static final int EPC_RETRIES = 10;
+
     public static String query(Session session, String query) {
         ResultSet resultSet = null;
         String jsonString = null;
@@ -41,13 +43,13 @@ public class CassandraUtility extends Cassandra {
 
         try {
             do {
-                if (10 > 0)
-                    TestUtility.sleep(5);
+                if (EPC_RETRIES > 0)
+                    TestUtility.sleep(WAIT_TIME);
                 resultSet = executeQuery(session, query);
 
                 jsonString = CassandraResultSetConverter.convertCassandraResultSetToJson(resultSet);
 
-            } while (retry++ < 10 && !StringUtils.isBlank(jsonString));
+            } while (retry++ < EPC_RETRIES && !StringUtils.isBlank(jsonString));
         } catch (JSONException e) {
             log.error("Failed reading cassandra db with query {} or converting result set into json. {}", e.getMessage());
         }
