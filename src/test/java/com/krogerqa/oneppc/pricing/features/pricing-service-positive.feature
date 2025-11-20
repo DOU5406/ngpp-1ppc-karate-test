@@ -119,7 +119,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Get orderBy and sell_By from one_ppc_item_attributes table
-    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';")
+    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';", 4, 5)
     * def item_attributes_row = get[0] item_attributes_list[0:]
     * def orderBy = item_attributes_row.order_by
     * def orderBy = orderBy ? orderBy : ''
@@ -195,7 +195,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Get orderBy and sell_By from one_ppc_item_attributes table
-    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';")
+    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';", 4, 5)
     * def item_attributes_row = get[0] item_attributes_list[0:]
     * def orderBy = item_attributes_row.order_by
     * def orderBy = orderBy ? orderBy : ''
@@ -297,7 +297,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Get orderBy and sell_By from one_ppc_item_attributes table
-    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';")
+    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';", 4, 5)
     * def item_attributes_row = get[0] item_attributes_list[0:]
     * def orderBy = item_attributes_row.order_by
     * def orderBy = orderBy ? orderBy : ''
@@ -428,7 +428,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Get orderBy and sell_By from one_ppc_item_attributes table
-    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';")
+    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';", 4, 5)
     * def item_attributes_row = get[0] item_attributes_list[0:]
     * def orderBy = item_attributes_row.order_by
     * def orderBy = orderBy ? orderBy : ''
@@ -510,7 +510,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Get orderBy and sell_By from one_ppc_item_attributes table
-    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';")
+    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';", 4, 5)
     * def item_attributes_row = get[0] item_attributes_list[0:]
     * def orderBy = item_attributes_row.order_by
     * def orderBy = orderBy ? orderBy : ''
@@ -584,7 +584,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Get orderBy and sell_By from one_ppc_item_attributes table
-    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';")
+    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';", 4, 5)
     * def item_attributes_row = get[0] item_attributes_list[0:]
     * def orderBy = item_attributes_row.order_by
     * def orderBy = orderBy ? orderBy : ''
@@ -1218,7 +1218,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Get orderBy and sell_By from one_ppc_item_attributes table
-    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';")
+    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';", 4, 5)
     * def item_attributes_row = get[0] item_attributes_list[0:]
     * def orderBy = item_attributes_row.order_by
     * def orderBy = orderBy ? orderBy : ''
@@ -1283,7 +1283,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
 
     #Get orderBy and sell_By from one_ppc_item_attributes table
-    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';")
+    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';", 4, 5)
     * def item_attributes_row = get[0] item_attributes_list[0:]
     * def orderBy = item_attributes_row.order_by
     * def orderBy = orderBy ? orderBy : ''
@@ -1345,7 +1345,7 @@ Feature: Pricing Service (Azure) Automated smoke test suite
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[38])
 
     #Get orderBy and sell_By from one_ppc_item_attributes table
-    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';")
+    * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + upc + "';", 4, 5)
     * def item_attributes_row = get[0] item_attributes_list[0:]
     * def orderBy = item_attributes_row.order_by
     * def orderBy = orderBy ? orderBy : ''
