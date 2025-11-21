@@ -207,15 +207,7 @@ Feature: Positive test cases for EPC
     * def store = payloads_array[4].store
     * def effective_date = parser.parseDate(payloads_array[4].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
-    #Get linked offer from 'local_price_linked_offer_details_lkp' table
     * def linked_offer_cd_13_digits = '00100000' + linked_offer_cd
-    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd_13_digits}).linked_offer_details_lkp_row
-    * karate.log(linked_offer_details_lkp_row)
-
-    * def lo_reduced_price = linked_offer_details_lkp_row.reduced_price_amt
-    * def lo_reduced_qty = linked_offer_details_lkp_row.reduced_qty_cnt
-    * def epc_promo_effective = parser.parseDate(payloads_array[5].emergencyPriceChanges[0].timestamp, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
-    * def lo_expiration_date = parser.parseDate(linked_offer_details_lkp_row.expiration_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
@@ -235,6 +227,15 @@ Feature: Positive test cases for EPC
 
     #Produce epc's INSERT_LINKED_OFFER in desp
     And karate.call('classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc.feature', payloads_array[5])
+
+    #Get linked offer from 'local_price_linked_offer_details_lkp' table
+    And def linked_offer_details_lkp_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd_13_digits}).linked_offer_details_lkp_row
+    * karate.log(linked_offer_details_lkp_row)
+
+    * def lo_reduced_price = linked_offer_details_lkp_row.reduced_price_amt
+    * def lo_reduced_qty = linked_offer_details_lkp_row.reduced_qty_cnt
+    * def epc_promo_effective = parser.parseDate(payloads_array[5].emergencyPriceChanges[0].timestamp, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
+    * def lo_expiration_date = parser.parseDate(linked_offer_details_lkp_row.expiration_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
 
     #Validate store_prices record in table
     * def effective_date_tmp = parser.parseDate(payloads_array[4].effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC") + "T00:00:00Z"

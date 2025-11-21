@@ -11,8 +11,30 @@ import org.json.JSONException;
 
 public class CassandraUtility extends Cassandra {
     private static final Logger log = new Logger(CassandraUtility.class);
+    private static final int RETRIES = 4;
+    private static final int WAIT_TIME = 5;
 
-    public static String query(Session session, String query, int retries, int wait) {
+    public static String query(Session session, String query) {
+        ResultSet resultSet = null;
+        String jsonString = null;
+        int retry = 0;
+
+        try {
+            do {
+                if (RETRIES > 0)
+                    TestUtility.sleep(WAIT_TIME);
+                resultSet = executeQuery(session, query);
+
+                jsonString = CassandraResultSetConverter.convertCassandraResultSetToJson(resultSet);
+
+            } while (retry++ < RETRIES && !StringUtils.isBlank(jsonString));
+        } catch (JSONException e) {
+            log.error("Failed reading cassandra db with query {} or converting result set into json. {}", e.getMessage());
+        }
+        return jsonString;
+    }
+
+    public static String queryDynamicWait(Session session, String query, int retries, int wait) {
         ResultSet resultSet = null;
         String jsonString = null;
         int retry = 0;
