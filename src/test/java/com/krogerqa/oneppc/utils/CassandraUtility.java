@@ -34,7 +34,7 @@ public class CassandraUtility extends Cassandra {
         return jsonString;
     }
 
-    public static String queryDynamicWait(Session session, String query, int retries, int wait) {
+    public static String query(Session session, String query, int retries, int wait) {
         ResultSet resultSet = null;
         String jsonString = null;
         int retry = 0;
