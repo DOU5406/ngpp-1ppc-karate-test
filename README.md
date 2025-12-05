@@ -1,5 +1,5 @@
 # 1PPC Karate Test Automation Framework
-[1PP Test Strategy](https://confluence.kroger.com/confluence/x/zgIsE)
+[1PP Test Strategy](https://kroger.atlassian.net/wiki/spaces/NGPP/pages/55977087/1PPC+QA+Strategy)
 
 ## In Scope
 1PPC Azure applications
