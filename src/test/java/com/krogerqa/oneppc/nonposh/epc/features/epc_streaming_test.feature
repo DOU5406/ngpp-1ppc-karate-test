@@ -53,6 +53,9 @@ Feature: epc non posh consumer
       | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000014899' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '20'          | 1          | '#notpresent' | '#notpresent' | '#notpresent' | 'N'            |
       | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000024198' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '20'          | 1          | '#notpresent' | '#notpresent' | '#notpresent' | 'N'            |
       | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000013733' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '#notpresent' | 1          | '0.79'        | '#notpresent' | '#notpresent' | 'C'            |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000010257' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '#notpresent' | 1          | '0.50'        | '#notpresent' | '#notpresent' | 'C'            |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000016901' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '20'          | 1          | '#notpresent' | '#notpresent' | '#notpresent' | 'N'            |
+      | 'LINKED_OFFER_UPSERT_DETAILS' | '014'   | '014'   | '0010000016902' | parser.getDate("yyy-MM-dd", -15) | parser.getDate("yyy-MM-dd", 30) | '10'          | 1          | '#notpresent' | '#notpresent' | '#notpresent' | 'N'            |
 
     * def loud_payloads_array = karate.call('classpath:com/krogerqa/oneppc/common/payload-generator.feature@test_data_generator', { data: { events: events } }).final_payloads
 
@@ -271,12 +274,16 @@ Feature: epc non posh consumer
     Given karate.log(upsert_price_info_payload)
     And karate.log(payloads_array[13])
     And karate.log(payloads_array[14])
+    And karate.log(loud_payloads_array[3])
 
      #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[12])
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[3])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -356,12 +363,16 @@ Feature: epc non posh consumer
     Given karate.log(upsert_price_info_payload)
     And karate.log(payloads_array[18])
     And karate.log(payloads_array[19])
+    And karate.log(loud_payloads_array[4])
 
      #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[17])
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[4])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -400,12 +411,16 @@ Feature: epc non posh consumer
     Given karate.log(upsert_price_info_payload)
     And karate.log(payloads_array[21])
     And karate.log(payloads_array[22])
+    And karate.log(loud_payloads_array[5])
 
      #Cleaning out the existing data with delete_price_info in desp
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
 
     #Produce upsert_price_info in desp
     And karate.call('classpath:/com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', payloads_array[20])
+
+    #Produce LINKED_OFFER_UPSERT_DETAILS event in desp
+    And karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', loud_payloads_array[5])
 
     #Get facility id
     And def facility_id = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
