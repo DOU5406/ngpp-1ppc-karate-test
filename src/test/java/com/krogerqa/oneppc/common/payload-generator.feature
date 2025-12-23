@@ -14,7 +14,7 @@ Feature: create test payloads
       function(json) {
         var cleaned = {};
         karate.forEach(Object.keys(json), function(key) {
-          if (json[key] != '#notpresent') {
+          if (json[key] != '#notpresent' && key != 'id') {
             cleaned[key] = json[key]}
         });
         return cleaned}
@@ -118,6 +118,11 @@ Feature: create test payloads
             var merged = karate.merge(sample_json, cleaned);
             delete merged.event;
             break;
+          case 'REGIONAL_REGULAR_DELETE':
+            var sample_json = read(dataPath + 'regional_regular_delete.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
           case 'SPA_MODERNIZATION':
             var sample_json = read(dataPath + 'spa_modernization.json');
             var merged = karate.merge(sample_json, cleaned);
@@ -135,6 +140,26 @@ Feature: create test payloads
             break;
           case 'REM_UPSERT':
             var sample_json = read(dataPath + 'rem.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
+          case 'UPSERT_ITEM_ATTR':
+            var sample_json = read(dataPath + 'upsert_item_attributes.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
+          case 'DELETE_ITEM_ATTR':
+            var sample_json = read(dataPath + 'delete_item_attributes.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
+          case 'BASE_TRAILER_DELETE':
+            var sample_json = {"type": "BASE_TRAILER_DELETE", "trailer_item_id": "2025071500001", "base_item_id": "2025071500001"};
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
+          case 'BASE_TRAILER_INSERT':
+            var sample_json = {"type": "BASE_TRAILER_INSERT", "trailer_item_id": "2025071500001", "base_item_id": "2025071500001"};
             var merged = karate.merge(sample_json, cleaned);
             delete merged.event;
             break;

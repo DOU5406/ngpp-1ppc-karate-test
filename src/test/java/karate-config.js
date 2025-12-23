@@ -7,7 +7,11 @@ function fn() {
     karate.log('karate.env system property was:', env);
 
     var config = {
-        env: env
+        env: env,
+        payload_generator_path: 'classpath:com/krogerqa/oneppc/common/payload-generator.feature',
+        test_data_generator_path: 'classpath:com/krogerqa/oneppc/common/test-data-generator.feature',
+        cassandra_path: 'classpath:com/krogerqa/oneppc/common/cassandra-db.feature',
+        data_folder_path: 'src/test/java/com/krogerqa/oneppc/data/'
     };
 
     if (env === 'stage') {
