@@ -107,7 +107,7 @@ public class DespConsumer extends Thread {
                         }
                         return true;
                     }).findFirst();
-        } while (message.isEmpty() && retry ++ < 5);
+        } while (message.isEmpty() && retry ++ < 10);
         return message.orElse(null);
     }
 
