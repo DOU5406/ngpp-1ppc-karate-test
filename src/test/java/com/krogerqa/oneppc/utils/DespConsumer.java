@@ -96,7 +96,7 @@ public class DespConsumer extends Thread {
         Optional<String> message;
         do {
             if (retry > 0) {
-                TestUtility.sleep(3);
+                TestUtility.sleep(1);
             }
             message = consumerRecordList.stream()
                     .filter(payload -> {
@@ -107,7 +107,7 @@ public class DespConsumer extends Thread {
                         }
                         return true;
                     }).findFirst();
-        } while (message.isEmpty() && retry ++ < 10);
+        } while (message.isEmpty() && retry ++ < 3);
         return message.orElse(null);
     }
 
