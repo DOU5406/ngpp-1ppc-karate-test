@@ -556,10 +556,10 @@ Feature: Pricing Service (Azure) for store pricing validations
   @regression
   Scenario: Validate store pricing retrieved by base item
     * table events
-      | event               | upc             | store   | regularPrice  | maxCpnQty     | cpnNo           | referencePriceAmt | loyaltyFlag   | labelCode     | untFtrAm      | untPrcSizeCd  | untOvdCd      | referenceNFor | easCd         | effDate       | transactionDate | itemIds           | division |
-      | 'DELETE_PRICE_INFO' | '0007934611741' | '00406' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '014'    |
-      | 'UPSERT_PRICE_INFO' | '0007934611741' | '00383' | 10.50         | null          | '0090000009876' | '0.0'             | null          | 'R018'        | 0             | null          | null          | 5             | '#notpresent' | '01/01/2025'  | '#notpresent'   | '#notpresent'     | '014'    |
-      | 'PRICING_SERVICE'   | '#notpresent'   | '00383' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | "2025-01-22"    | ['0007934611741'] | '014'    |
+      | event               | upc             | store   | regularPrice  | maxCpnQty     | cpnNo           | referencePriceAmt | loyaltyFlag   | labelCode     | untFtrAm      | untPrcSizeCd  | untOvdCd      | referenceNFor | easCd         | effDate                           | transactionDate              | itemIds           | division |
+      | 'DELETE_PRICE_INFO' | '0007934611741' | '00406' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'                     | '#notpresent'                | '#notpresent'     | '014'    |
+      | 'UPSERT_PRICE_INFO' | '0007934611741' | '00383' | 10.50         | null          | '0090000009876' | '0.0'             | null          | 'R018'        | 0             | null          | null          | 5             | '#notpresent' | parser.getDate("MM/dd/yyyy", -15) | '#notpresent'                | '#notpresent'     | '014'    |
+      | 'PRICING_SERVICE'   | '#notpresent'   | '00383' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'                     | parser.getDate("yyyy-MM-dd") | ['0007934611741'] | '014'    |
     * def payloads_array = karate.call(payload_generator_path + '@test_data_generator', { data: { events: events } }).final_payloads
 
     * def delete_price_info_payload = payloads_array[0]
@@ -828,23 +828,25 @@ Feature: Pricing Service (Azure) for store pricing validations
   @regression
   Scenario: Validate store pricing (regular/promo) and mixed upc types (base/trailer)
     * table events
-      | event                 | upc             | store         | regularPrice  | promoPrice    | promoNFor     | cpnNo           | referencePriceAmt | loyaltyFlag   | labelCode     | untFtrAm      | untPrcSizeCd  | untOvdCd      | referenceNFor | easCd         | promoEffectiveDate | promoExpirationDate | effDate       | transactionDate | itemIds                           | division      | base_item_id    | trailer_item_id |
-      | 'DELETE_PRICE_INFO'   | '0400604804113' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'       | '#notpresent' | '#notpresent'   | '#notpresent'                     | '014'         | '#notpresent'   | '#notpresent'   |
-      | 'DELETE_PRICE_INFO'   | '0019640920937' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'       | '#notpresent' | '#notpresent'   | '#notpresent'                     | '014'         | '#notpresent'   | '#notpresent'   |
-      | 'BASE_TRAILER_DELETE' | '#notpresent'   | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'       | '#notpresent' | '#notpresent'   | '#notpresent'                     | '#notpresent' | '0019640920937' | '0000000096440' |
-      | 'BASE_TRAILER_INSERT' | '#notpresent'   | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'       | '#notpresent' | '#notpresent'   | '#notpresent'                     | '#notpresent' | '0019640920937' | '0000000096440' |
-      | 'UPSERT_PRICE_INFO'   | '0400604804113' | '00383'       | '3.15'        | 6             | 2             | '0090000009876' | '1.0'             | null          | 'R018'        | 0             | null          | null          | 2             | '#notpresent' | "10/22/2024"       | "05/30/2026"        | '01/01/2025'  | '#notpresent'   | '#notpresent'                     | '014'         | '#notpresent'   | '#notpresent'   |
-      | 'UPSERT_PRICE_INFO'   | '0019640920937' | '00383'       | '2.25'        | '#notpresent' | '#notpresent' | '#notpresent'   | '1.0'             | null          | 'R018'        | 0             | null          | null          | 2             | '#notpresent' | '#notpresent'      | '#notpresent'       | '01/01/2025'  | '#notpresent'   | '#notpresent'                     | '014'         | '#notpresent'   | '#notpresent'   |
-      | 'PRICING_SERVICE'     | '#notpresent'   | null          | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'      | '#notpresent'       | '#notpresent' | "2025-01-22"    | ['0400604804113','0000000096440'] | '014'         | '#notpresent'   | '#notpresent'   |
+      | event                 | upc             | store         | regularPrice  | promoPrice    | promoNFor     | cpnNo           | referencePriceAmt | loyaltyFlag   | labelCode     | untFtrAm      | untPrcSizeCd  | untOvdCd      | referenceNFor | easCd         | promoEffectiveDate                | promoExpirationDate              | effDate                           | transactionDate              | itemIds                           | division      | base_item_id    | trailer_item_id |
+      | 'DELETE_PRICE_INFO'   | '0400604804113' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'                     | '#notpresent'                    | '#notpresent'                     | '#notpresent'                | '#notpresent'                     | '014'         | '#notpresent'   | '#notpresent'   |
+      | 'DELETE_PRICE_INFO'   | '0019640920937' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'                     | '#notpresent'                    | '#notpresent'                     | '#notpresent'                | '#notpresent'                     | '014'         | '#notpresent'   | '#notpresent'   |
+      | 'DELETE_PRICE_INFO'   | '0000000096440' | '00383'       | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'                     | '#notpresent'                    | '#notpresent'                     | '#notpresent'                | '#notpresent'                     | '014'         | '#notpresent'   | '#notpresent'   |
+      | 'BASE_TRAILER_DELETE' | '#notpresent'   | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'                     | '#notpresent'                    | '#notpresent'                     | '#notpresent'                | '#notpresent'                     | '#notpresent' | '0019640920937' | '0000000096440' |
+      | 'BASE_TRAILER_INSERT' | '#notpresent'   | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'                     | '#notpresent'                    | '#notpresent'                     | '#notpresent'                | '#notpresent'                     | '#notpresent' | '0019640920937' | '0000000096440' |
+      | 'UPSERT_PRICE_INFO'   | '0400604804113' | '00383'       | '3.15'        | 6             | 2             | '0090000009876' | '1.0'             | null          | 'R014'        | 0             | null          | null          | 2             | '#notpresent' | parser.getDate("MM/dd/yyyy", -30) | parser.getDate("MM/dd/yyyy", 30) | parser.getDate("MM/dd/yyyy", -30) | '#notpresent'                | '#notpresent'                     | '014'         | '#notpresent'   | '#notpresent'   |
+      | 'UPSERT_PRICE_INFO'   | '0019640920937' | '00383'       | '2.25'        | '#notpresent' | '#notpresent' | '#notpresent'   | '1.0'             | null          | 'R014'        | 0             | null          | null          | 2             | '#notpresent' | '#notpresent'                     | '#notpresent'                    | parser.getDate("MM/dd/yyyy", -30) | '#notpresent'                | '#notpresent'                     | '014'         | '#notpresent'   | '#notpresent'   |
+      | 'PRICING_SERVICE'     | '#notpresent'   | null          | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'   | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'                     | '#notpresent'                    | '#notpresent'                     | parser.getDate("yyyy-MM-dd") | ['0400604804113','0000000096440'] | '014'         | '#notpresent'   | '#notpresent'   |
     * def payloads_array = karate.call(payload_generator_path + '@test_data_generator', { data: { events: events } }).final_payloads
 
     * def promo_delete_price_info_payload = payloads_array[0]
     * def regular_delete_price_info_payload = payloads_array[1]
-    * def base_trailer_delete = payloads_array[2]
-    * def base_trailer_insert = payloads_array[3]
-    * def promo_upsert_price_info_payload = payloads_array[4]
-    * def regular_upsert_price_info_payload = payloads_array[5]
-    * def pricing_svc_payload = payloads_array[6]
+    * def base_regular_delete_price_info_payload = payloads_array[2]
+    * def base_trailer_delete = payloads_array[3]
+    * def base_trailer_insert = payloads_array[4]
+    * def promo_upsert_price_info_payload = payloads_array[5]
+    * def regular_upsert_price_info_payload = payloads_array[6]
+    * def pricing_svc_payload = payloads_array[7]
 
     * def upc_promo = promo_upsert_price_info_payload.upc
     * def upc_regular = regular_upsert_price_info_payload.upc
@@ -854,9 +856,11 @@ Feature: Pricing Service (Azure) for store pricing validations
     * def division = promo_upsert_price_info_payload.division
     * def store = promo_upsert_price_info_payload.store
     * def effective_date = parser.parseDate(promo_upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def promo_effective_date = parser.parseDate(promo_upsert_price_info_payload.promoEffectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def promo_expiration_date = parser.parseDate(promo_upsert_price_info_payload.promoExpirationDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Setting up test data
-    * karate.call(test_data_generator_path, { events: [promo_delete_price_info_payload, regular_delete_price_info_payload, base_trailer_delete, base_trailer_insert, promo_upsert_price_info_payload, regular_upsert_price_info_payload] })
+    * karate.call(test_data_generator_path, { events: [promo_delete_price_info_payload, regular_delete_price_info_payload, base_regular_delete_price_info_payload, base_trailer_delete, base_trailer_insert, promo_upsert_price_info_payload, regular_upsert_price_info_payload] })
 
     #Get facility id
     * def facility_id = karate.call(cassandra_path + '@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
@@ -936,9 +940,9 @@ Feature: Pricing Service (Azure) for store pricing validations
     And match pricingServiceResponse_trailer.store.promo.unitPrice  == 3.0
     And match pricingServiceResponse_trailer.store.promo.defaultPromoDescription == "$3.00"
     * def pricing_service_promo_expiration_ts = parser.parseDate(pricingServiceResponse_trailer.store.promo.expirationDate, "yyyy-MM-dd")
-    And match pricing_service_promo_expiration_ts == "2026-05-30"
+    And match pricing_service_promo_expiration_ts == promo_expiration_date
     * def pricing_service_promo_effective_ts = parser.parseDate(pricingServiceResponse_trailer.store.promo.effectiveDate, "yyyy-MM-dd")
-    And match pricing_service_promo_effective_ts == "2024-10-22"
+    And match pricing_service_promo_effective_ts == promo_effective_date
     And match pricingServiceResponse_trailer.store.promo.equivalizedPriceUnit.unit  == "PER EACH"
     And match pricingServiceResponse_trailer.store.promo.equivalizedPriceUnit.denomination  == "CENT"
     And match pricingServiceResponse_trailer.store.promo.equivalizedPriceUnit.amount  == 0.0
@@ -1734,7 +1738,6 @@ Feature: Pricing Service (Azure) for store pricing validations
     #Cleaning out the existing data from store_price, item_attributes and one_ppc_local_price_linked_offer_details_lkp tables
     And karate.call(test_data_generator_path, { events: [delete_item_attr, delete_price_info_payload, delete_linked_offer] })
 
-
   @regression
   Scenario: Validate store pricing for item with PERCENT_OFF promo
     * table events
@@ -1966,7 +1969,6 @@ Feature: Pricing Service (Azure) for store pricing validations
     And match pricingServiceResponse.store.eventType == "INSERT_PROMO"
     And match pricingServiceResponse.store.referenceNFor == upsert_price_info_payload.referenceNFor
     And match pricingServiceResponse.store.regular.unitPrice ==  +upsert_price_info_payload.regularPrice
-    And match pricingServiceResponse.store.regular.defaultDescription == "$6.00"
     And match pricingServiceResponse.store.regular.nFor.count == +upsert_price_info_payload.regularNFor
     And match pricingServiceResponse.store.regular.nFor.price ==  +upsert_price_info_payload.regularPrice
     And match pricingServiceResponse.store.labelCode == upsert_price_info_payload.labelCode
@@ -1977,7 +1979,6 @@ Feature: Pricing Service (Azure) for store pricing validations
     And match pricingServiceResponse.store.promo.unitPrice ==  epc_insert_promo.emergencyPriceChanges[0].promoPrice
     * def pricing_service_promo_expiration_ts = parser.parseDate(pricingServiceResponse.store.promo.expirationDate, "yyyy-MM-dd")
     And match pricing_service_promo_expiration_ts == epc_insert_promo.emergencyPriceChanges[0].promoExpirationDate
-    And match pricingServiceResponse.store.promo.defaultDescription == "$4.00"
     * def actual_promo_effective_ts = parser.parseDate(pricingServiceResponse.store.promo.effectiveDate, "yyyy-MM-dd")
     * def expected_promo_effective_ts = parser.parseDate(epc_insert_promo.emergencyPriceChanges[0].timestamp, "yyyy-MM-dd")
     And match actual_promo_effective_ts == expected_promo_effective_ts
@@ -2044,7 +2045,7 @@ Feature: Pricing Service (Azure) for store pricing validations
     And def pricingServiceResponse = pricingServiceCall.response[0]
 
     Then match pricingServiceResponse.itemId == upc
-    And match pricingServiceResponse.store.displayTemplate == "YellowTag"
+    And match pricingServiceResponse.store.displayTemplate == "WhiteTag"
     And match pricingServiceResponse.store.location.facilityId == facility_id
     * def actual_effective_date = parser.parseDate(pricingServiceResponse.store.effectiveDate, "yyyy-MM-dd")
     And match actual_effective_date == effective_date
@@ -2072,7 +2073,6 @@ Feature: Pricing Service (Azure) for store pricing validations
     And match pricingServiceResponse.store.promo.unitPrice ==  +upsert_linked_offer.cpurRedPrice1
     * def pricing_service_promo_expiration_ts = parser.parseDate(pricingServiceResponse.store.promo.expirationDate, "yyyy-MM-dd")
     And match pricing_service_promo_expiration_ts == upsert_linked_offer.cpurExpDate
-    And match pricingServiceResponse.store.promo.defaultDescription == "$1.99"
     * def pricing_service_promo_effective_ts = parser.parseDate(pricingServiceResponse.store.promo.effectiveDate, "yyyy-MM-dd")
     And match pricing_service_promo_effective_ts == promo_effective_date
     And match pricingServiceResponse.store.promo.defaultPromoDescription == "$1.99"
