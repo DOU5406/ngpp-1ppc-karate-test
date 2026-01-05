@@ -67,7 +67,7 @@ Feature: Pricing Service (Azure) for regional pricing validations
     * karate.call(test_data_generator_path, { events: [delete_regional_regular_payload, base_trailer_delete] })
 
   @regression
-  Scenario: Validate pricing for base Item
+  Scenario: Validate regional pricing for base Item
     * table events
       | event                     | upc             | effectiveDate                | division      | store         | itemIds           | transactionDate                 | handoffZipCode | level         |
       | 'REGIONAL_REGULAR_DELETE' | '0087999900462' | parser.getDate("MM/dd/yyyy") | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent'                   | '#notpresent'  | '#notpresent' |
@@ -112,7 +112,7 @@ Feature: Pricing Service (Azure) for regional pricing validations
     * karate.call(test_data_generator_path, { events: [delete_regional_regular_payload] })
 
   @regression
-  Scenario: Validate pricing for both base and trailer items
+  Scenario: Validate regional pricing for both base and trailer items
     * table events
       | event                     | upc             | effectiveDate                | store         | regularPrice  | effDate       | transactionDate                 | itemIds                           | handoffZipCode | level         | base_item_id    | trailer_item_id |
       | 'REGIONAL_REGULAR_DELETE' | '0001111018193' | parser.getDate("MM/dd/yyyy") | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'                   | '#notpresent'                     | '#notpresent'  | '#notpresent' | '#notpresent'   | '#notpresent'   |
@@ -191,7 +191,7 @@ Feature: Pricing Service (Azure) for regional pricing validations
     * karate.call(test_data_generator_path, { events: [delete_regional_regular_payload_1, delete_regional_regular_payload_2, base_trailer_delete_1, base_trailer_delete_2] })
 
   @regression
-  Scenario: Validate prcing for 2 trailer items linked to base item
+  Scenario: Validate regional prcing for 2 trailer items linked to base item
     * table events
       | event                     | upc             | store         | effectiveDate                | regularPrice  | transactionDate                 | itemIds                           | handoffZipCode | level         | base_item_id    | trailer_item_id |
       | 'REGIONAL_REGULAR_DELETE' | '0005465210354' | '#notpresent' | parser.getDate("MM/dd/yyyy") | '#notpresent' | '#notpresent'                   | '#notpresent'                     | '#notpresent'  | '#notpresent' | '#notpresent'   | '#notpresent'   |
@@ -202,7 +202,7 @@ Feature: Pricing Service (Azure) for regional pricing validations
       | 'BASE_TRAILER_INSERT'     | '#notpresent'   | '#notpresent' | '#notpresent'                | '#notpresent' | '#notpresent'                   | '#notpresent'                     | '#notpresent'  | '#notpresent' | '0007654940049' | '0068692455755' |
       | 'REGIONAL_REGULAR'        | '0005465210354' | '#notpresent' | parser.getDate("MM/dd/yyyy") | '7.50'        | '#notpresent'                   | '#notpresent'                     | '#notpresent'  | '#notpresent' | '#notpresent'   | '#notpresent'   |
       | 'REGIONAL_REGULAR'        | '0007654940049' | '#notpresent' | parser.getDate("MM/dd/yyyy") | '14.25'       | '#notpresent'                   | '#notpresent'                     | '#notpresent'  | '#notpresent' | '#notpresent'   | '#notpresent'   |
-      | 'PRICING_SERVICE'         | '#notpresent'   | '#notpresent' | null                         | '#notpresent' | parser.getDate("yyyy-MM-dd", 1) | ['0068692433109','0068692455755'] | '19703'        | 'regional'    | '#notpresent'   | '#notpresent'   |
+      | 'PRICING_SERVICE'         | '#notpresent'   | null          | '#notpresent'                | '#notpresent' | parser.getDate("yyyy-MM-dd", 1) | ['0068692433109','0068692455755'] | '19703'        | 'regional'    | '#notpresent'   | '#notpresent'   |
     * def payloads_array = karate.call(payload_generator_path + '@test_data_generator', { data: { events: events } }).final_payloads
 
     * def delete_regional_regular_payload_1 = payloads_array[0]
@@ -225,7 +225,7 @@ Feature: Pricing Service (Azure) for regional pricing validations
     * def effective_date = parser.parseDate(upsert_regional_regular_payload_1.effectiveDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
 
     #Cleaning out the existing data with delete_regional_regular in desp
-    * karate.call(test_data_generator_path, { events: [delete_regional_regular_payload_1, delete_regional_regular_payload_2, base_trailer_delete_1, base_trailer_delete_2, upsert_regional_regular_payload_1, upsert_regional_regular_payload_2] })
+    * karate.call(test_data_generator_path, { events: [delete_regional_regular_payload_1, delete_regional_regular_payload_2, base_trailer_delete_1, base_trailer_delete_2, base_trailer_insert_1, base_trailer_insert_2, upsert_regional_regular_payload_1, upsert_regional_regular_payload_2] })
 
     #Produce pricing service call and store Pricing Service response in a variable
     When def pricingServiceCall = karate.call(pricing_feature_path + 'pricing-service-call.feature', pricing_svc_payload)
