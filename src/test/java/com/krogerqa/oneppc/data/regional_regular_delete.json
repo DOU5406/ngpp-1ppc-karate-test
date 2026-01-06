@@ -1,0 +1,11 @@
+{
+  "eventHeader": {
+    "id": "94394b8d-d0a2-4348-9e79-45e68e860410",
+    "time": 1718820084097,
+    "type": "REGIONAL_REGULAR_DELETE",
+    "source": "Regional Price Delivery"
+  },
+  "upc": "1107033075141",
+  "clusterCode": "42373",
+  "effectiveDate": "11/14/2025"
+}

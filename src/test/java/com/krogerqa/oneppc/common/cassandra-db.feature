@@ -167,6 +167,13 @@ Feature: Cassandra database utility
     And def exist = karate.sizeOf(regional_combined_prices_row) >= 1
     And match exist == true
 
+  @select_count
+  Scenario: check record exist from one_ppc_regional_combined_prices table
+    # get record from one_ppc_regional_combined_prices table with cluster_code and item_id
+    Given def list = cassandra_utility.query(cassandra_session, query)
+    And def row = get[0] list[0:]
+    * def count = row.count
+
   @select_base_trailer_lkp_base_item
   Scenario: get record from one_ppc_base_trailer_lkp table
     # get record from one_ppc_base_trailer_lkp table based on the base_item_id
@@ -181,3 +188,9 @@ Feature: Cassandra database utility
   Scenario: deletes record from one_ppc_base_trailer_lkp table
     # deletes record from one_ppc_base_trailer_lkp table based on its trailer_item_id.
     * cassandra_utility.executeQuery(cassandra_session, "delete from one_ppc_base_trailer_lkp where trailer_item_id = '"+ trailer_item_id +"';")
+
+  @select_item_attributes
+  Scenario: select record from one_ppc_item_attributes table
+    When def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + item_id + "';")
+    And def item_attributes_row = get[0] item_attributes_list[0:]
+    * karate.log(item_attributes_row)

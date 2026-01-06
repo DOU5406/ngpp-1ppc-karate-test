@@ -16,7 +16,7 @@ public class PricingTestRunner extends BaseTestRunner {
         ReportPortalPublisher reporter = new ReportPortalPublisher();
         reporter.startLaunch();
 
-        Results results = Runner.path("classpath:/com/krogerqa/oneppc/pricing/features")
+        Results results = Runner.path("classpath:/com/krogerqa/oneppc/pricing/features/")
                 .outputJunitXml(true)
                 .outputHtmlReport(true)
                 .outputCucumberJson(true)
