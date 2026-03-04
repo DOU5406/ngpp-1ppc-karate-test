@@ -6,6 +6,7 @@ import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
 import org.apache.kafka.common.KafkaException;
 import org.apache.kafka.common.TopicPartition;
+import org.apache.kafka.common.errors.InterruptException;
 import org.apache.kafka.common.errors.SerializationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +21,7 @@ public class DespConsumer extends Thread {
     private static final long CONSUMER_POLL_TIMEOUT = 1000;
     private KafkaConsumer<String, SpecificRecord> consumer = null;
     private List<String> consumerRecordList = new ArrayList<>();
+    boolean runFlag = true;
 
 
     public DespConsumer() {
@@ -39,8 +41,18 @@ public class DespConsumer extends Thread {
 
     @Override
     public void run() {
-        while (!Thread.currentThread().isInterrupted()) {
-            poll();
+        try {
+            while (!Thread.currentThread().isInterrupted() && runFlag) {
+                poll();
+            }
+            if (consumer != null) {
+                consumer.close();
+                log.info("Test Consumer closed successfully.");
+            }
+        } catch (InterruptException e) {
+            log.info("Consumer thread interrupted successfully.");
+        } catch (Exception e) {
+            log.error("Error in consumer thread. {}", e.getMessage());
         }
     }
 
@@ -48,9 +60,7 @@ public class DespConsumer extends Thread {
      * Closes the consumer instance
      */
     public void close() {
-        if (consumer != null) {
-            consumer.close();
-        }
+        runFlag = false;
     }
 
     /**

@@ -15,19 +15,23 @@ public class CassandraUtility extends Cassandra {
     private static final int WAIT_TIME = 5;
 
     public static String query(Session session, String query) {
+        return query(session, query, RETRIES, WAIT_TIME);
+    }
+
+    public static String query(Session session, String query, int retries, int waitTime) {
         ResultSet resultSet = null;
         String jsonString = null;
         int retry = 0;
 
         try {
             do {
-                if (RETRIES > 0)
-                    TestUtility.sleep(WAIT_TIME);
+                if (retries > 0)
+                    TestUtility.sleep(waitTime);
                 resultSet = executeQuery(session, query);
 
                 jsonString = CassandraResultSetConverter.convertCassandraResultSetToJson(resultSet);
 
-            } while (retry++ < RETRIES && !StringUtils.isBlank(jsonString));
+            } while (retry++ < waitTime && !StringUtils.isBlank(jsonString));
         } catch (JSONException e) {
             log.error("Failed reading cassandra db with query {} or converting result set into json. {}", e.getMessage());
         }

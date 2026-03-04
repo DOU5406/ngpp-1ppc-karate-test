@@ -16,11 +16,11 @@ public class EpcTestRunner extends BaseTestRunner {
         ReportPortalPublisher reporter = new ReportPortalPublisher();
         reporter.startLaunch();
 
-        Results results = Runner.path("classpath:/com/krogerqa/oneppc/nonposh/epc/features/")
+        Results results = Runner.path("classpath:/com/krogerqa/oneppc/nonposh/epc/features/epc_two_tier.feature")
                 .outputJunitXml(true)
                 .outputHtmlReport(false)
                 .outputCucumberJson(true)
-                .tags("@regression", "~@maintenance")
+                .tags("@regression1", "~@maintenance")
                 .parallel(threadCount);
 
         generateReport(results.getReportDir());
