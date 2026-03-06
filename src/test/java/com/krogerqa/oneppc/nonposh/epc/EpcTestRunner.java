@@ -20,7 +20,7 @@ public class EpcTestRunner extends BaseTestRunner {
                 .outputJunitXml(true)
                 .outputHtmlReport(false)
                 .outputCucumberJson(true)
-                .tags("@regression1", "~@maintenance")
+                .tags("@regression", "~@maintenance")
                 .parallel(threadCount);
         Assertions.assertTrue((results.getFailCount() == 0), results.getErrorMessages());
     }

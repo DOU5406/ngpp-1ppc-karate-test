@@ -13,7 +13,8 @@ function fn() {
         cassandra_path: 'classpath:com/krogerqa/oneppc/common/cassandra-db.feature',
         data_folder_path: 'src/test/java/com/krogerqa/oneppc/data/',
         desp_consumer_path: 'classpath:com/krogerqa/oneppc/common/desp-consumer.feature',
-        posh_feature_path: 'classpath:/com/krogerqa/oneppc/posh/features/'
+        posh_feature_path: 'classpath:/com/krogerqa/oneppc/posh/features/',
+        epc_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/epc/features/'
     };
 
     if (env === 'stage') {

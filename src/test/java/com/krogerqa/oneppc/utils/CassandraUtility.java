@@ -37,24 +37,4 @@ public class CassandraUtility extends Cassandra {
         }
         return jsonString;
     }
-
-    public static String query(Session session, String query, int retries, int wait) {
-        ResultSet resultSet = null;
-        String jsonString = null;
-        int retry = 0;
-
-        try {
-            do {
-                if (retries > 0)
-                    TestUtility.sleep(wait);
-                resultSet = executeQuery(session, query);
-
-                jsonString = CassandraResultSetConverter.convertCassandraResultSetToJson(resultSet);
-
-            } while (retry++ < retries && !StringUtils.isBlank(jsonString));
-        } catch (JSONException e) {
-            log.error("Failed reading cassandra db with query {} or converting result set into json. {}", e.getMessage());
-        }
-        return jsonString;
-    }
 }
