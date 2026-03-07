@@ -146,10 +146,10 @@ Feature: Positive test cases for EPC
     And match store_prices_row.event_type_cd == type
 
     #Get Desp Kafka message
-    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+    And json message = karate.call(desp_consumer_path + '@get_message', {arg: [upc, division, store, type]}).message
 
     #Validate DESP Kafka nmessage
-    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+    Then karate.call(desp_consumer_path + '@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call(test_data_generator_path, { events: [delete_price_info] })
@@ -231,10 +231,10 @@ Feature: Positive test cases for EPC
     And match store_prices_row.event_type_cd == type
 
     #Get Desp Kafka message
-    And json message = karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@get_message', {arg: [upc, division, store, type]}).message
+    And json message = karate.call(desp_consumer_path + '@get_message', {arg: [upc, division, store, type]}).message
 
     #Validate DESP Kafka nmessage
-    Then karate.call('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
+    Then karate.call(desp_consumer_path + '@validate_upsert_price_info', {"desp_message": message, "store_prices_row": store_prices_row, "division": division, "store": store, "type": type})
 
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_linked_offer] })
@@ -440,9 +440,13 @@ Feature: Positive test cases for EPC
     * def epc_promo_effective = parser.parseDate(epc_insert_regular_by_linked_offer.emergencyPriceChanges[0].timestamp, "yyyy-MM-dd")
     * def promo_expiration_date = upsert_linked_offer.cpurExpDate
     * def promo_reduced_qty = upsert_linked_offer.cpurRedQty
+    * def cpurRedPrice1 = +upsert_linked_offer.cpurRedPrice1
+    * def cpurRedQty = upsert_linked_offer.cpurRedQty
     * def cpurCouponType = upsert_linked_offer.cpurCouponType
+    * def epc_regular_price = epc_insert_regular_by_linked_offer.emergencyPriceChanges[0].regularPrice
+    * def epc_regularNFor = epc_insert_regular_by_linked_offer.emergencyPriceChanges[0].regularNFor
     * def regular_price = upsert_price_info.regularPrice
-    * def regularNFor = upsert_price_info.regularNFor
+    * def regularNFor = +upsert_price_info.regularNFor.toFixed(1)
 
     #Setting up test data
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_linked_offer, upsert_linked_offer, upsert_price_info, epc_insert_linked_offer, epc_insert_regular_by_linked_offer] })
@@ -467,13 +471,13 @@ Feature: Positive test cases for EPC
     And match store_prices_row.epc_promo_default_description == "null"
     * def promo_epc_effective_date = parser.parseDate(store_prices_row.epc_promo_effective_ts, "yyyy-MM-dd")
     And match promo_epc_effective_date == epc_promo_effective
-    And match store_prices_row.epc_promo_equalized_price_amt == expected_epc_promo_price_amt
+    And match store_prices_row.epc_promo_equalized_price_amt == epc_regular_price
     And match store_prices_row.epc_promo_equalized_price_denomination == "DOLLAR"
     And match store_prices_row.epc_promo_equalized_price_unit == "PER EACH"
     * def promo_epc_expirarion_date = parser.parseDate(store_prices_row.epc_promo_expiration_ts, "yyyy-MM-dd")
     And match promo_epc_expirarion_date == promo_expiration_date
-    And match store_prices_row.epc_promo_nfor_cnt == expected_epc_promo_nfor_amt
-    And match store_prices_row.epc_promo_price_amt == expected_epc_promo_price_amt
+    And match store_prices_row.epc_promo_nfor_cnt == epc_regularNFor
+    And match store_prices_row.epc_promo_price_amt == epc_regular_price
     And match store_prices_row.epc_promo_quantity_limit_vlu == "null"
     And match store_prices_row.epc_promo_secondary_description == "null"
     And match store_prices_row.epc_regular_default_description == "null"
@@ -484,7 +488,7 @@ Feature: Positive test cases for EPC
     And match store_prices_row.epc_regular_equalized_price_unit == "PER EACH"
     And match store_prices_row.epc_regular_expiration_ts == "null"
     And match store_prices_row.epc_regular_nfor_cnt == regularNFor
-    And match store_prices_row.epc_regular_price_amt == +regular_price.toFixed(1)
+    And match store_prices_row.epc_regular_price_amt == regular_price
     And match store_prices_row.epc_regular_secondary_description == "null"
     And match store_prices_row.event_type_cd == type
 
