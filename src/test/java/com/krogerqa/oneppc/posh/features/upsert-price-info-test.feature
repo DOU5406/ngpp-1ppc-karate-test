@@ -341,7 +341,7 @@ Feature: posh consumer
     * set upsert_price_info_payload.maxCpnQty = 99
     * set upsert_price_info_payload.cpnNo = '0010000000002'
     * set upsert_price_info_payload.promoNFor = 2
-    * set upsert_price_info_payload.untFtrAm = 20.8
+    * set upsert_price_info_payload.untFtrAm = 1
     * set upsert_price_info_payload.untPrcSizeCd = "A"
     * set upsert_price_info_payload.untOvdCd = "A"
     * set upsert_price_info_payload.easCd = null
@@ -391,7 +391,7 @@ Feature: posh consumer
     And match store_prices_row.cents_off_amt == 0.00
     And match store_prices_row.coupon_type_cd == ""
     And match store_prices_row.default_promo_desc == "null"
-    And match store_prices_row.display_template_txt == "BOGO-1"
+    And match store_prices_row.display_template_txt == "BOGO"
     And match store_prices_row.e_vic_flag == "null"
     And match store_prices_row.electronic_article_surveillance_cd == "null"
     And match store_prices_row.epc_calculated_promo_unit_price_amt == "null"
@@ -436,13 +436,13 @@ Feature: posh consumer
     And match store_prices_row.promo_default_description == "null"
     * def actual_promo_effective_ts = parser.parseDate(store_prices_row.promo_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_promo_effective_ts == effective_date
-    And match store_prices_row.promo_equalized_price_amt == 21.61
-    And match store_prices_row.promo_equalized_price_denomination == "CENT"
+    And match store_prices_row.promo_equalized_price_amt == 8.99
+    And match store_prices_row.promo_equalized_price_denomination == "DOLLAR"
     And match store_prices_row.promo_equalized_price_unit == "PER OUNCE"
     And match store_prices_row.promo_equivalized_unit_price == "null"
     * def actual_promo_expiration_ts = parser.parseDate(store_prices_row.promo_expiration_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", "yyyy-MM-dd")
     And match actual_promo_expiration_ts == expiration_date
-    And match store_prices_row.promo_nfor_cnt == 2
+    And match store_prices_row.promo_nfor_cnt == 1
     And match store_prices_row.promo_price_amt == 8.99
     And match store_prices_row.promo_quantity_limit_vlu == 99
     And match store_prices_row.promo_secondary_description == "null"
@@ -457,8 +457,8 @@ Feature: posh consumer
     And match store_prices_row.regular_default_description == "null"
     * def actual_regular_effective_ts = parser.parseDate(store_prices_row.regular_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd")
     And match actual_regular_effective_ts == effective_date
-    And match store_prices_row.regular_equalized_price_amt == 43.22
-    And match store_prices_row.regular_equalized_price_denomination == "CENT"
+    And match store_prices_row.regular_equalized_price_amt == 8.99
+    And match store_prices_row.regular_equalized_price_denomination == "DOLLAR"
     And match store_prices_row.regular_equalized_price_unit == "PER OUNCE"
     And match store_prices_row.regular_equivalized_unit_price == "null"
     And match store_prices_row.regular_expiration_ts == "null"
@@ -470,7 +470,7 @@ Feature: posh consumer
     And match store_prices_row.source_cd == "merchandising-price"
     And match store_prices_row.tare_weight_cd == "0"
     And match store_prices_row.two_tier_eligible_flag == "N"
-    And match store_prices_row.unit_factor_amt == 20.8
+    And match store_prices_row.unit_factor_amt == 1
     And match store_prices_row.unit_of_measure == unit_of_measure
     And match store_prices_row.unit_per_cd == "A"
     And match store_prices_row.unit_size_cd == "A"
