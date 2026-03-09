@@ -109,8 +109,9 @@ Feature: test data generator
         var division = event.emergencyPriceChanges[0].division;
         var store = event.emergencyPriceChanges[0].store;
         var type = event.emergencyPriceChanges[0].eventType;
-        var cpn = event.emergencyPriceChanges[0].linkedOffer !== undefined ? "00100000" + event.emergencyPriceChanges[0].linkedOffer : null;
-        var upc = event.emergencyPriceChanges[0].itemId !== undefined ? event.emergencyPriceChanges[0].itemId : find_gtin_from_previous_events_for_epc(events, cpn);
+        var cpn = event.emergencyPriceChanges[0].linkedOffer !== undefined ? event.emergencyPriceChanges[0].linkedOffer : null;
+        var cpn_13_digit = cpn !== null && cpn.length == 13 ? cpn : "00100000" + cpn;
+        var upc = event.emergencyPriceChanges[0].itemId !== undefined ? event.emergencyPriceChanges[0].itemId : find_gtin_from_previous_events_for_epc(events, cpn, cpn_13_digit);
       //Get facility id
         var facility_id = karate.call(cassandraPath + '@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
       //Validate event applied
@@ -118,19 +119,25 @@ Feature: test data generator
       }
       """
 
-    #Find gtin from previous events (UPSERT_PRICE_INFO, SPA_EPC_NETVALUE_CREATE, SPA_EPC_NETVALUE_MODIFY)
+    #Find gtin from previous events (UPSERT_PRICE_INFO, SPA_EPC_NETVALUE_CREATE, SPA_EPC_NETVALUE_MODIFY, INSERT_LINKED_OFFER)
     * def find_gtin_from_previous_events_for_epc =
       """
-      function(events, linked_offer) {
+      function(events, linked_offer, linked_offer_13_digit) {
       //events is defined at scenario level
         if (events.length) {
           for (const event of events) {
-            if ((event.eventHeader !== undefined && event.eventHeader.type == 'UPSERT_PRICE_INFO' && event.cpnNo == linked_offer) || (event.type !== undefined && event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY' && event.linkCode == linked_offer)) {
-              return event.eventHeader.type == 'UPSERT_PRICE_INFO' ? event.upc : event.jsonPayload.itemId[0];
-            } else {
-              return '';
+            if (event.eventHeader !== undefined && event.eventHeader.type == 'UPSERT_PRICE_INFO' && event.cpnNo == linked_offer) {
+              return event.upc;
+            }
+            if (event.type !== undefined && event.type == 'SPA_EPC_NETVALUE_CREATE' || event.type == 'SPA_EPC_NETVALUE_MODIFY' && event.linkCode == linked_offer) {
+              return event.jsonPayload.itemId[0];
+            }
+            if (event.emergencyPriceChanges !== undefined && event.emergencyPriceChanges[0].eventType == 'INSERT_LINKED_OFFER' &&
+              (event.emergencyPriceChanges[0].linkedOffer == linked_offer || event.emergencyPriceChanges[0].linkedOffer == linked_offer_13_digit)) {
+              return event.emergencyPriceChanges[0].itemId;
             }
           }
+          return null;
         }
       }
       """

@@ -11,11 +11,13 @@ function fn() {
         payload_generator_path: 'classpath:com/krogerqa/oneppc/common/payload-generator.feature',
         test_data_generator_path: 'classpath:com/krogerqa/oneppc/common/test-data-generator.feature',
         cassandra_path: 'classpath:com/krogerqa/oneppc/common/cassandra-db.feature',
-        data_folder_path: 'src/test/java/com/krogerqa/oneppc/data/'
+        data_folder_path: 'src/test/java/com/krogerqa/oneppc/data/',
+        desp_consumer_path: 'classpath:com/krogerqa/oneppc/common/desp-consumer.feature',
+        posh_feature_path: 'classpath:/com/krogerqa/oneppc/posh/features/',
+        epc_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/epc/features/'
     };
 
     if (env === 'stage') {
-
         config.desp_producer_host = 'https://ngpp-1ppc-desp-utils.oneppc-stage.kpsazc.dgtl.kroger.com/'
         config.pricing_service_host = 'https://ngpp-1ppc-pricing-service.oneppc-stage.kpsazc.dgtl.kroger.com/price'
         config.support_metrics_producer_host = 'https://ngpp-1ppc-support-metrics-stage.oneppc.rch2-cdc-ax-np.kroger.com/'
@@ -31,8 +33,8 @@ function fn() {
         config.microsoft_sql_db_password = karate.properties['karate.msqlserver_password']
     }
 
-    config.desp_consumer = karate.callSingle('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@init').desp_consumer;
-    karate.callSingle('classpath:com/krogerqa/oneppc/common/desp-consumer.feature@sleep');
+    config.desp_consumer = karate.callSingle(config.desp_consumer_path + '@init').desp_consumer;
+    karate.callSingle(config.desp_consumer_path + '@sleep');
 
     // don't waste time waiting for a connection or if servers don't respond within 5 seconds
     karate.configure('connectTimeout', 5000);
