@@ -31,10 +31,24 @@ Feature: create test payloads
             var merged = karate.merge(sample_json, cleaned);
             delete merged.event;
             break;
+          case 'HT_UPSERT_PRICE_INFO':
+            var sample_json = read(dataPath + 'ht_upsert_price_info.json');
+            var merged_tmp = karate.merge(sample_json.jsonPayload, cleaned);
+            delete merged_tmp.event;
+            sample_json.jsonPayload = merged_tmp;
+            var merged = sample_json;
+            break;
           case 'DELETE_PRICE_INFO':
             var sample_json = read(dataPath + 'delete_price_info.json');
             var merged = karate.merge(sample_json, cleaned);
             delete merged.event;
+            break;
+          case 'HT_DELETE_PRICE_INFO':
+            var sample_json = read(dataPath + 'ht_delete_price_info.json');
+            var merged_tmp = karate.merge(sample_json.jsonPayload, cleaned);
+            delete merged_tmp.event;
+            sample_json.jsonPayload = merged_tmp;
+            var merged = sample_json;
             break;
           case 'INSERT_REGULAR':
             var sample_json = read(dataPath + 'insert_regular.json');
@@ -171,6 +185,7 @@ Feature: create test payloads
 
     # call the merge function to produce the new payloads from the sample payloads
     * karate.forEach(events, merge_payloads)
+    And karate.log(final_payloads)
 
   @basket_test_data_generator
   Scenario: Basket Test data generator

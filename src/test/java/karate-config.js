@@ -14,7 +14,8 @@ function fn() {
         data_folder_path: 'src/test/java/com/krogerqa/oneppc/data/',
         desp_consumer_path: 'classpath:com/krogerqa/oneppc/common/desp-consumer.feature',
         posh_feature_path: 'classpath:/com/krogerqa/oneppc/posh/features/',
-        epc_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/epc/features/'
+        epc_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/epc/features/',
+        ht_feature_path: 'classpath:com/krogerqa/oneppc/ht/features/'
     };
 
     if (env === 'stage') {
@@ -31,6 +32,11 @@ function fn() {
         config.microsoft_sql_db_url = 'jdbc:sqlserver://oneppc-sqlsrvr-stage.database.windows.net:1433;database=oneppc-sqldb;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;authentication=ActiveDirectoryPassword'
         config.microsoft_sql_db_user = karate.properties['karate.msqlserver_username']
         config.microsoft_sql_db_password = karate.properties['karate.msqlserver_password']
+        config.ht_producer_host = 'https://kps-harris-teeter.oneppc-stage.kpsazc.dgtl.kroger.com'
+        config.ht_producer_token_url = karate.properties['karate.ht_access_token_url']
+        config.ht_producer_client_id = karate.properties['karate.ht_client_id']
+        config.ht_producer_client_secret = karate.properties['karate.ht_client_secret']
+        config.ht_producer_scope = karate.properties['karate.ht_scope']
     }
 
     config.desp_consumer = karate.callSingle(config.desp_consumer_path + '@init').desp_consumer;
