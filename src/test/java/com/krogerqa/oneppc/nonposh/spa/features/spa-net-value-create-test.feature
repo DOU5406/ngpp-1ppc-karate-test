@@ -668,7 +668,7 @@ Feature: non posh consumer
     And match store_prices_row.unit_of_measure == unit_of_measure
     And match store_prices_row.unit_per_cd == "null"
     And match store_prices_row.unit_size_cd == "null"
-    And match store_prices_row.upc_type == "null"
+    And match store_prices_row.upc_type == "BASE"
     And match store_prices_row.weight_promo_price_required_flg == "null"
     And match store_prices_row.weight_regular_price_required_flg == "null"
     And match store_prices_row.women_infant_child_flg == "null"
