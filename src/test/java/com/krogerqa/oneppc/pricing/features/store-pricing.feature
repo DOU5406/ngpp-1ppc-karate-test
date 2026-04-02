@@ -913,8 +913,8 @@ Feature: Pricing Service (Azure) for store pricing validations
     And match pricingServiceResponse_trailer.store.location.facilityId == facility_id
     * def actual_effective_date = parser.parseDate(pricingServiceResponse_trailer.store.effectiveDate, "yyyy-MM-dd")
     And match actual_effective_date == effective_date
-    And match pricingServiceResponse_trailer.store.orderBy == orderBy
-    And match pricingServiceResponse_trailer.store.sellBy == sellBy
+    And match pricingServiceResponse_trailer.store.orderBy == orderByLowerCase
+    And match pricingServiceResponse_trailer.store.sellBy == sellByLowerCase
     And match pricingServiceResponse_trailer.store.womenInfantChildFlg == "N"
     And match pricingServiceResponse_trailer.store.feeLinksCd == "0000"
     And match pricingServiceResponse_trailer.store.healthSavingAccountFlag == "N"
@@ -1299,7 +1299,7 @@ Feature: Pricing Service (Azure) for store pricing validations
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call(test_data_generator_path, { events: [delete_item_attr, delete_price_info_payload] })
 
-  @regression1
+  @regression
   Scenario: Validate store pricing for an Weight/Weight item
     * table events
       | event               | upc             | store         | regularPrice  | referencePriceAmt | maxCpnQty     | loyaltyFlag   | labelCode     | untFtrAm      | untPrcSizeCd  | untOvdCd      | referenceNFor | twoTierEligibleFlag | itemIds           | division      | item_id         | sell_by       | order_by      |
@@ -1695,8 +1695,8 @@ Feature: Pricing Service (Azure) for store pricing validations
     And match pricingServiceResponse.store.location.facilityId == facility_id
     * def actual_effective_date = parser.parseDate(pricingServiceResponse.store.effectiveDate, "yyyy-MM-dd")
     And match actual_effective_date == effective_date
-    And match pricingServiceResponse.store.orderBy == upsert_item_attr.order_by
-    And match pricingServiceResponse.store.sellBy == upsert_item_attr.sell_by
+    And match pricingServiceResponse.store.orderBy == orderByLowerCase
+    And match pricingServiceResponse.store.sellBy == sellByLowerCase
     And match pricingServiceResponse.store.womenInfantChildFlg == upsert_price_info_payload.wicFl
     And match pricingServiceResponse.store.feeLinksCd == upsert_price_info_payload.depPluNo
     And match pricingServiceResponse.store.healthSavingAccountFlag == "N"

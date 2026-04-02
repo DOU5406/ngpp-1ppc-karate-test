@@ -128,16 +128,15 @@ Feature: Cassandra database utility
   @insert_item_attribute
   Scenario: insert record into one_ppc_item_attributes table from json
     # insert into one_ppc_item_attributes table from json
-    * def fc_sell_by = json.fc_sell_by != null ? "'" + json.fc_sell_by + "'" : null
-    * def fc_sell_by_override = json.fc_sell_by_override != null ? "'" + json.fc_sell_by_override + "'" : null
-    * def gtin_14 = json.gtin_14 != null ? "'" + json.gtin_14 + "'" : null
-    * def inactive_flag = json.inactive_flag != null ? "'" + json.inactive_flag + "'" : null
     * def order_by = json.order_by != null ? "'" + json.order_by + "'" : null
+    * def per_unit_code = json.per_unit_code != null ? "'" + json.per_unit_code + "'" : null
     * def sell_by = json.sell_by != null ? "'" + json.sell_by + "'" : null
+    * def unit_factor_amount = json.unit_factor_amount != null ? "'" + json.unit_factor_amount + "'" : null
     * def unit_of_measure = json.unit_of_measure != null ? "'" + json.unit_of_measure + "'" : null
+    * def unit_product_size_code = json.unit_product_size_code != null ? "'" + json.unit_product_size_code + "'" : null
 
-    * def values = "'" + json.item_id + "', '" + json.division + "', " + json.average_weight_per_unit + ", " + fc_sell_by + ", " + fc_sell_by_override + ", " + gtin_14 + ", " + inactive_flag + ", '" + json.modified_ts + "', " + order_by + ", " + sell_by + ", " + unit_of_measure
-    * def query = "insert into oneppc.one_ppc_item_attributes (item_id, division, average_weight_per_unit, fc_sell_by, fc_sell_by_override, gtin_14, inactive_flag, modified_ts, order_by, sell_by, unit_of_measure) values (" + values + ");"
+    * def values = "'" + json.item_id + "', '" + json.division + "', " + json.average_weight_per_unit + ", '" + json.modified_ts + "', " + order_by + ", " + per_unit_code + ", " + sell_by + ", " + unit_factor_amount + ", " + unit_of_measure + ", " + unit_product_size_code
+    * def query = "insert into oneppc.one_ppc_item_attributes (item_id, division, average_weight_per_unit, modified_ts, order_by, per_unit_code, sell_by, unit_factor_amount, unit_of_measure, unit_product_size_code) values (" + values + ");"
     * cassandra_utility.executeQuery(cassandra_session, query)
 
   @update_item_attribute
