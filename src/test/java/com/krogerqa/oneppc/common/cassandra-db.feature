@@ -192,4 +192,3 @@ Feature: Cassandra database utility
   Scenario: select record from one_ppc_item_attributes table
     * def item_attributes_list = cassandra_utility.query(cassandra_session, "SELECT order_by,sell_by FROM one_ppc_item_attributes WHERE item_id = '" + item_id + "';")
     * def item_attributes_row = get[0] item_attributes_list[0:]
-    And karate.log(item_attributes_row)
