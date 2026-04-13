@@ -41,8 +41,7 @@ Feature: epc non posh consumer
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call(test_data_generator_path, { events: [delete_price_info] })
 
-  @maintenance
-    #Bug found: mistmatch between on-prem and azure for this scenario
+  @regression
   Scenario: Validate streaming for "INSERT_REGULAR" after a Promo Upsert
     * table events
       | event               | upc             | division | store   | regularPrice  | regularNFor   | promoPrice    | promoNFor     | maxCpnQty     | cpnNo           | referencePriceAmt | loyaltyFlag   | labelCode     | untFtrAm      | untPrcSizeCd  | untOvdCd      | referenceNFor | promoEffectiveDate                | promoExpirationDate              | effDate                           | itemId          | timestamp                                          |
