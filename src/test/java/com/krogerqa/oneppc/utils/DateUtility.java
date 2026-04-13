@@ -20,7 +20,7 @@ public class DateUtility {
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}\\s\\d{2}:\\d{2}:\\d{2}.\\d{2}$")) {
                 return parseDate(date, "yyyy-MM-dd HH:mm:ss.SS", targetFormat);
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.\\d{3}Z$")) {
-                return parseDate(date, "yyyy-MM-dd'T'HH:mm:ss.nnn'Z'", targetFormat);
+                return  parseDateTime(date, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", targetFormat);
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{6}Z$")) {
                 return parseDate(date, "yyyy-MM-dd'T'HH:mm:ssssss'Z'", targetFormat);
             } else if (date.matches("^\\d{2}\\/\\d{2}\\/\\d{4}$")) {
@@ -31,6 +31,8 @@ public class DateUtility {
                 return parseDate(date, "yyyy-MM-dd'T'HH:mm:ss.nnnnnn'Z'", targetFormat);
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.\\d{3}\\+\\d{2}:\\d{2}$")) {
                 return parseDate(date, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", targetFormat);
+            } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}T00:00:00Z$")) {
+                return parseDate(date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd") + "T00:00:00.000Z";
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$")) {
                 return parseDate(date, "yyyy-MM-dd'T'HH:mm:ss'Z'", targetFormat);
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}.\\d{1}$")) {
