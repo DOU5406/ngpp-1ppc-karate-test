@@ -17,6 +17,8 @@ public class DateUtility {
         if (date != null || !date.isEmpty()) {
             if (date.matches("^\\d{4}-\\d{2}-\\d{2}\\s\\d{2}:\\d{2}:\\d{2}.\\d{3}$")) {
                 return parseDate(date, "yyyy-MM-dd HH:mm:ss.SSS", targetFormat);
+            }  else if (date.matches("^\\d{4}-\\d{2}-\\d{2}$")) {
+                return parseDate(date, "yyyy-MM-dd", targetFormat);
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}\\s\\d{2}:\\d{2}:\\d{2}.\\d{2}$")) {
                 return parseDate(date, "yyyy-MM-dd HH:mm:ss.SS", targetFormat);
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.\\d{3}Z$")) {
@@ -36,7 +38,7 @@ public class DateUtility {
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}.\\d{1}$")) {
                 return parseDate(date, "yyyy-MM-dd HH:mm:ss.S", targetFormat);
             } else {
-                return parseDate(date, "yyyy-MM-dd HH:mm:ss.SSS", targetFormat);
+                return parseDate(date, "yyyy-MM-dd", targetFormat);
             }
         }
         return null;

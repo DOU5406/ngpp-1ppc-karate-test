@@ -3,6 +3,30 @@ Feature: Desp consumer
   Background:
     * def DespConsumer = Java.type('com.krogerqa.oneppc.utils.DespConsumer')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
+    * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
+    * def special_date_parser =
+    """
+      function(date, target_format) {
+        if (date.contains("T00:00:00Z")) {
+          var date_without_time = date.replace("T00:00:00Z", "")
+          return parser.parseDate(date_without_time, "yyyy-MM-dd") + "T00:00:00.000Z"
+        } else {
+            return parser.parseDate(date, target_format)
+        }
+      }
+    """
+    * def parse_promo_effective_date =
+      """
+      function(promo_flag, epc_promo_flag, epc_promo_effective_ts, promo_effective_ts) {
+        if (!promo_flag) {
+          return '#notpresent'
+        } else if (epc_promo_flag) {
+          return special_date_parser(epc_promo_effective_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
+        } else {
+            return special_date_parser(promo_effective_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
+        }
+      }
+      """
 
   @init
   Scenario: Initiate Desp consumer
@@ -62,15 +86,17 @@ Feature: Desp consumer
 
     #Promo price fields
     And match message.promo == promo_flg ? '#notnull' : null
-    And match message.promo.promoPriceAmt == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_price_amt : store_prices_row.promo_price_amt
-    And match message.promo.promoNForCnt == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_nfor_cnt : store_prices_row.promo_nfor_cnt
-    And match message.promo.linkedOfferCd == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_linked_offer_cd : store_prices_row.linked_offer_cd
-    And match message.promo.promoEffectiveTs == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? parser.parseDate(store_prices_row.epc_promo_effective_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'") : parser.parseDate(store_prices_row.promo_effective_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
-    And match message.promo.promoExpirationTs == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ?  store_prices_row.epc_promo_expiration_ts == message.promo.promoExpirationTs ? store_prices_row.epc_promo_expiration_ts : parser.parseDateTime(store_prices_row.epc_promo_expiration_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'") : store_prices_row.promo_expiration_ts
-    And match message.promo.promoEqualizedPriceAmt == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_amt : '#null' : store_prices_row.promo_equalized_price_amt != "null" ? store_prices_row.promo_equalized_price_amt : '#null'
-    And match message.promo.promoEqualizedPriceDenomination == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_denomination != "null" ? store_prices_row.epc_promo_equalized_price_denomination : '#null' : store_prices_row.promo_equalized_price_denomination != "null" ? store_prices_row.promo_equalized_price_denomination : '#null'
-    And match message.promo.promoEqualizedPriceUnit == !promo_flg ? '#notpresent' : store_prices_row.epc_promo_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_unit != "null" ? store_prices_row.epc_promo_equalized_price_unit : '#null' : store_prices_row.promo_equalized_price_unit != "null" ? store_prices_row.promo_equalized_price_unit : '#null'
-    And match message.promo.promoQuantityLimitVlu == !promo_flg ? '#notpresent' : store_prices_row.promo_quantity_limit_vlu != "null" ? store_prices_row.promo_quantity_limit_vlu + "" : '#null'
+    * def epc_promo_flg = store_prices_row.epc_promo_price_amt != "null"
+    And match message.promo.promoPriceAmt == !promo_flg ? '#notpresent' : epc_promo_flg ? store_prices_row.epc_promo_price_amt : store_prices_row.promo_price_amt
+    And match message.promo.promoNForCnt == !promo_flg ? '#notpresent' : epc_promo_flg ? store_prices_row.epc_promo_nfor_cnt : store_prices_row.promo_nfor_cnt
+    And match message.promo.linkedOfferCd == !promo_flg ? '#notpresent' : epc_promo_flg ? store_prices_row.epc_linked_offer_cd : store_prices_row.linked_offer_cd
+    And match message.promo.promoEffectiveTs == parse_promo_effective_date(promo_flg, epc_promo_flg, store_prices_row.epc_promo_effective_ts, store_prices_row.promo_effective_ts)
+    #!promo_flg ? '#notpresent' : epc_promo_flg ? special_date_parser(store_prices_row.epc_promo_effective_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'") : special_date_parser(store_prices_row.promo_effective_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
+    And match message.promo.promoExpirationTs == !promo_flg ? '#notpresent' : epc_promo_flg ?  store_prices_row.epc_promo_expiration_ts == message.promo.promoExpirationTs ? store_prices_row.epc_promo_expiration_ts : parser.parseDateTime(store_prices_row.epc_promo_expiration_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'") : store_prices_row.promo_expiration_ts
+    And match message.promo.promoEqualizedPriceAmt == !promo_flg ? '#notpresent' : epc_promo_flg ? store_prices_row.epc_promo_equalized_price_amt != "null" ? store_prices_row.epc_promo_equalized_price_amt : '#null' : store_prices_row.promo_equalized_price_amt != "null" ? store_prices_row.promo_equalized_price_amt : '#null'
+    And match message.promo.promoEqualizedPriceDenomination == !promo_flg ? '#notpresent' : epc_promo_flg ? store_prices_row.epc_promo_equalized_price_denomination != "null" ? store_prices_row.epc_promo_equalized_price_denomination : '#null' : store_prices_row.promo_equalized_price_denomination != "null" ? store_prices_row.promo_equalized_price_denomination : '#null'
+    And match message.promo.promoEqualizedPriceUnit == !promo_flg ? '#notpresent' : epc_promo_flg ? store_prices_row.epc_promo_equalized_price_unit != "null" ? store_prices_row.epc_promo_equalized_price_unit : '#null' : store_prices_row.promo_equalized_price_unit != "null" ? store_prices_row.promo_equalized_price_unit : '#null'
+    And match message.promo.promoQuantityLimitVlu == !promo_flg ? '#notpresent' : epc_promo_flg ? store_prices_row.promo_quantity_limit_vlu + "" : '#null'
     And match message.promo.couponTypeCd == !promo_flg ? '#notpresent' : store_prices_row.coupon_type_cd
 
 
