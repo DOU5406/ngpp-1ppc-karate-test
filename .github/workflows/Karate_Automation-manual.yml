@@ -52,7 +52,6 @@ env:
   BASKET_CLIENT_ID_REF: ${{ secrets.BASKET_CLIENT_ID }}
   BASKET_CLIENT_SECRET_REF: ${{ secrets.BASKET_CLIENT_SECRET }}
   BASKET_SCOPE_REF: ${{ secrets.BASKET_SCOPE }}
-  HT_TOKEN_URL_STAGE_REF: ${{ secrets.HT_TOKEN_URL_STAGE }}
   HT_CLIENT_ID_STAGE_REF: ${{ secrets.HT_CLIENT_ID_STAGE }}
   HT_CLIENT_SECRET_STAGE_REF: ${{ secrets.HT_CLIENT_SECRET_STAGE }}
   HT_SCOPE_STAGE_REF: ${{ secrets.HT_SCOPE_STAGE }}
@@ -130,6 +129,7 @@ jobs:
       - name: Run Karate API Test
         env:
           DESP_SCHEMA_REGISTRY_PWD_REF: ${{ secrets.DESP_SCHEMA_REGISTRY_PWD }}
+          HT_TOKEN_URL_STAGE_REF: ${{ secrets.HT_TOKEN_URL_STAGE }}
         run: >-
           mvn clean test --settings settings.xml 
           -Dtest=${{ env.TEST_RUNNER_NAME }} 
@@ -143,7 +143,7 @@ jobs:
           -Dkarate.basket_clientId=${{ env.BASKET_CLIENT_ID_REF }}
           -Dkarate.basket_clientSecret=${{ env.BASKET_CLIENT_SECRET_REF }}
           -Dkarate.basket_scope=${{ env.BASKET_SCOPE_REF }}
-          -Dkarate.ht_access_token_url=${{ env.HT_TOKEN_URL_STAGE_REF }}
+          -Dkarate.ht_access_token_url="$HT_TOKEN_URL_STAGE_REF"
           -Dkarate.ht_client_id=${{ env.HT_CLIENT_ID_STAGE_REF }}
           -Dkarate.ht_client_secret=${{ env.HT_CLIENT_SECRET_STAGE_REF }}
           -Dkarate.ht_scope=${{ env.HT_SCOPE_STAGE_REF }}
