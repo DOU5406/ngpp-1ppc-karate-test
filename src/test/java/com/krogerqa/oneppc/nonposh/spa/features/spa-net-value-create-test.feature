@@ -742,8 +742,8 @@ Feature: non posh consumer
     And match store_prices_row.epc_promo_secondary_description == "null"
     And match store_prices_row.epc_regular_default_description == "null"
     And match store_prices_row.epc_regular_effective_ts == actual_spa_effective_date
-    And match store_prices_row.epc_regular_equalized_price_amt == "null"
-    And match store_prices_row.epc_regular_equalized_price_denomination == "null"
+    And match store_prices_row.epc_regular_equalized_price_amt == 1.14
+    And match store_prices_row.epc_regular_equalized_price_denomination == "DOLLAR"
     And match store_prices_row.epc_regular_equalized_price_unit == "null"
     And match store_prices_row.epc_regular_expiration_ts == defaultExpTs
     And match store_prices_row.epc_regular_nfor_cnt == regularNfor

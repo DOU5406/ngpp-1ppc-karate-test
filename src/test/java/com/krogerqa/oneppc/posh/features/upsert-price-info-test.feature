@@ -391,7 +391,7 @@ Feature: posh consumer
     And match store_prices_row.cents_off_amt == 0.00
     And match store_prices_row.coupon_type_cd == ""
     And match store_prices_row.default_promo_desc == "null"
-    And match store_prices_row.display_template_txt == "BOGO"
+    And match store_prices_row.display_template_txt == "BOGO-1"
     And match store_prices_row.e_vic_flag == "null"
     And match store_prices_row.electronic_article_surveillance_cd == "null"
     And match store_prices_row.epc_calculated_promo_unit_price_amt == "null"

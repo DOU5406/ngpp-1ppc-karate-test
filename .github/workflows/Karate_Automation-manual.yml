@@ -52,7 +52,6 @@ env:
   BASKET_CLIENT_SECRET_REF: ${{ secrets.BASKET_CLIENT_SECRET }}
   BASKET_SCOPE_REF: ${{ secrets.BASKET_SCOPE }}
 
-
 jobs:
   build_and_publish:
     name: Karate Test Env:${{ github.event.inputs.env }} Group:${{ github.event.inputs.groups }}
