@@ -4,7 +4,8 @@ Feature: Smoke test cases for HT
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
     * def posh_event = "STORE_PRICE_UPDATE_EVENT"
 
-  @smoke @regression
+  @regression @smoke
+
   Scenario: Validate ht UPSERT_PRICE_INFO for regular retail price
     * table events
       | event                  | UPC             | DIVISION | STORE   | REGULAR_PRICE | REGULAR_N_FOR | EXPIRATION_DATE                  |
@@ -19,7 +20,7 @@ Feature: Smoke test cases for HT
     * def upc = upsert_price_info.jsonPayload.UPC
     * def division = upsert_price_info.jsonPayload.DIVISION
     * def store = upsert_price_info.jsonPayload.STORE
-    * def effective_date = parser.getDate("yyyy-MM-dd", 0)
+    * def effective_date = parser.getDate("yyyy-MM-dd")
     * def regular_price = upsert_price_info.jsonPayload.REGULAR_PRICE
     * def regular_nfor = upsert_price_info.jsonPayload.REGULAR_N_FOR
 
@@ -80,7 +81,7 @@ Feature: Smoke test cases for HT
     #Cleaning out the existing data with delete_price_info in desp
     * karate.call(test_data_generator_path, { events: [delete_price_info] })
 
-  @smoke @regression1
+  @regression @smoke
   Scenario: Validate ht UPSERT_PRICE_INFO for promo retail price
     * table events
       | event                  | UPC             | DIVISION | STORE   | REGULAR_PRICE | REGULAR_N_FOR | EXPIRATION_DATE                  | LABEL_CODE    | UNT_FTR_AM    | LOYALTY_FLAG  | PROMO_PRICE   | PROMO_N_FOR   | CPN_NO        |
@@ -95,7 +96,7 @@ Feature: Smoke test cases for HT
     * def upc = upsert_price_info.jsonPayload.UPC
     * def division = upsert_price_info.jsonPayload.DIVISION
     * def store = upsert_price_info.jsonPayload.STORE
-    * def effective_date = parser.getDate("yyyy-MM-dd", 0)
+    * def effective_date = parser.getDate("yyyy-MM-dd")
     * def regular_price = upsert_price_info.jsonPayload.REGULAR_PRICE
     * def regular_nfor = upsert_price_info.jsonPayload.REGULAR_N_FOR
     * def cpn_no = upsert_price_info.jsonPayload.CPN_NO
