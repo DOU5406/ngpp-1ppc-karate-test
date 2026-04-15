@@ -52,7 +52,7 @@ env:
   BASKET_CLIENT_ID_REF: ${{ secrets.BASKET_CLIENT_ID }}
   BASKET_CLIENT_SECRET_REF: ${{ secrets.BASKET_CLIENT_SECRET }}
   BASKET_SCOPE_REF: ${{ secrets.BASKET_SCOPE }}
-  HT_TOKEN_URL_STAGE_REF: ${{ secrets. HT_TOKEN_URL_STAGE }}
+  HT_TOKEN_URL_STAGE_REF: ${{ secrets.HT_TOKEN_URL_STAGE }}
   HT_CLIENT_ID_STAGE_REF: ${{ secrets.HT_CLIENT_ID_STAGE }}
   HT_CLIENT_SECRET_STAGE_REF: ${{ secrets.HT_CLIENT_SECRET_STAGE }}
   HT_SCOPE_STAGE_REF: ${{ secrets.HT_SCOPE_STAGE }}
@@ -145,7 +145,7 @@ jobs:
           -Dkarate.basket_scope=${{ env.BASKET_SCOPE_REF }}
           -Dkarate.ht_access_token_url=${{ env.HT_TOKEN_URL_STAGE_REF }}
           -Dkarate.ht_client_id=${{ env.HT_CLIENT_ID_STAGE_REF }}
-          -Dkarate.ht_client_secret=${{ env.HT_CLIENT_SECRET_STAGE }}
+          -Dkarate.ht_client_secret=${{ env.HT_CLIENT_SECRET_STAGE_REF }}
           -Dkarate.ht_scope=${{ env.HT_SCOPE_STAGE_REF }}
           -Dreportportal=true
           "-Drp.attributes=RunDate:${{ steps.date.outputs.formattedTime }};Suite:${{ github.event.inputs.groups }};Git:manual;Environment:${{ github.event.inputs.env }};App:${{ github.event.inputs.application }}"

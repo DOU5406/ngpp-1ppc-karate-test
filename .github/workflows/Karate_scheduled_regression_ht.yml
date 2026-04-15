@@ -18,9 +18,9 @@ env:
   AZURE_DESP_CLIENT_ID_REF: ${{ secrets.AZ_DESP_CLIENT_ID_STAGE }}
   AZURE_DESP_CLIENT_SECRET_REF: ${{ secrets.AZ_DESP_CLIENT_SECRET_STAGE }}
   AZURE_DESP_TENANT_ID_REF: ${{ secrets.AZ_TENANT_ID_STAGE }}
-  HT_TOKEN_URL_STAGE_REF: ${{ secrets. HT_TOKEN_URL_STAGE }}
+  HT_TOKEN_URL_STAGE_REF: ${{ secrets.HT_TOKEN_URL_STAGE }}
   HT_CLIENT_ID_STAGE_REF: ${{ secrets.HT_CLIENT_ID_STAGE }}
-  HT_CLIENT_SECRET_STAGE_REF: ${{ secrets.HT_CLIENT_SECRET_STAGE_REF }}
+  HT_CLIENT_SECRET_STAGE_REF: ${{ secrets.HT_CLIENT_SECRET_STAGE }}
   HT_SCOPE_STAGE_REF: ${{ secrets.HT_SCOPE_STAGE }}
 
 jobs:
@@ -71,7 +71,7 @@ jobs:
           DESP_SCHEMA_REGISTRY_PWD_REF: ${{ secrets.DESP_SCHEMA_REGISTRY_PWD }}
         run: >-
           mvn clean test --settings settings.xml 
-          -Dtest=RegionalTestRunner
+          -Dtest=HtTestRunner
           -Dkarate.env=stage
           -Dkarate.cassandra_username=${{ env.CASSANDRA_USERNAME_STAGE }} 
           -Dkarate.cassandra_password=${{ env.CASSANDRA_PASSWORD_STAGE }} 
@@ -81,7 +81,7 @@ jobs:
           -Dkarate.ht_client_id=${{ env.HT_CLIENT_ID_STAGE_REF }}
           -Dkarate.ht_client_secret=${{ env.HT_CLIENT_SECRET_STAGE_REF }}
           -Dkarate.ht_scope=${{ env.HT_SCOPE_STAGE_REF }}
-          -DschemaRegistryPwd="HT_SCOPE_STAGE_REF"
+          -DschemaRegistryPwd="$DESP_SCHEMA_REGISTRY_PWD_REF"
           -Dreportportal=true
           "-Drp.attributes=RunDate:${{ steps.date.outputs.formattedTime }};Suite:regression;Git:schedule;Environment:stage;App:ht"
           -f pom.xml
