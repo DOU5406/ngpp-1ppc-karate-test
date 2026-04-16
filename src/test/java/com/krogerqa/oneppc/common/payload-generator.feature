@@ -177,6 +177,21 @@ Feature: create test payloads
             var merged = karate.merge(sample_json, cleaned);
             delete merged.event;
             break;
+          case 'SPA_API_CONSUMER_CREATE':
+            var sample_json = read(dataPath + 'spa_consumer_create.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
+          case 'SPA_API_CONSUMER_UPDATE':
+            var sample_json = read(dataPath + 'spa_consumer_update.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
+          case 'SPA_API_CONSUMER_RESTORE':
+            var sample_json = read(dataPath + 'spa_consumer_restore.json');
+            var merged = karate.merge(sample_json, cleaned);
+            delete merged.event;
+            break;
           default: karate.log('Event is unknown');
         }
         final_payloads.push(merged);

@@ -31,7 +31,7 @@ public class CassandraUtility extends Cassandra {
 
                 jsonString = CassandraResultSetConverter.convertCassandraResultSetToJson(resultSet);
 
-            } while (retry++ < waitTime && !StringUtils.isBlank(jsonString));
+            } while (retry++ < waitTime && StringUtils.isBlank(jsonString));
         } catch (JSONException e) {
             log.error("Failed reading cassandra db with query {} or converting result set into json. {}", e.getMessage());
         }

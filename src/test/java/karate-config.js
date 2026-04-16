@@ -15,7 +15,8 @@ function fn() {
         desp_consumer_path: 'classpath:com/krogerqa/oneppc/common/desp-consumer.feature',
         posh_feature_path: 'classpath:/com/krogerqa/oneppc/posh/features/',
         epc_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/epc/features/',
-        ht_feature_path: 'classpath:com/krogerqa/oneppc/ht/features/'
+        ht_feature_path: 'classpath:com/krogerqa/oneppc/ht/features/',
+        spa_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/spa/features/'
     };
 
     if (env === 'stage') {
@@ -37,6 +38,11 @@ function fn() {
         config.ht_producer_client_id = karate.properties['karate.ht_client_id']
         config.ht_producer_client_secret = karate.properties['karate.ht_client_secret']
         config.ht_producer_scope = karate.properties['karate.ht_scope']
+
+        config.spa_consumer_token_url = karate.properties['karate.spa_consumer_access_token_url']
+        config.spa_consumer_client_id = karate.properties['karate.spa_consumer_client_id']
+        config.spa_consumer_client_secret = karate.properties['karate.spa_consumer_client_secret']
+        config.spa_consumer_scope = karate.properties['karate.spa_consumer_scope']
     }
 
     config.desp_consumer = karate.callSingle(config.desp_consumer_path + '@init').desp_consumer;
