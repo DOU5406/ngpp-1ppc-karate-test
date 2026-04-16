@@ -33,10 +33,10 @@ function fn() {
         config.microsoft_sql_db_user = karate.properties['karate.msqlserver_username']
         config.microsoft_sql_db_password = karate.properties['karate.msqlserver_password']
         config.ht_producer_host = 'https://kps-harris-teeter.oneppc-stage.kpsazc.dgtl.kroger.com'
-        config.ht_producer_token_url = karate.properties['karate.ht_token_url_stage']
-        config.ht_producer_client_id = karate.properties['karate.ht_client_id_stage']
-        config.ht_producer_client_secret = karate.properties['karate.ht_client_secret_stage']
-        config.ht_producer_scope = karate.properties['karate.ht_scope_stage']
+        config.ht_producer_token_url = karate.properties['karate.ht_token_url']
+        config.ht_producer_client_id = karate.properties['karate.ht_client_id']
+        config.ht_producer_client_secret = karate.properties['karate.ht_client_secret']
+        config.ht_producer_scope = karate.properties['karate.ht_scope']
     }
 
     config.desp_consumer = karate.callSingle(config.desp_consumer_path + '@init').desp_consumer;

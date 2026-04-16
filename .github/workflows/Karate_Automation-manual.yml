@@ -143,10 +143,10 @@ jobs:
           -Dkarate.basket_clientId=${{ env.BASKET_CLIENT_ID_REF }}
           -Dkarate.basket_clientSecret=${{ env.BASKET_CLIENT_SECRET_REF }}
           -Dkarate.basket_scope=${{ env.BASKET_SCOPE_REF }}
-          -Dkarate.ht_token_url_stage=${{ env.HT_TOKEN_URL_STAGE_REF }}
+          -Dkarate.ht_token_url=${{ env.HT_TOKEN_URL_STAGE_REF }}
           -Dkarate.ht_client_id=${{ env.HT_CLIENT_ID_STAGE_REF }}
           -Dkarate.ht_client_secret=${{ env.HT_CLIENT_SECRET_STAGE_REF }}
-          -Dkarate.ht_scope=${{ env.HT_SCOPE_STAGE_REF }}
+          -Dkarate.ht_scope=${{ env.HT_SCOPE_STAGE_REF }
           -Dreportportal=true
           "-Drp.attributes=RunDate:${{ steps.date.outputs.formattedTime }};Suite:${{ github.event.inputs.groups }};Git:manual;Environment:${{ github.event.inputs.env }};App:${{ github.event.inputs.application }}"
           -f pom.xml
