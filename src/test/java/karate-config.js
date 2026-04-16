@@ -14,7 +14,8 @@ function fn() {
         data_folder_path: 'src/test/java/com/krogerqa/oneppc/data/',
         desp_consumer_path: 'classpath:com/krogerqa/oneppc/common/desp-consumer.feature',
         posh_feature_path: 'classpath:/com/krogerqa/oneppc/posh/features/',
-        epc_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/epc/features/'
+        epc_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/epc/features/',
+        spa_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/spa/features/'
     };
 
     if (env === 'stage') {
@@ -31,6 +32,11 @@ function fn() {
         config.microsoft_sql_db_url = 'jdbc:sqlserver://oneppc-sqlsrvr-stage.database.windows.net:1433;database=oneppc-sqldb;encrypt=true;trustServerCertificate=false;hostNameInCertificate=*.database.windows.net;loginTimeout=30;authentication=ActiveDirectoryPassword'
         config.microsoft_sql_db_user = karate.properties['karate.msqlserver_username']
         config.microsoft_sql_db_password = karate.properties['karate.msqlserver_password']
+
+        config.spa_consumer_token_url = karate.properties['karate.spa_consumer_access_token_url']
+        config.spa_consumer_client_id = karate.properties['karate.spa_consumer_client_id']
+        config.spa_consumer_client_secret = karate.properties['karate.spa_consumer_client_secret']
+        config.spa_consumer_scope = karate.properties['karate.spa_consumer_scope']
     }
 
     config.desp_consumer = karate.callSingle(config.desp_consumer_path + '@init').desp_consumer;

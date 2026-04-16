@@ -37,7 +37,7 @@ Feature: Desp consumer
     And match message.store == store
     And match message.facilityId == store_prices_row.facility_id
     And match message.effectiveDate == parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd") + "T00:00:00.000Z"
-    And match message.displayTemplateTxt == store_prices_row.epc_display_template_txt != "null" ? store_prices_row.epc_display_template_txt : store_prices_row.display_template_txt
+    And match message.displayTemplateTxt == (store_prices_row.epc_display_template_txt != "null" ? store_prices_row.epc_display_template_txt : (store_prices_row.display_template_txt != "null" ? store_prices_row.display_template_txt : null))
     And match message.labelCd == store_prices_row.label_cd != "null" ? store_prices_row.label_cd : '#null'
     And match message.womenInfantChildFlg == store_prices_row.women_infant_child_flg != "null" ? store_prices_row.women_infant_child_flg : '#null'
     And match message.unitFactorAmt == store_prices_row.unit_factor_amt != "null" ? store_prices_row.unit_factor_amt : '#null'
