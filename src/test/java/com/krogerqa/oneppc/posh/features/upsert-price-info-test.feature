@@ -155,7 +155,7 @@ Feature: posh consumer
 
     Examples:
       | api-event-call                     | type-of-event                   | upc             |
-      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "9988774593001" |
+      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "9988774593007" |
       | upsert-ace-immediate-event.feature | STORE_PRICE_ACE_IMMEDIATE_EVENT | "9988774593004" |
       | upsert-full-load-event.feature     | STORE_PRICE_FULL_LOAD_EVENT     | "9988774593005" |
 
