@@ -330,7 +330,7 @@ Feature: posh consumer
   Scenario: upsert_price_info event flow for item linked to BOGO promo and loyalty flag B
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set upsert_price_info_payload.upc = "0007570615100"
+    * set upsert_price_info_payload.upc = "0007570615107"
     * set upsert_price_info_payload.effDate = "08/07/2024"
     * set upsert_price_info_payload.loyaltyFlag = 'B'
     * set upsert_price_info_payload.labelCode = 'CLBO'
