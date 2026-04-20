@@ -322,7 +322,7 @@ Feature: posh consumer
 
     Examples:
       | api-event-call                     | type-of-event                   | upc             | cpn             |
-      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "0002572545882" | "0010000000001" |
+      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "0002572545887" | "0010000000001" |
       | upsert-ace-immediate-event.feature | STORE_PRICE_ACE_IMMEDIATE_EVENT | "0002572545883" | "0010000000006" |
       | upsert-full-load-event.feature     | STORE_PRICE_FULL_LOAD_EVENT     | "0002572545884" | "0010000000007" |
 
