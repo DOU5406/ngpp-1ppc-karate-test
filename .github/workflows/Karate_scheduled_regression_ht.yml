@@ -1,0 +1,123 @@
+name: 1PPC - HT Producer Regression Test
+
+on:
+  schedule:
+    - cron: '0 6 * * 6'
+
+defaults:
+  run:
+    working-directory: .
+
+env:
+  ARTIFACTORY_EDGE_USERNAME_REF: ${{ secrets.ARTIFACTORY_EDGE_USERNAME }}
+  ARTIFACTORY_EDGE_TOKEN_REF: ${{ secrets.ARTIFACTORY_EDGE_TOKEN }}
+  CASSANDRA_USERNAME_STAGE: ${{ secrets.CASSANDRA_USERNAME_STAGE}}
+  CASSANDRA_PASSWORD_STAGE: ${{ secrets.CASSANDRA_PASSWORD_STAGE}}
+  MSSQLSERVER_USERNAME_STAGE: ${{ secrets.MSSQLSERVER_USERNAME_STAGE}}
+  MSSQLSERVER_PASSWORD_STAGE: ${{ secrets.MSSQLSERVER_PASSWORD_STAGE}}
+  AZURE_DESP_CLIENT_ID_REF: ${{ secrets.AZ_DESP_CLIENT_ID_STAGE }}
+  AZURE_DESP_CLIENT_SECRET_REF: ${{ secrets.AZ_DESP_CLIENT_SECRET_STAGE }}
+  AZURE_DESP_TENANT_ID_REF: ${{ secrets.AZ_TENANT_ID_STAGE }}
+  HT_TOKEN_URL_STAGE_REF: ${{ secrets.HT_TOKEN_URL_STAGE }}
+  HT_CLIENT_ID_STAGE_REF: ${{ secrets.HT_CLIENT_ID_STAGE }}
+  HT_CLIENT_SECRET_STAGE_REF: ${{ secrets.HT_CLIENT_SECRET_STAGE }}
+  HT_SCOPE_STAGE_REF: ${{ secrets.HT_SCOPE_STAGE }}
+
+jobs:
+  build_and_publish:
+    name: Karate Test Env:STAGE Group:REGRESSION
+    runs-on: [ gen3-central ]
+    container:
+      image: docker-remote.artifactory-edge.kroger.com/maven:3.9.9-eclipse-temurin-21
+      credentials:
+        username: ${{ env.ARTIFACTORY_EDGE_USERNAME_REF }}
+        password: ${{ env.ARTIFACTORY_EDGE_TOKEN_REF }}
+    steps:
+      - name: checkout code
+        uses: actions/checkout@v4
+
+      - name: Set safe directory for Git
+        run: git config --global --add safe.directory /__w/ngpp-1ppc-karate-test/ngpp-1ppc-karate-test
+
+      # Create or append to the properties file dynamically using GitHub Secrets and environment variables
+      - name: Generate Properties File
+        env:
+          AZURE_DESP_CLIENT_ID: ${{ env.AZURE_DESP_CLIENT_ID_REF }}
+          AZURE_DESP_CLIENT_SECRET: ${{ env.AZURE_DESP_CLIENT_SECRET_REF }}
+          AZURE_DESP_TENANT_ID: ${{ env.AZURE_DESP_TENANT_ID_REF }}
+        run: |
+          mkdir -p src/test/resources
+          echo "AZURE_CLIENT_ID=$AZURE_DESP_CLIENT_ID" >> src/test/resources/azure.properties
+          echo "AZURE_CLIENT_SECRET=$AZURE_DESP_CLIENT_SECRET" >> src/test/resources/azure.properties
+          echo "AZURE_TENANT_ID=$AZURE_DESP_TENANT_ID" >> src/test/resources/azure.properties
+
+      - name: Cache local Maven repository
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+
+      - name: Get current date time
+        uses: josStorer/get-current-time@v2
+        id: date
+        with:
+          format: "YYYY-MM-DD HH-MM-SS"
+          utcOffset: "-04:00"
+
+      - name: Run Karate API Test
+        env:
+          DESP_SCHEMA_REGISTRY_PWD_REF: ${{ secrets.DESP_SCHEMA_REGISTRY_PWD }}
+        run: >-
+          mvn clean test --settings settings.xml 
+          -Dtest=HtTestRunner
+          -Dkarate.env=stage
+          -Dkarate.cassandra_username=${{ env.CASSANDRA_USERNAME_STAGE }} 
+          -Dkarate.cassandra_password=${{ env.CASSANDRA_PASSWORD_STAGE }} 
+          -Dkarate.msqlserver_username=${{ env.MSSQLSERVER_USERNAME_STAGE }} 
+          -Dkarate.msqlserver_password=${{ env.MSSQLSERVER_PASSWORD_STAGE }}
+          -Dkarate.ht_token_url=${{ env.HT_TOKEN_URL_STAGE_REF }}
+          -Dkarate.ht_client_id=${{ env.HT_CLIENT_ID_STAGE_REF }}
+          -Dkarate.ht_client_secret=${{ env.HT_CLIENT_SECRET_STAGE_REF }}
+          -Dkarate.ht_scope=${{ env.HT_SCOPE_STAGE_REF }
+          -DschemaRegistryPwd="$DESP_SCHEMA_REGISTRY_PWD_REF"
+          -Dreportportal=true
+          "-Drp.attributes=RunDate:${{ steps.date.outputs.formattedTime }};Suite:regression;Git:schedule;Environment:stage;App:ht"
+          -f pom.xml
+
+      - name: Publish Test Report
+        uses: mikepenz/action-junit-report@v3
+        if: success() || failure()
+        with:
+          check_name: Karate Junit Test Report
+          report_paths: "./target/karate-reports/*.xml"
+
+      - name: Karate Test Result Report
+        uses: dorny/test-reporter@v1
+        if: success() || failure()
+        with:
+          name: Karate Test Result
+          path: "./target/karate-reports/*.xml"
+          reporter: java-junit
+
+      - name: Upload results to QMetry
+        if: success() || failure()
+        run: >-
+          mvn exec:java --settings settings.xml 
+          -DsuiteName=Karate_oneppc_az_ht_regression
+          -Denviroment=stage          
+
+      - name: Upload Karate Cucumber Reports
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Karate Cucumber Reports
+          path: ./target/cucumber-html-reports
+
+      - name: Upload karate reports
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Karate karate Reports
+          path: ./target/karate-reports

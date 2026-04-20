@@ -2,7 +2,7 @@ Feature: basket service
   Background:
     * def scenarios_array = read('classpath:com/krogerqa/oneppc/data/basket_service_testcases.json')
 
-  @smoke @regression
+  @smoke @regression @maintenance
   Scenario Outline: <scenario>
     * def payload = scenarios_array[<id>].basketInput
     * def expected_response = scenarios_array[<id>].basketOutput
@@ -38,7 +38,7 @@ Feature: basket service
       #| 11 | 200        | Validate Basket Service return correct response for a SPA_EPC_NETVALUE_CREATE |
       #| 12 | 200        | Validate Basket Service return correct response for a SPA_EPC_NETVALUE_MODIFY |
 
-  @regression
+  @regression @maintenance
   Scenario Outline: <scenario>
     * def payload = scenarios_array[<id>].basketInput
     * def expected_response = scenarios_array[<id>].basketOutput

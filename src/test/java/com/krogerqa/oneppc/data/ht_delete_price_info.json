@@ -1,0 +1,13 @@
+{
+  "environment": "Stage",
+  "publisher": "1ppc-harris-teeter-app",
+  "timestamp": "2022-04-20T09:18:45.000+0000",
+  "userId": "ETL",
+  "guid": "26b73135-3863-4502-bbd2-09d5429f95b9",
+  "type": "DELETE_PRICE_INFO",
+  "jsonPayload": {
+    "UPC": "0019115270066",
+    "DIVISION": "701",
+    "STORE": "00457"
+  }
+}
