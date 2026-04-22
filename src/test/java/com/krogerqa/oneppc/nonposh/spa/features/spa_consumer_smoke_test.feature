@@ -8,10 +8,10 @@ Background:
 Scenario: Validate SPA Consumer create-update-restore flow
 
   * table events
-    | event                      | action   | couponCode | promoCode | couponRequiredQuantity | deptCode | deptName   | divisionNumber | storeNumber | inStoreChangeFlag | isBaseUpc | itemDescription     | operatorId | orderBy | priceMvp | priceRegular | quantity | sellBy | priceRequired | quantityAllowed | quantityRequired | wic | weightPriceRequired | restrictedSale | trailerUpcs | upcs            | baseUpc         |
-    | 'SPA_API_CONSUMER_CREATE'  | 'add'    | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '9.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920096' | '9999999920096' |
-    | 'SPA_API_CONSUMER_UPDATE'  | 'update' | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '8.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920096' | '9999999920096' |
-    | 'SPA_API_CONSUMER_RESTORE' | 'restore'| ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '9.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920096' | '9999999920096' |
+      | event                      | action    | couponCode | promoCode | couponRequiredQuantity | deptCode | deptName   | divisionNumber | storeNumber | inStoreChangeFlag | isBaseUpc | itemDescription     | operatorId | orderBy | priceMvp | priceRegular | quantity | sellBy | priceRequired | quantityAllowed | quantityRequired | wic | weightPriceRequired | restrictedSale | trailerUpcs | upcs            | baseUpc         |
+      | 'SPA_API_CONSUMER_CREATE'  | 'add'     | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '9.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920096' | '9999999920096' |
+      | 'SPA_API_CONSUMER_UPDATE'  | 'update'  | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '8.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920096' | '9999999920096' |
+      | 'SPA_API_CONSUMER_RESTORE' | 'restore' | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '9.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920096' | '9999999920096' |
 
   * def payloads_array = karate.call(payload_generator_path + '@test_data_generator', { data: { events: events } }).final_payloads
   * def createPayload = payloads_array[0]
@@ -32,7 +32,7 @@ Scenario: Validate SPA Consumer create-update-restore flow
   * karate.call(cassandra_path + '@delete_store_prices', { "facility_id": facility_id, "item_id": upc })
 
   # Call SPA Consumer Create API
-  * def result = karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa_consumer_call.feature', createPayload)
+  * def result = karate.call(spa_feature_path + 'spa_consumer_call.feature', createPayload)
   Then match result.statusCode == 200
   And match result.responseData.responseStatus == 'OK'
   And match result.responseData.responseMessage == 'Successfully processed the SPA data for base UPC: ' + createPayload.baseUpc + ' with price: ' + createPayload.priceRegular + ' and quantity: ' + createPayload.quantity
@@ -72,7 +72,7 @@ Scenario: Validate SPA Consumer create-update-restore flow
   * def facility_id = karate.call(cassandra_path + '@select_dlt_facility_id_xref', { "division": division, "store": store }).facility_id
 
   # Call SPA Consumer Update API
-  * def result = karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa_consumer_call.feature', updatePayload)
+  * def result = karate.call(spa_feature_path + 'spa_consumer_call.feature', updatePayload)
   Then match result.statusCode == 200
   And match result.responseData.responseStatus == 'OK'
   And match result.responseData.responseMessage == 'Successfully processed the SPA data for base UPC: ' + updatePayload.baseUpc + ' with price: ' + updatePayload.priceRegular + ' and quantity: ' + updatePayload.quantity
@@ -111,7 +111,7 @@ Scenario: Validate SPA Consumer create-update-restore flow
   * def facility_id = karate.call(cassandra_path + '@select_dlt_facility_id_xref', { "division": division, "store": store }).facility_id
 
   # Call SPA Consumer Restore API
-  * def result = karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa_consumer_call.feature', { requestBody: restorePayload, expectedStatus: 200 })
+  * def result = karate.call(spa_feature_path + 'spa_consumer_call.feature', { requestBody: restorePayload, expectedStatus: 200 })
   Then match result.statusCode == 200
   And match result.responseData.responseStatus == 'OK'
   And match result.responseData.responseMessage == 'Successfully processed the SPA data for base UPC: ' + restorePayload.baseUpc + ' with price: ' + restorePayload.priceRegular + ' and quantity: ' + restorePayload.quantity
@@ -146,22 +146,36 @@ Scenario: Validate SPA Consumer create-update-restore flow
 Scenario: Validate SPA Consumer negative restore flow with insert regular
 
   * table events
-    | event                      | action    | couponCode | promoCode | couponRequiredQuantity | deptCode | deptName   | divisionNumber | storeNumber | inStoreChangeFlag | isBaseUpc | itemDescription     | operatorId | orderBy | priceMvp | priceRegular | quantity | sellBy | priceRequired | quantityAllowed | quantityRequired | wic | weightPriceRequired | restrictedSale | trailerUpcs | upcs            | baseUpc         |
-    | 'SPA_API_CONSUMER_CREATE'  | 'add'     | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '9.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920097' | '9999999920097' |
-    | 'SPA_API_CONSUMER_UPDATE'  | 'update'  | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '8.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920097' | '9999999920097' |
-    | 'SPA_API_CONSUMER_RESTORE' | 'restore' | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '9.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920097' | '9999999920097' |
+    | event                      | action    | couponCode | promoCode | couponRequiredQuantity | deptCode | deptName   | divisionNumber | storeNumber | inStoreChangeFlag | isBaseUpc | itemDescription     | operatorId | orderBy | priceMvp | priceRegular | quantity | sellBy | priceRequired | quantityAllowed | quantityRequired | wic | weightPriceRequired | restrictedSale | trailerUpcs | upcs            | baseUpc         | itemId          | division | store   | regularPrice | regularNFor |
+    | 'SPA_API_CONSUMER_CREATE'  | 'add'     | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '9.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920097' | '9999999920097' | ''              | ''       | ''      | ''           | ''          |
+    | 'SPA_API_CONSUMER_UPDATE'  | 'update'  | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '8.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920097' | '9999999920097' | ''              | ''       | ''      | ''           | ''          |
+    | 'SPA_API_CONSUMER_RESTORE' | 'restore' | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '9.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920097' | '9999999920097' | ''              | ''       | ''      | ''           | ''          |
+    | 'INSERT_REGULAR'           | ''        | ''         | ''        | ''                     | ''       | ''         | ''             | ''          | ''                | ''        | ''                  | ''         | ''      | ''       | ''           | ''       | ''     | ''            | ''              | ''               | ''  | ''                  | ''             | []          | ''              | ''              | '9999999920097' | '014'    | '00383' | 13.99        | 1           |
 
-  * def payloads_array = karate.call(payload_generator_path + '@test_data_generator', { data: { events: events } }).final_payloads
+  * def spaEvents = karate.filter(events, function(x){ return x.event != 'INSERT_REGULAR' })
+  * def payloads_array = karate.call(payload_generator_path + '@test_data_generator', { data: { events: spaEvents } }).final_payloads
   * def createPayload = payloads_array[0]
   * def updatePayload = payloads_array[1]
   * def restorePayload = payloads_array[2]
 
-  * table events
-    | event            | itemId           | division | store   | regularPrice | regularNFor |
-    | 'INSERT_REGULAR' | '9999999920097'  | '014'    | '00383' | 13.99         | 1          |
-
-  * def epc_payloads = karate.call(payload_generator_path + '@test_data_generator', { data: { events: events } }).final_payloads
-  * def insertRegularPayload = epc_payloads[0]
+  * def regularRow = karate.filter(events, function(x){ return x.event == 'INSERT_REGULAR' })[0]
+  * def insertRegularPayload = {}
+  * set insertRegularPayload.emergencyPriceChanges = []
+  * def epcItem = {}
+  * set epcItem.itemId = regularRow.itemId
+  * set epcItem.division = regularRow.division
+  * set epcItem.store = regularRow.store
+  * set epcItem.regularPrice = regularRow.regularPrice
+  * set epcItem.regularNFor = regularRow.regularNFor
+  * set epcItem.promoPrice = null
+  * set epcItem.promoNFor = null
+  * set epcItem.promoExpirationDate = null
+  * set epcItem.linkedOffer = null
+  * set epcItem.timestamp = '2025-09-25T19:55:48.234Z'
+  * set epcItem.eventType = 'INSERT_REGULAR'
+  * set epcItem.centsOffAmount = null
+  * set epcItem.percentOffItems = null
+  * set insertRegularPayload.emergencyPriceChanges[0] = epcItem
 
   # Define Create SPA API data
   * def division = createPayload.divisionNumber
@@ -177,7 +191,7 @@ Scenario: Validate SPA Consumer negative restore flow with insert regular
   * karate.call(cassandra_path + '@delete_store_prices', { "facility_id": facility_id, "item_id": upc })
 
   # Call SPA Consumer Create API
-  * def result = karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa_consumer_call.feature', createPayload)
+  * def result = karate.call(spa_feature_path + 'spa_consumer_call.feature', createPayload)
   Then match result.statusCode == 200
   And match result.responseData.responseStatus == 'OK'
   And match result.responseData.responseMessage == 'Successfully processed the SPA data for base UPC: ' + createPayload.baseUpc + ' with price: ' + createPayload.priceRegular + ' and quantity: ' + createPayload.quantity
@@ -216,7 +230,7 @@ Scenario: Validate SPA Consumer negative restore flow with insert regular
   * def facility_id = karate.call(cassandra_path + '@select_dlt_facility_id_xref', { "division": division, "store": store }).facility_id
 
   # Call SPA Consumer Update API
-  * def result = karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa_consumer_call.feature', updatePayload)
+  * def result = karate.call(spa_feature_path + 'spa_consumer_call.feature', updatePayload)
   Then match result.statusCode == 200
   And match result.responseData.responseStatus == 'OK'
   And match result.responseData.responseMessage == 'Successfully processed the SPA data for base UPC: ' + updatePayload.baseUpc + ' with price: ' + updatePayload.priceRegular + ' and quantity: ' + updatePayload.quantity
@@ -258,11 +272,10 @@ Scenario: Validate SPA Consumer negative restore flow with insert regular
   * def facility_id = karate.call(cassandra_path + '@select_dlt_facility_id_xref', { "division": division, "store": store }).facility_id
 
   # Call SPA Consumer Restore API
-  * def result = karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa_consumer_call.feature', { requestBody: restorePayload, expectedStatus: 400 })
+  * def result = karate.call(spa_feature_path + 'spa_consumer_call.feature', { requestBody: restorePayload, expectedStatus: 400 })
   Then match result.statusCode == 400
   And match result.responseData.responseStatus == 'BAD_REQUEST'
   And match result.responseData.responseMessage == 'Error Code: 2039 - SPA_RESTORE_CANNOT_BE_APPLIED_DUE_TO_NON_SPA_MODIFIED_RECORD'
-
 
   # Validate store_prices record in table after Restore SPA API request
   * def store_prices_list = karate.call(cassandra_path + '@select_store_prices_wo_filter', { facility_id: facility_id, item_id: upc, effective_date: effective_date_tmp }).store_prices_list
@@ -285,26 +298,40 @@ Scenario: Validate SPA Consumer negative restore flow with insert regular
   # Deleting Store Price Item Entry
   * karate.call(cassandra_path + '@delete_store_prices', { "facility_id": facility_id, "item_id": upc })
 
-@smoke @regression
+@smoke @regression @spaAPI_Negative_Promo
 Scenario: Validate SPA Consumer negative restore flow with insert promo
 
   * table events
-    | event                      | action    | couponCode | promoCode | couponRequiredQuantity | deptCode | deptName   | divisionNumber | storeNumber | inStoreChangeFlag | isBaseUpc | itemDescription     | operatorId | orderBy | priceMvp | priceRegular | quantity | sellBy | priceRequired | quantityAllowed | quantityRequired | wic | weightPriceRequired | restrictedSale | trailerUpcs | upcs            | baseUpc         |
-    | 'SPA_API_CONSUMER_CREATE'  | 'add'     | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '9.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920098' | '9999999920098' |
-    | 'SPA_API_CONSUMER_UPDATE'  | 'update'  | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '8.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920098' | '9999999920098' |
-    | 'SPA_API_CONSUMER_RESTORE' | 'restore' | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '9.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920098' | '9999999920098' |
+     | event                      | action    | couponCode | promoCode | couponRequiredQuantity | deptCode | deptName   | divisionNumber | storeNumber | inStoreChangeFlag | isBaseUpc | itemDescription     | operatorId | orderBy | priceMvp | priceRegular | quantity | sellBy | priceRequired | quantityAllowed | quantityRequired | wic | weightPriceRequired | restrictedSale | trailerUpcs | upcs            | baseUpc         | itemId          | division | store   | promoExpirationDate | linkedOffer | promoNFor | promoPrice |
+     | 'SPA_API_CONSUMER_CREATE'  | 'add'     | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '9.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920098' | '9999999920098' | ''              | ''       | ''      | ''                  | ''          | ''       | ''         |
+     | 'SPA_API_CONSUMER_UPDATE'  | 'update'  | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '8.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920098' | '9999999920098' | ''              | ''       | ''      | ''                  | ''          | ''       | ''         |
+     | 'SPA_API_CONSUMER_RESTORE' | 'restore' | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '9.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920098' | '9999999920098' | ''              | ''       | ''      | ''                  | ''          | ''       | ''         |
+     | 'INSERT_PROMO'             | ''        | ''         | ''        | ''                     | ''       | ''         | ''             | ''          | ''                | ''        | ''                  | ''         | ''      | ''       | ''           | ''       | ''     | ''            | ''              | ''               | ''  | ''                  | ''             | []          | ''              | ''              | '9999999920098' | '014'    | '00383' | '2025-12-31'        | '17208'     | 1        | 4          |
 
-  * def payloads_array = karate.call(payload_generator_path + '@test_data_generator', { data: { events: events } }).final_payloads
+  * def spaEvents = karate.filter(events, function(x){ return x.event != 'INSERT_PROMO' })
+  * def payloads_array = karate.call(payload_generator_path + '@test_data_generator', { data: { events: spaEvents } }).final_payloads
   * def createPayload = payloads_array[0]
   * def updatePayload = payloads_array[1]
   * def restorePayload = payloads_array[2]
 
-  * table events
-    | event          | itemId           | division | store   | promoExpirationDate | linkedOffer | promoNFor | promoPrice |
-    | 'INSERT_PROMO' | '9999999920098'  | '014'    | '00383' | '2025-12-31'        | '17208'     | 1         | 4          |
-
-  * def epc_payloads = karate.call(payload_generator_path + '@test_data_generator', { data: { events: events } }).final_payloads
-  * def insertPromoPayload = epc_payloads[0]
+  * def promoRow = karate.filter(events, function(x){ return x.event == 'INSERT_PROMO' })[0]
+  * def insertPromoPayload = {}
+  * set insertPromoPayload.emergencyPriceChanges = []
+  * def epcItem = {}
+  * set epcItem.itemId = promoRow.itemId
+  * set epcItem.division = promoRow.division
+  * set epcItem.store = promoRow.store
+  * set epcItem.promoExpirationDate = promoRow.promoExpirationDate
+  * set epcItem.linkedOffer = promoRow.linkedOffer
+  * set epcItem.promoNFor = promoRow.promoNFor
+  * set epcItem.promoPrice = promoRow.promoPrice
+  * set epcItem.regularPrice = null
+  * set epcItem.regularNFor = null
+  * set epcItem.timestamp = '2025-09-25T19:55:48.234Z'
+  * set epcItem.eventType = 'INSERT_PROMO'
+  * set epcItem.centsOffAmount = null
+  * set epcItem.percentOffItems = null
+  * set insertPromoPayload.emergencyPriceChanges[0] = epcItem
 
   # Define Create SPA API data
   * def division = createPayload.divisionNumber
@@ -320,7 +347,7 @@ Scenario: Validate SPA Consumer negative restore flow with insert promo
   * karate.call(cassandra_path + '@delete_store_prices', { "facility_id": facility_id, "item_id": upc })
 
   # Call SPA Consumer Create API
-  * def result = karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa_consumer_call.feature', createPayload)
+  * def result = karate.call(spa_feature_path + 'spa_consumer_call.feature', createPayload)
   Then match result.statusCode == 200
   And match result.responseData.responseStatus == 'OK'
   And match result.responseData.responseMessage == 'Successfully processed the SPA data for base UPC: ' + createPayload.baseUpc + ' with price: ' + createPayload.priceRegular + ' and quantity: ' + createPayload.quantity
@@ -359,7 +386,7 @@ Scenario: Validate SPA Consumer negative restore flow with insert promo
   * def facility_id = karate.call(cassandra_path + '@select_dlt_facility_id_xref', { "division": division, "store": store }).facility_id
 
   # Call SPA Consumer Update API
-  * def result = karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa_consumer_call.feature', updatePayload)
+  * def result = karate.call(spa_feature_path + 'spa_consumer_call.feature', updatePayload)
   Then match result.statusCode == 200
   And match result.responseData.responseStatus == 'OK'
   And match result.responseData.responseMessage == 'Successfully processed the SPA data for base UPC: ' + updatePayload.baseUpc + ' with price: ' + updatePayload.priceRegular + ' and quantity: ' + updatePayload.quantity
@@ -401,7 +428,7 @@ Scenario: Validate SPA Consumer negative restore flow with insert promo
   * def facility_id = karate.call(cassandra_path + '@select_dlt_facility_id_xref', { "division": division, "store": store }).facility_id
 
   # Call SPA Consumer Restore API
-  * def result = karate.call('classpath:/com/krogerqa/oneppc/nonposh/spa/features/spa_consumer_call.feature', { requestBody: restorePayload, expectedStatus: 400 })
+  * def result = karate.call(spa_feature_path + 'spa_consumer_call.feature', { requestBody: restorePayload, expectedStatus: 400 })
   Then match result.statusCode == 400
   And match result.responseData.responseStatus == 'BAD_REQUEST'
   And match result.responseData.responseMessage == 'Error Code: 2039 - SPA_RESTORE_CANNOT_BE_APPLIED_DUE_TO_NON_SPA_MODIFIED_RECORD'
