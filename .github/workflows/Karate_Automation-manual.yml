@@ -51,7 +51,10 @@ env:
   BASKET_CLIENT_ID_REF: ${{ secrets.BASKET_CLIENT_ID }}
   BASKET_CLIENT_SECRET_REF: ${{ secrets.BASKET_CLIENT_SECRET }}
   BASKET_SCOPE_REF: ${{ secrets.BASKET_SCOPE }}
-
+  SPA_CONSUMER_ACCESS_TOKEN_URL_REF: ${{ secrets.SPA_API_ACCESS_TOKEN_URL_STAGE }}
+  SPA_CONSUMER_CLIENT_ID_REF: ${{ secrets.SPA_API_CLIENT_ID_STAGE }}
+  SPA_CONSUMER_CLIENT_SECRET_REF: ${{ secrets.SPA_API_CLIENT_SECRET_STAGE }}
+  SPA_CONSUMER_SCOPE_REF: ${{ secrets.SPA_API_SCOPE_STAGE }}
 
 jobs:
   build_and_publish:
@@ -137,6 +140,10 @@ jobs:
           -Dkarate.basket_clientId=${{ env.BASKET_CLIENT_ID_REF }}
           -Dkarate.basket_clientSecret=${{ env.BASKET_CLIENT_SECRET_REF }}
           -Dkarate.basket_scope=${{ env.BASKET_SCOPE_REF }}
+          -Dkarate.spa_consumer_access_token_url=${{ env.SPA_CONSUMER_ACCESS_TOKEN_URL_REF }}
+          -Dkarate.spa_consumer_client_id=${{ env.SPA_CONSUMER_CLIENT_ID_REF }}
+          -Dkarate.spa_consumer_client_secret=${{ env.SPA_CONSUMER_CLIENT_SECRET_REF }}
+          -Dkarate.spa_consumer_scope=${{ env.SPA_CONSUMER_SCOPE_REF }}
           -Dreportportal=true
           "-Drp.attributes=RunDate:${{ steps.date.outputs.formattedTime }};Suite:${{ github.event.inputs.groups }};Git:manual;Environment:${{ github.event.inputs.env }};App:${{ github.event.inputs.application }}"
           -f pom.xml
