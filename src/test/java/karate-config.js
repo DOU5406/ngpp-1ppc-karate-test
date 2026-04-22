@@ -15,7 +15,7 @@ function fn() {
         desp_consumer_path: 'classpath:com/krogerqa/oneppc/common/desp-consumer.feature',
         posh_feature_path: 'classpath:/com/krogerqa/oneppc/posh/features/',
         epc_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/epc/features/',
-        ht_feature_path: 'classpath:com/krogerqa/oneppc/ht/features/'
+        ht_feature_path: 'classpath:com/krogerqa/oneppc/ht/features/',
         spa_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/spa/features/'
     };
 
