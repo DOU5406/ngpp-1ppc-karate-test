@@ -4,7 +4,7 @@ Background:
   * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
   * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
 
-@smoke @regression @spaAPI_Positive
+@smoke @regression
 Scenario: Validate SPA Consumer create-update-restore flow
 
   * table events
@@ -298,7 +298,7 @@ Scenario: Validate SPA Consumer negative restore flow with insert regular
   # Deleting Store Price Item Entry
   * karate.call(cassandra_path + '@delete_store_prices', { "facility_id": facility_id, "item_id": upc })
 
-@smoke @regression @spaAPI_Negative_Promo
+@smoke @regression
 Scenario: Validate SPA Consumer negative restore flow with insert promo
 
   * table events
