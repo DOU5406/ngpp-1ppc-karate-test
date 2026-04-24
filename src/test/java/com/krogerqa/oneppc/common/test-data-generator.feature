@@ -17,7 +17,6 @@ Feature: test data generator
         while (attempts < maxAttempts) {
           var result = karate.call(cassandraPath + "@select_count", {query: query});
           var count = result.row.count;
-          karate.log(result);
           if (untilIsEmpty) {
             if (count == 0) {
               return;

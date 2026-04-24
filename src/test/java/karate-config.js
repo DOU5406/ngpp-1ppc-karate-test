@@ -15,7 +15,9 @@ function fn() {
         desp_consumer_path: 'classpath:com/krogerqa/oneppc/common/desp-consumer.feature',
         posh_feature_path: 'classpath:/com/krogerqa/oneppc/posh/features/',
         epc_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/epc/features/',
-        spa_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/spa/features/'
+        spa_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/spa/features/',
+        store_prices_spa_validator_path: 'classpath:com/krogerqa/oneppc/common/store-prices-spa-validator.feature',
+        msql_path: 'classpath:com/krogerqa/oneppc/common/msql-db.feature'
     };
 
     if (env === 'stage') {

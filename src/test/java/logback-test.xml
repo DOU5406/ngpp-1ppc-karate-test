@@ -1,11 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<configuration>
+<!--
+    status="WARN"  — logback only prints its own internal messages at WARN or above,
+                     suppressing the LoggerContext[default] info noise on startup.
+
+    Console logging toggle (no restart needed when using Maven):
+        ON  (default) : no extra argument — LOG_CONSOLE_LEVEL defaults to INFO
+        OFF           : -DLOG_CONSOLE_LEVEL=OFF
+        DEBUG         : -DLOG_CONSOLE_LEVEL=DEBUG
+
+    Example Maven run with console off:
+        mvn test -DLOG_CONSOLE_LEVEL=OFF -Dkarate.env=stage ...
+-->
+<configuration status="WARN">
+
+    <!-- Suppress every logback-internal status message (LoggerContext warnings, etc.).
+         Remove this line if you ever need to debug logback's own initialisation. -->
+    <statusListener class="ch.qos.logback.core.status.NopStatusListener"/>
+
+    <!-- ── Console appender ──────────────────────────────────────────────── -->
+    <!-- Controlled by the LOG_CONSOLE_LEVEL system property.                 -->
+    <!-- Default is INFO; pass -DLOG_CONSOLE_LEVEL=OFF to silence the console. -->
     <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+            <level>${LOG_CONSOLE_LEVEL:-INFO}</level>
+        </filter>
         <encoder>
             <pattern>%d{HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n</pattern>
         </encoder>
     </appender>
 
+    <!-- ── File appender (always active) ────────────────────────────────── -->
     <appender name="FILE" class="ch.qos.logback.core.FileAppender">
         <file>target/karate-reports/karate.log</file>
         <encoder>
@@ -13,17 +37,17 @@
         </encoder>
     </appender>
 
-    <logger name="com.intuit.karate" level="DEBUG"/>
-    <logger name="com.krogerqa.karate" level="INFO"/>
+    <!-- ── Logger levels ─────────────────────────────────────────────────── -->
+    <logger name="com.intuit.karate"        level="DEBUG"/>
+    <logger name="com.krogerqa.karate"      level="INFO"/>
     <logger name="com.datastax.driver.core" level="ERROR"/>
-    <logger name="com.krogerqa.oneppc" level="DEBUG"/>
-    <logger name="org.apache.kafka" level="ERROR"/>
-    <logger name="io.confluent.kafka" level="ERROR"/>
+    <logger name="com.krogerqa.oneppc"      level="DEBUG"/>
+    <logger name="org.apache.kafka"         level="ERROR"/>
+    <logger name="io.confluent.kafka"       level="ERROR"/>
 
-    <!-- By default, the level of the root level is set to DEBUG -->
     <root level="INFO">
-<!--        <appender-ref ref="STDOUT"/>
-        <appender-ref ref="FILE"/>-->
+        <appender-ref ref="STDOUT"/>
+        <appender-ref ref="FILE"/>
     </root>
 
 </configuration>
