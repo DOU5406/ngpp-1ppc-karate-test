@@ -6,7 +6,7 @@
   "guid": "2889120241021T195013000Z",
   "type": "SPA_EPC_NETVALUE_CREATE",
   "jsonPayload": {
-    "itemId": ["0001111012013"],
+    "itemId": ["0019235703709"],
     "division": "513",
     "store": "00789",
     "description": "KRO LITE SLCD PCHE",
@@ -45,7 +45,7 @@
     "brand": "095",
     "clearance": "N",
     "pPF": "N",
-    "operatorId": "syl7061",
+    "operatorId": "",
     "reasonCode": " 0",
     "timestamp": "2024-10-21T19:50:12.000Z"
   }
