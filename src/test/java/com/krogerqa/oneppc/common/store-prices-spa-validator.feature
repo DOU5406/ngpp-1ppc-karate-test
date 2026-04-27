@@ -910,7 +910,7 @@ Feature: one_ppc_store_prices validator for SPA_EPC_NETVALUE_CREATE, SPA_EPC_NET
     And match store_prices_row.display_template_txt == display_template_txt
 
     # ── Section 7 — EPC linked offer / loyalty ────────────────────────────────
-    And match store_prices_row.epc_linked_offer_cd == epc_linked_offer_cd_calc
+    And match store_prices_row.epc_linked_offer_cd == epc_linked_offer_cd
     And match store_prices_row.epc_loyalty_flg == epc_loyalty
     # linked_offer_cd: PRESERVED from POSH record — MODIFY never writes this column.
     And match store_prices_row.linked_offer_cd == expected_linked_offer_cd
