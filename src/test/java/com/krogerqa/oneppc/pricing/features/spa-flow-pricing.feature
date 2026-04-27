@@ -12,7 +12,7 @@ Feature: spa flow
     * def posh_feature_path = 'classpath:/com/krogerqa/oneppc/posh/features/'
     * def pricing_feature_path = 'classpath:/com/krogerqa/oneppc/pricing/features/'
 
-  @smoke @regression1
+  @smoke @regression
   Scenario: Validate pricing via SPA flow when operator_id is empty string
 
     * table events
@@ -63,7 +63,7 @@ Feature: spa flow
     * karate.call(test_data_generator_path, {events: [{ event: 'DELETE_PRICE_INFO', upc: upc, division: division, store: store }]})
 
 
-  @smoke @regression1
+  @smoke @regression
   Scenario: Validate pricing via SPA flow with operator_id
 
     * table events

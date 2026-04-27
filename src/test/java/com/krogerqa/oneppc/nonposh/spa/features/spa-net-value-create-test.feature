@@ -156,7 +156,7 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-op-event.feature', {"upc": upc, "division": division, "store": store})
 
-  @regression1
+  @regression
   Scenario: spa_net_value_create events for item on with Percent Off Promotion and with an operator id
     * def upc = "1238771126751"
     * payloads_array[1].jsonPayload.itemId[0] = upc
@@ -291,7 +291,7 @@ Feature: non posh consumer
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', {"upc": upc, "division": division, "store": store})
     * karate.call('classpath:/com/krogerqa/oneppc/posh/features/delete-price-info-op-event.feature', {"upc": upc, "division": division, "store": store})
 
-  @regression1
+  @regression
   Scenario: spa_net_value_create events for item on with Percent Off Promotion and operator id as null
     * def upc = "1238771126757"
     * payloads_array[1].jsonPayload.itemId[0] = upc
