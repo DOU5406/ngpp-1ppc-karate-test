@@ -478,7 +478,7 @@ Feature: spa_net_value_modify event tests
     #Setting up test data
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_item_attr, delete_linked_offer] })
 
-  @regression1
+  @regression
   Scenario: spa_net_value_modify events removing linked offer (to WhiteTag)
     * table events
       | event                         | division      | store         | price         | quantity      | linkCode      | promoCode     | timestamp                                            | regularPrice  | regularNFor   | referencePriceAmt | effDate                           | upc             | itemId            | item_id         | sell_by       | order_by      | cpurKma       | cpurDiv       | cpurCoupon      | cpurEffDate                       | cpurExpDate                      | cpurRedPrice1 | cpurRedQty    | cpurPcntItems | cpurCouponType | itemIds       | promoPrice    | promoNFor     | promoEffectiveDate                | promoExpirationDate              | maxCpnQty     | cpnNo           |
