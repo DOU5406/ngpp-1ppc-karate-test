@@ -124,7 +124,8 @@ jobs:
         env:
           DESP_SCHEMA_REGISTRY_PWD_REF: ${{ secrets.DESP_SCHEMA_REGISTRY_PWD }}
         run: >-
-          mvn clean test --settings settings.xml 
+          mvn clean test --settings settings.xml
+          -DLOG_CONSOLE_LEVEL=OFF
           -Dtest=${{ env.TEST_RUNNER_NAME }} 
           -Dkarate.env=${{ github.event.inputs.env }} 
           "-Dkarate.options=-T 4 --tags @${{ github.event.inputs.groups }} --tags ~@maintenance" 

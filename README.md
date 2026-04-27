@@ -20,7 +20,7 @@
 
 #### Test
 Note! update command with valid DB credentials
-> mvn clean test --settings settings.xml -Dtest=SmokeTestRunner -Dkarate.env=stage "-Dkarate.options=--tags @regression --tags ~@maintenance" -Dkarate.cassandra_username= -Dkarate.cassandra_password= -Dkarate.msqlserver_username= -Dkarate.msqlserver_password= -f pom.xml
+> mvn clean test --settings settings.xml -DLOG_CONSOLE_LEVEL=OFF -Dtest=SmokeTestRunner -Dkarate.env=stage "-Dkarate.options=--tags @regression --tags ~@maintenance" -Dkarate.cassandra_username= -Dkarate.cassandra_password= -Dkarate.msqlserver_username= -Dkarate.msqlserver_password= -f pom.xml
 
 #### QMetry import
 > mvn exec:java
