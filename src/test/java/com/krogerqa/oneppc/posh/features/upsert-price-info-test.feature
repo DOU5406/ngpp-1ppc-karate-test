@@ -155,7 +155,7 @@ Feature: posh consumer
 
     Examples:
       | api-event-call                     | type-of-event                   | upc             |
-      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "9988774593001" |
+      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "9988774593007" |
       | upsert-ace-immediate-event.feature | STORE_PRICE_ACE_IMMEDIATE_EVENT | "9988774593004" |
       | upsert-full-load-event.feature     | STORE_PRICE_FULL_LOAD_EVENT     | "9988774593005" |
 
@@ -322,7 +322,7 @@ Feature: posh consumer
 
     Examples:
       | api-event-call                     | type-of-event                   | upc             | cpn             |
-      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "0002572545882" | "0010000000001" |
+      | upsert-price-info-event.feature    | STORE_PRICE_UPDATE_EVENT        | "0002572545887" | "0010000000001" |
       | upsert-ace-immediate-event.feature | STORE_PRICE_ACE_IMMEDIATE_EVENT | "0002572545883" | "0010000000006" |
       | upsert-full-load-event.feature     | STORE_PRICE_FULL_LOAD_EVENT     | "0002572545884" | "0010000000007" |
 
@@ -330,7 +330,7 @@ Feature: posh consumer
   Scenario: upsert_price_info event flow for item linked to BOGO promo and loyalty flag B
     #Read and mock the test payload
     * def upsert_price_info_payload = read('classpath:/com/krogerqa/oneppc/data/upsert_price_info.json')
-    * set upsert_price_info_payload.upc = "0007570615100"
+    * set upsert_price_info_payload.upc = "0007570615107"
     * set upsert_price_info_payload.effDate = "08/07/2024"
     * set upsert_price_info_payload.loyaltyFlag = 'B'
     * set upsert_price_info_payload.labelCode = 'CLBO'

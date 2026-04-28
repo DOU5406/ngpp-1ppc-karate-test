@@ -7,15 +7,13 @@ Feature: test data generator
   @test_data_generator
   Scenario: Test data generator
 
-    * def cassandraPath = 'classpath:/com/krogerqa/oneppc/common/cassandra-db.feature'
-
     * def query_until =
       """
       function(query, untilIsEmpty) {
         var attempts = 0;
         var maxAttempts = 3;
         while (attempts < maxAttempts) {
-          var result = karate.call(cassandraPath + "@select_count", {query: query});
+          var result = karate.call(cassandra_path + "@select_count", {query: query});
           var count = result.row.count;
           if (untilIsEmpty) {
             if (count == 0) {
@@ -35,8 +33,8 @@ Feature: test data generator
     * def set_item_attributes =
       """
       function(event) {
-        karate.call(cassandraPath + '@delete_item_attribute', {item_id: event.item_id});
-        karate.call(cassandraPath + '@insert_item_attribute', {json: event});
+        karate.call(cassandra_path + '@delete_item_attribute', {item_id: event.item_id});
+        karate.call(cassandra_path + '@insert_item_attribute', {json: event});
       }
       """
 
@@ -47,9 +45,9 @@ Feature: test data generator
         var division = event.division;
         var store = event.store;
       //Get facility id
-        var facility_id = karate.call(cassandraPath + '@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+        var facility_id = karate.call(cassandra_path + '@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
       //Validate event applied
-        karate.call(cassandraPath + '@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"});
+        karate.call(cassandra_path + '@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": "STORE_PRICE_UPDATE_EVENT"});
       }
       """
 
@@ -60,7 +58,7 @@ Feature: test data generator
         var cluster_code = event.clusterCode;
         var effective_date = parser.parseDate(event.effectiveDate, "yyyy-MM-dd'T'00:00:00'Z'");
         //Validate event applied
-        karate.call(cassandraPath + '@select_exist_regional_combined_prices', {"cluster_code": cluster_code, "item_id": upc, "effective_date": effective_date});
+        karate.call(cassandra_path + '@select_exist_regional_combined_prices', {"cluster_code": cluster_code, "item_id": upc, "effective_date": effective_date});
       }
       """
 
@@ -77,7 +75,7 @@ Feature: test data generator
         var division = event.cpurKma;
         var linked_offer_cd = event.cpurCoupon;
       //Validate linked offer applied
-        karate.call(cassandraPath + '@select_exist_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd});
+        karate.call(cassandra_path + '@select_exist_local_price_linked_offer_details_lkp', {"division": division, "linked_offer_cd": linked_offer_cd});
       }
       """
 
@@ -96,9 +94,9 @@ Feature: test data generator
         var store = event.jsonPayload.store
         var type = event.type
       //Get facility id
-        var facility_id = karate.call(cassandraPath + '@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+        var facility_id = karate.call(cassandra_path + '@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
       //Validate event applied
-        karate.call(cassandraPath + '@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": type})
+        karate.call(cassandra_path + '@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": type})
       }
       """
 
@@ -112,9 +110,9 @@ Feature: test data generator
         var cpn_13_digit = cpn !== null && cpn.length == 13 ? cpn : "00100000" + cpn;
         var upc = event.emergencyPriceChanges[0].itemId !== undefined ? event.emergencyPriceChanges[0].itemId : find_gtin_from_previous_events_for_epc(events, cpn, cpn_13_digit);
       //Get facility id
-        var facility_id = karate.call(cassandraPath + '@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
+        var facility_id = karate.call(cassandra_path + '@select_dlt_facility_id_xref', {"division": division, "store": store}).facility_id
       //Validate event applied
-        karate.call(cassandraPath + '@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": type});
+        karate.call(cassandra_path + '@select_exist_store_price', {"facility_id": facility_id, "item_id": upc, "event": type});
       }
       """
 
@@ -154,17 +152,24 @@ Feature: test data generator
 
       // Price Info Events
         if (isEventType('UPSERT_PRICE_INFO')) {
-          karate.call('classpath:com/krogerqa/oneppc/posh/features/upsert-price-info-event.feature', event);
+          karate.call(posh_feature_path + 'upsert-price-info-event.feature', event);
           set_upsert_price_info(event);
           return;
         }
 
         if (isEventType('DELETE_PRICE_INFO')) {
-          karate.call('classpath:com/krogerqa/oneppc/posh/features/delete-price-info-event.feature', event);
+          //POSH DELETE
+          karate.call(posh_feature_path + 'delete-price-info-event.feature', event);
           return;
         }
 
-      // Regional Events
+        if (isType('DELETE_PRICE_INFO')) {
+          //HT DELETE
+          karate.call(ht_feature_path + 'ht_producer_call.feature', event);
+          return;
+        }
+
+        // Regional Events
         if (isEventType('REGIONAL_REGULAR_UPDATE')) {
           karate.call('classpath:com/krogerqa/oneppc/regional/regular/features/upsert_regional_regular.feature', event);
           set_regional_regular_update(event);
@@ -181,7 +186,7 @@ Feature: test data generator
 
       // Linked Offer
         if (isEventType('LINKED_OFFER_UPSERT_DETAILS')) {
-          karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-upsert-event.feature', event);
+          karate.call(posh_feature_path + 'linked-offer-upsert-event.feature', event);
           set_linked_offer_upsert(event);
           return;
         }
@@ -189,14 +194,14 @@ Feature: test data generator
         if (isEventType('LINKED_OFFER_DELETE_DETAILS')) {
           var division = event.cpurKma;
           var linked_offer_cd = event.cpurCoupon;
-          karate.call('classpath:/com/krogerqa/oneppc/posh/features/linked-offer-delete-event.feature', {division_id: division, linked_offer_cd: linked_offer_cd});
+          karate.call(posh_feature_path + 'linked-offer-delete-event.feature', {division_id: division, linked_offer_cd: linked_offer_cd});
           set_linked_offer_delete(division, linked_offer_cd);
           return;
         }
 
       // Base Trailer Lookup
         if (isType('BASE_TRAILER_INSERT')) {
-          karate.call(cassandraPath + '@insert_base_trailer_lkp', {
+          karate.call(cassandra_path + '@insert_base_trailer_lkp', {
             trailer_item_id: event.trailer_item_id,
             base_item_id: event.base_item_id
           });
@@ -204,7 +209,7 @@ Feature: test data generator
         }
 
         if (isType('BASE_TRAILER_DELETE')) {
-          karate.call(cassandraPath + '@delete_base_trailer_lkp', {
+          karate.call(cassandra_path + '@delete_base_trailer_lkp', {
             trailer_item_id: event.trailer_item_id
           });
           return;
@@ -224,7 +229,7 @@ Feature: test data generator
         }
 
         if (isType('DELETE_ITEM_ATTR')) {
-          karate.call(cassandraPath + '@delete_item_attribute', {
+          karate.call(cassandra_path + '@delete_item_attribute', {
             item_id: event.item_id
           });
           return;
@@ -232,7 +237,7 @@ Feature: test data generator
 
       // Emergency Price Changes
         if (event.hasOwnProperty('emergencyPriceChanges')) {
-          karate.call('classpath:com/krogerqa/oneppc/nonposh/epc/features/epc.feature', event);
+          karate.call(epc_feature_path + 'epc.feature', event);
           set_epcs(event);
           return;
         }
@@ -243,5 +248,5 @@ Feature: test data generator
       """
 
     # call the create_data with the events array to Create/Delete the Basket Test Data
-    And karate.log('Producing Events:', events)
-    And karate.forEach(events, produce_events)
+    * karate.log('Producing Events:', events)
+    * karate.forEach(events, produce_events)

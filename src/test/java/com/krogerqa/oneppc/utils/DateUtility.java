@@ -17,12 +17,10 @@ public class DateUtility {
         if (date != null || !date.isEmpty()) {
             if (date.matches("^\\d{4}-\\d{2}-\\d{2}\\s\\d{2}:\\d{2}:\\d{2}.\\d{3}$")) {
                 return parseDate(date, "yyyy-MM-dd HH:mm:ss.SSS", targetFormat);
-            }  else if (date.matches("^\\d{4}-\\d{2}-\\d{2}$")) {
-                return parseDate(date, "yyyy-MM-dd", targetFormat);
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}\\s\\d{2}:\\d{2}:\\d{2}.\\d{2}$")) {
                 return parseDate(date, "yyyy-MM-dd HH:mm:ss.SS", targetFormat);
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.\\d{3}Z$")) {
-                return  parseDateTime(date, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", targetFormat);
+                return parseDate(date, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", targetFormat);
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{6}Z$")) {
                 return parseDate(date, "yyyy-MM-dd'T'HH:mm:ssssss'Z'", targetFormat);
             } else if (date.matches("^\\d{2}\\/\\d{2}\\/\\d{4}$")) {
@@ -35,10 +33,13 @@ public class DateUtility {
                 return parseDate(date, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", targetFormat);
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$")) {
                 return parseDate(date, "yyyy-MM-dd'T'HH:mm:ss'Z'", targetFormat);
+            } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}$")) {
+                // Date-only format (YYYY-MM-DD)
+                return parseDate(date, "yyyy-MM-dd", targetFormat);
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}.\\d{1}$")) {
                 return parseDate(date, "yyyy-MM-dd HH:mm:ss.S", targetFormat);
             } else {
-                return parseDate(date, "yyyy-MM-dd", targetFormat);
+                return parseDate(date, "yyyy-MM-dd HH:mm:ss.SSS", targetFormat);
             }
         }
         return null;
@@ -65,15 +66,33 @@ public class DateUtility {
             if (!StringUtils.isBlank(date)) {
                 DateTimeFormatter formatter = DateTimeFormatter.ofPattern(sourceFormat);
                 DateTimeFormatter toFormat = DateTimeFormatter.ofPattern(targetFormat);
-                LocalDate dateTime = LocalDate.parse(date, formatter);
 
-                if (minusPlusDays > 0) {
-                    return dateTime.plusDays(minusPlusDays).format(toFormat);
-                } else if (minusPlusDays < 0) {
-                    int days = minusPlusDays * -1;
-                    return dateTime.minusDays(days).format(toFormat);
+                // Check if the format contains time components
+                boolean hasTimeComponent = sourceFormat.contains("H") || sourceFormat.contains("h") ||
+                                         sourceFormat.contains("m") || sourceFormat.contains("s");
+
+                if (hasTimeComponent) {
+                    // Use LocalDateTime for formats with time components
+                    LocalDateTime dateTime = LocalDateTime.parse(date, formatter);
+                    if (minusPlusDays > 0) {
+                        return dateTime.plusDays(minusPlusDays).format(toFormat);
+                    } else if (minusPlusDays < 0) {
+                        int days = minusPlusDays * -1;
+                        return dateTime.minusDays(days).format(toFormat);
+                    } else {
+                        return dateTime.format(toFormat);
+                    }
                 } else {
-                    return dateTime.format(toFormat);
+                    // Use LocalDate for date-only formats
+                    LocalDate dateTime = LocalDate.parse(date, formatter);
+                    if (minusPlusDays > 0) {
+                        return dateTime.plusDays(minusPlusDays).format(toFormat);
+                    } else if (minusPlusDays < 0) {
+                        int days = minusPlusDays * -1;
+                        return dateTime.minusDays(days).format(toFormat);
+                    } else {
+                        return dateTime.format(toFormat);
+                    }
                 }
             }
         } catch (DateTimeParseException e) {

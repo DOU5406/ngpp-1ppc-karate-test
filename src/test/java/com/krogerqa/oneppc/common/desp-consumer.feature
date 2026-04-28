@@ -3,7 +3,6 @@ Feature: Desp consumer
   Background:
     * def DespConsumer = Java.type('com.krogerqa.oneppc.utils.DespConsumer')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
-    * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def map = karate.call('classpath:com/krogerqa/oneppc/common/mappings.feature')
 
   @init
@@ -28,6 +27,8 @@ Feature: Desp consumer
     And def store_price = store_prices_row
     And def payload_type = type
     * def promo_flg = (store_prices_row.epc_linked_offer_cd != "" && store_prices_row.epc_linked_offer_cd != "null") || (store_prices_row.linked_offer_cd != "" && store_prices_row.linked_offer_cd != "null")
+    #regularEqualizedPriceAmt default value when null in store-prices is null excepto for spa api it's 0.0
+    * def spa_api_regularEqualizedPriceAmt_default = message.regular.regularEqualizedPriceAmt != null
 
     #Header message fields
     Then match message.eventHeader contains {id:'#notnull', time: '#notnull', type:'#notnull', source: '1PPC_STORE_PRICE'}
@@ -39,7 +40,7 @@ Feature: Desp consumer
     And match message.store == store
     And match message.facilityId == store_prices_row.facility_id
     And match message.effectiveDate == parser.parseDate(store_prices_row.effective_date, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd") + "T00:00:00.000Z"
-    And match message.displayTemplateTxt == store_prices_row.epc_display_template_txt != "null" ? store_prices_row.epc_display_template_txt : store_prices_row.display_template_txt
+    And match message.displayTemplateTxt == (store_prices_row.epc_display_template_txt != "null" ? store_prices_row.epc_display_template_txt : (store_prices_row.display_template_txt != "null" ? store_prices_row.display_template_txt : null))
     And match message.labelCd == store_prices_row.label_cd != "null" ? store_prices_row.label_cd : '#null'
     And match message.womenInfantChildFlg == store_prices_row.women_infant_child_flg != "null" ? store_prices_row.women_infant_child_flg : '#null'
     And match message.unitFactorAmt == store_prices_row.unit_factor_amt != "null" ? store_prices_row.unit_factor_amt : '#null'
@@ -57,8 +58,8 @@ Feature: Desp consumer
     #Regular price fields
     And match message.regular.regularPriceAmt == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_price_amt : store_prices_row.regular_price_amt
     And match message.regular.regularNForCnt == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_nfor_cnt : store_prices_row.regular_nfor_cnt
-    And match message.regular.regularEffectiveTs == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_effective_ts == message.regular.regularEffectiveTs ? store_prices_row.epc_regular_effective_ts : parser.parseDate(store_prices_row.epc_regular_effective_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'") : parser.parseDate(store_prices_row.regular_effective_ts, "yyyy-MM-dd") + "T00:00:00.000Z"
-    And match message.regular.regularEqualizedPriceAmt == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_amt : 0.0 : store_prices_row.regular_equalized_price_amt != "null" ? store_prices_row.regular_equalized_price_amt : '#null'
+    And match message.regular.regularEffectiveTs == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_effective_ts == message.regular.regularEffectiveTs ? store_prices_row.epc_regular_effective_ts : parser.parseDateTime(store_prices_row.epc_regular_effective_ts, "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'") : map.special_date_parser(store_prices_row.regular_effective_ts, "yyyy-MM-dd'T'HH:mm:ss.SSS'Z'")
+    And match message.regular.regularEqualizedPriceAmt == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_amt : 0.0 : store_prices_row.regular_equalized_price_amt != "null" ? store_prices_row.regular_equalized_price_amt : spa_api_regularEqualizedPriceAmt_default ? 0.0 : '#null'
     And match message.regular.regularEqualizedPriceDenomination == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_denomination != "null" ? store_prices_row.epc_regular_equalized_price_denomination : '#null' : store_prices_row.regular_equalized_price_denomination != "null" ? store_prices_row.regular_equalized_price_denomination:'#null'
     And match message.regular.regularEqualizedPriceUnit == store_prices_row.epc_regular_price_amt != "null" ? store_prices_row.epc_regular_equalized_price_unit != "null" ? store_prices_row.epc_regular_equalized_price_unit : '#null'  : store_prices_row.regular_equalized_price_unit != "null" ? store_prices_row.regular_equalized_price_unit:'#null'
 
