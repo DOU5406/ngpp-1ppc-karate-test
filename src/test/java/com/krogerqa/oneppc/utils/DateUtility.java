@@ -33,6 +33,9 @@ public class DateUtility {
                 return parseDate(date, "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", targetFormat);
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$")) {
                 return parseDate(date, "yyyy-MM-dd'T'HH:mm:ss'Z'", targetFormat);
+            } else if (date.matches("^\\d{4}-\\d{2}-\\d{2}$")) {
+                // Date-only format (YYYY-MM-DD)
+                return parseDate(date, "yyyy-MM-dd", targetFormat);
             } else if (date.matches("^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}.\\d{1}$")) {
                 return parseDate(date, "yyyy-MM-dd HH:mm:ss.S", targetFormat);
             } else {

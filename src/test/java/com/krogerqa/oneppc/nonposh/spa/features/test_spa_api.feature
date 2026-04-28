@@ -6,7 +6,6 @@ Background:
 
 @smoke @regression
 Scenario: Validate SPA Consumer create-update-restore flow
-
   * table events
       | event                      | action    | couponCode | promoCode | couponRequiredQuantity | deptCode | deptName   | divisionNumber | storeNumber | inStoreChangeFlag | isBaseUpc | itemDescription     | operatorId | orderBy | priceMvp | priceRegular | quantity | sellBy | priceRequired | quantityAllowed | quantityRequired | wic | weightPriceRequired | restrictedSale | trailerUpcs | upcs            | baseUpc         |
       | 'SPA_API_CONSUMER_CREATE'  | 'add'     | ''         | ''        | ''                     | '30'     | 'SUPPLIES' | '014'          | '00383'     | 'N'               | true      | 'STAGED CPAY PYMNT' | 'dou7146'  | 'unit'  | '0'      | '9.99'       | '1'      | 'Unit' | 'N'           | 'N'             | 'N'              | 'N' | 'N'                 | '01'           | []          | '9999999920096' | '9999999920096' |
@@ -36,7 +35,6 @@ Scenario: Validate SPA Consumer create-update-restore flow
   Then match result.statusCode == 200
   And match result.responseData.responseStatus == 'OK'
   And match result.responseData.responseMessage == 'Successfully processed the SPA data for base UPC: ' + createPayload.baseUpc + ' with price: ' + createPayload.priceRegular + ' and quantity: ' + createPayload.quantity
-
 
   # # Validate store_prices record in table after Create SPA API request
   * def store_prices_list = karate.call(cassandra_path + '@select_store_prices_wo_filter', { facility_id: facility_id, item_id: upc, effective_date: effective_date_tmp }).store_prices_list
