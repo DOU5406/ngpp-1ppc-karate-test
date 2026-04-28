@@ -150,7 +150,7 @@ jobs:
           -Dkarate.ht_token_url=${{ env.HT_TOKEN_URL_STAGE_REF }}
           -Dkarate.ht_client_id=${{ env.HT_CLIENT_ID_STAGE_REF }}
           -Dkarate.ht_client_secret=${{ env.HT_CLIENT_SECRET_STAGE_REF }}
-          -Dkarate.ht_scope=${{ env.HT_SCOPE_STAGE_REF }
+          -Dkarate.ht_scope=${{ env.HT_SCOPE_STAGE_REF }}
           -Dkarate.spa_consumer_access_token_url=${{ env.SPA_CONSUMER_ACCESS_TOKEN_URL_REF }}
           -Dkarate.spa_consumer_client_id=${{ env.SPA_CONSUMER_CLIENT_ID_REF }}
           -Dkarate.spa_consumer_client_secret=${{ env.SPA_CONSUMER_CLIENT_SECRET_REF }}
