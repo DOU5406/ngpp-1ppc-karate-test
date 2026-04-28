@@ -1,4 +1,4 @@
-Feature: spa flow
+Feature: addition of operator Id
   Background:
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
