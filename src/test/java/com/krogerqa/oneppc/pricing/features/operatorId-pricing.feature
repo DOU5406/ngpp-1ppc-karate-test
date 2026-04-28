@@ -11,7 +11,7 @@ Feature: spa flow
     * configure retry = { count: 3, interval: 500 }
     * def pricing_feature_path = 'classpath:/com/krogerqa/oneppc/pricing/features/'
 
-  @regression1
+  @regression
   Scenario: Validate pricing via SPA flow when operator_id is empty string
 
     * table events
@@ -62,7 +62,7 @@ Feature: spa flow
     * karate.call(test_data_generator_path, {events: [{ event: 'DELETE_PRICE_INFO', upc: upc, division: division, store: store }]})
 
 
-  @regression1
+  @regression
   Scenario: Validate pricing via SPA flow with operator_id
 
     * table events
