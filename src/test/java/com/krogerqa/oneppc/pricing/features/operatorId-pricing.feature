@@ -9,10 +9,9 @@ Feature: spa flow
     * def parser = Java.type('com.krogerqa.oneppc.utils.DateUtility')
     * def testUtility = Java.type('com.krogerqa.oneppc.utils.TestUtility')
     * configure retry = { count: 3, interval: 500 }
-    * def posh_feature_path = 'classpath:/com/krogerqa/oneppc/posh/features/'
     * def pricing_feature_path = 'classpath:/com/krogerqa/oneppc/pricing/features/'
 
-  @smoke @regression
+  @regression1
   Scenario: Validate pricing via SPA flow when operator_id is empty string
 
     * table events
@@ -38,7 +37,7 @@ Feature: spa flow
 
     #Validate record was successfully inserted into store_prices table
     * def effective_date_tmp = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd", "yyyy-MM-dd'T'00:00:00'Z'")
-    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "SPA_EPC_NETVALUE_CREATE"}).store_prices_row
+    And def store_prices_row = karate.call(cassandra_path + '@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "SPA_EPC_NETVALUE_CREATE"}).store_prices_row
     Then match store_prices_row.item_id == upc
 
     #Produce pricing service call and store Pricing Service response in a variable
@@ -63,7 +62,7 @@ Feature: spa flow
     * karate.call(test_data_generator_path, {events: [{ event: 'DELETE_PRICE_INFO', upc: upc, division: division, store: store }]})
 
 
-  @smoke @regression
+  @regression1
   Scenario: Validate pricing via SPA flow with operator_id
 
     * table events
@@ -88,7 +87,7 @@ Feature: spa flow
 
     #Validate record was successfully inserted into store_prices table
     * def effective_date_tmp = parser.parseDate(parser.getDate("yyyy-MM-dd", "UTC"), "yyyy-MM-dd", "yyyy-MM-dd'T'00:00:00'Z'")
-    And def store_prices_row = karate.call('classpath:/com/krogerqa/oneppc/common/cassandra-db.feature@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "SPA_EPC_NETVALUE_CREATE"}).store_prices_row
+    And def store_prices_row = karate.call(cassandra_path + '@select_store_prices_w_epc_event', {"facility_id": facility_id, "item_id": upc, "effective_date": effective_date_tmp, "event": "SPA_EPC_NETVALUE_CREATE"}).store_prices_row
     Then match store_prices_row.item_id == upc
 
     #Produce pricing service call and store Pricing Service response in a variable
