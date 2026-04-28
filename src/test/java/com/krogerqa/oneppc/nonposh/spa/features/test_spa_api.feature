@@ -140,7 +140,7 @@ Scenario: Validate SPA Consumer create-update-restore flow
   * karate.call(cassandra_path + '@delete_store_prices', { "facility_id": facility_id, "item_id": upc })
 
 
-@smoke @regression
+@regression
 Scenario: Validate SPA Consumer negative restore flow with insert regular
 
   * table events
@@ -296,7 +296,7 @@ Scenario: Validate SPA Consumer negative restore flow with insert regular
   # Deleting Store Price Item Entry
   * karate.call(cassandra_path + '@delete_store_prices', { "facility_id": facility_id, "item_id": upc })
 
-@smoke @regression
+@regression
 Scenario: Validate SPA Consumer negative restore flow with insert promo
 
   * table events
