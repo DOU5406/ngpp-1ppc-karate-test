@@ -55,7 +55,8 @@ Feature: SPA Modernization tests
       unit_per_cd           : 'null',
       unit_of_measure       : 'null',
       upc_type              : 'null',
-      recall_flg            : 'null'
+      recall_flg            : 'null',
+      operator_id           : #(spa_modernization.operatorId)
       }
       """
     And karate.call(store_prices_spa_validator_path + '@validate_no_linked_offer', expected_store_price)
@@ -142,7 +143,8 @@ Feature: SPA Modernization tests
       avg_weight                   : 'null',
       label_cd                     : 'null',
       reference_price_amt          : 'null',
-      posh_promo_qty_limit         : 'null'
+      posh_promo_qty_limit         : 'null',
+      operator_id                  : #(spa_modernization.operatorId)
       }
       """
     And karate.call(store_prices_spa_validator_path + '@validate_with_linked_offer', expected_store_price)
@@ -230,7 +232,8 @@ Feature: SPA Modernization tests
     avg_weight                   : 'null',
     label_cd                     : 'null',
     reference_price_amt          : 'null',
-    posh_promo_qty_limit         : 'null'
+    posh_promo_qty_limit         : 'null',
+    operator_id                  : #(spa_modernization_update.operatorId)
     }
     """
     And karate.call(store_prices_spa_validator_path + '@validate_with_linked_offer', expected_store_price)
