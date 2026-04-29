@@ -381,6 +381,8 @@ Feature: one_ppc_store_prices validator for SPA_EPC_NETVALUE_CREATE, SPA_EPC_NET
   #   unit_of_measure           — "null" unless UPSERT_ITEM_ATTR provided unit data
   #   upc_type                  — "null" if no prior price; inherited from prior row otherwise
   #   recall_flg                — "null" if no prior price; inherited from prior row otherwise
+  #   operator_id               — value from SPA event payload (operatorId field); set for both
+  #                               fresh rows (via builder) and existing rows (via setter)
   # ───────────────────────────────────────────────────────────────────────────
   @validate_no_linked_offer
   Scenario: validate store_prices fields for SPA event with no linked offer
@@ -396,6 +398,7 @@ Feature: one_ppc_store_prices validator for SPA_EPC_NETVALUE_CREATE, SPA_EPC_NET
     And match store_prices_row.source_cd == "ngpp-ppcrealtimeprice"
     * def actual_modified_ts = parser.parseDate(store_prices_row.modified_ts, "yyyy-MM-dd")
     And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match store_prices_row.operator_id == operator_id
 
     # ── Section 4 — EPC regular price ────────────────────────────────────────
     And match store_prices_row.epc_regular_price_amt == epc_regular_price
@@ -550,6 +553,8 @@ Feature: one_ppc_store_prices validator for SPA_EPC_NETVALUE_CREATE, SPA_EPC_NET
   #   label_cd                  — "null" for fresh rows (for display template calculation)
   #   reference_price_amt       — "null" for fresh rows (for TWTR display template case)
   #   posh_promo_qty_limit      — "null" for fresh rows (for epc_promo_quantity_limit_vlu)
+  #   operator_id               — value from SPA event payload; set for both fresh and
+  #                               existing rows (builder path for fresh; setter for existing)
   # ───────────────────────────────────────────────────────────────────────────
   @validate_with_linked_offer
   Scenario: validate store_prices fields for SPA event with linked offer
@@ -570,6 +575,7 @@ Feature: one_ppc_store_prices validator for SPA_EPC_NETVALUE_CREATE, SPA_EPC_NET
     And match store_prices_row.source_cd == "ngpp-ppcrealtimeprice"
     * def actual_modified_ts = parser.parseDate(store_prices_row.modified_ts, "yyyy-MM-dd")
     And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match store_prices_row.operator_id == operator_id
 
     # ── Section 4 — EPC regular price ────────────────────────────────────────
     And match store_prices_row.epc_regular_price_amt == epc_regular_price
@@ -707,6 +713,7 @@ Feature: one_ppc_store_prices validator for SPA_EPC_NETVALUE_CREATE, SPA_EPC_NET
   #   price_required_flg, quantity_required_flg, restricted_sale_item_cd
   #   tare_weight_cd, women_infant_child_flg
   #   upc_type, recall_flg, unit_of_measure
+  #   operator_id               — value from SPA event payload; overwrites whatever POSH had
   # ───────────────────────────────────────────────────────────────────────────
   @validate_over_posh_no_linked_offer
   Scenario: validate store_prices fields for SPA MODIFY over existing POSH record, no linked offer
@@ -723,6 +730,7 @@ Feature: one_ppc_store_prices validator for SPA_EPC_NETVALUE_CREATE, SPA_EPC_NET
     And match store_prices_row.source_cd == "ngpp-ppcrealtimeprice"
     * def actual_modified_ts = parser.parseDate(store_prices_row.modified_ts, "yyyy-MM-dd")
     And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match store_prices_row.operator_id == operator_id
 
     # ── Section 4 — EPC regular price (set from SPA event) ───────────────────
     And match store_prices_row.epc_regular_price_amt == epc_regular_price
@@ -794,7 +802,7 @@ Feature: one_ppc_store_prices validator for SPA_EPC_NETVALUE_CREATE, SPA_EPC_NET
     # ── Two-tier / label / reference (cleared or preserved from POSH) ─────────
     And match store_prices_row.two_tier_eligible_flag == two_tier_eligible_flag
     And match store_prices_row.label_cd == label_cd
-    And match store_prices_row.reference_price_amt == reference_price_amt
+    And match store_prices_row.reference_price_amt == reference_price_amt == 0 ? "null" : reference_price_amt
     And match store_prices_row.reference_nfor_cnt == reference_nfor_cnt
 
     # ── Recall / UPC type (preserved from POSH record) ────────────────────────
@@ -872,6 +880,7 @@ Feature: one_ppc_store_prices validator for SPA_EPC_NETVALUE_CREATE, SPA_EPC_NET
   #   price_required_flg, quantity_required_flg, restricted_sale_item_cd
   #   tare_weight_cd, women_infant_child_flg
   #   upc_type, recall_flg, unit_of_measure
+  #   operator_id               — value from SPA event payload; overwrites whatever POSH had
   # ───────────────────────────────────────────────────────────────────────────
   @validate_over_posh_with_linked_offer
   Scenario: validate store_prices fields for SPA MODIFY over existing POSH record, with linked offer
@@ -894,6 +903,7 @@ Feature: one_ppc_store_prices validator for SPA_EPC_NETVALUE_CREATE, SPA_EPC_NET
     And match store_prices_row.source_cd == "ngpp-ppcrealtimeprice"
     * def actual_modified_ts = parser.parseDate(store_prices_row.modified_ts, "yyyy-MM-dd")
     And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    And match store_prices_row.operator_id == operator_id
 
     # ── Section 4 — EPC regular price (set from SPA event) ───────────────────
     And match store_prices_row.epc_regular_price_amt == epc_regular_price
@@ -1032,6 +1042,8 @@ Feature: one_ppc_store_prices validator for SPA_EPC_NETVALUE_CREATE, SPA_EPC_NET
   #   parser            — Java.type('com.krogerqa.oneppc.utils.DateUtility')
   #   epc_type_txt      — preserved from prior SPA: "null" (no-offer) or
   #                       "INSERT_LINKED_OFFER" (prior SPA had a linked offer)
+  #   operator_id       — preserved from prior SPA state; RESTORE does NOT re-set this field
+  #                       (it is a non-EPC field not touched by setEpcFieldsToCurrentPrice)
   # ───────────────────────────────────────────────────────────────────────────
   @validate_restore
   Scenario: validate store_prices fields for SPA_EPC_NETVALUE_RESTORE event
@@ -1044,6 +1056,8 @@ Feature: one_ppc_store_prices validator for SPA_EPC_NETVALUE_CREATE, SPA_EPC_NET
     And match store_prices_row.source_cd == "ngpp-ppcrealtimeprice"
     * def actual_modified_ts = parser.parseDate(store_prices_row.modified_ts, "yyyy-MM-dd")
     And match actual_modified_ts == parser.getDate("yyyy-MM-dd", "UTC")
+    # operator_id is NOT cleared by RESTORE — preserved from the prior SPA row
+    And match store_prices_row.operator_id == operator_id
 
     # ── Section 4 — EPC regular price (all null — cleared by new EpcFields()) ──
     And match store_prices_row.epc_regular_price_amt == "null"

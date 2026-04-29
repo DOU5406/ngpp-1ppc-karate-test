@@ -26,6 +26,7 @@ Feature: spa_net_value_create event tests
     * def regularNfor = spa_epc_netvalue_create.jsonPayload.quantity
     * def regularPrice = spa_epc_netvalue_create.jsonPayload.price
     * def actual_spa_effective_date = spa_epc_netvalue_create.jsonPayload.timestamp
+    * def operator_id_val = spa_epc_netvalue_create.jsonPayload.operatorId
 
     #Setting up test data
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_item_attr, upsert_item_attr] })
@@ -59,7 +60,8 @@ Feature: spa_net_value_create event tests
       unit_per_cd           : 'null',
       unit_of_measure       : 'null',
       upc_type              : 'null',
-      recall_flg            : 'null'
+      recall_flg            : 'null',
+      operator_id           : #(operator_id_val)
       }
       """
     And karate.call(store_prices_spa_validator_path + '@validate_no_linked_offer', expected_store_price)
@@ -101,6 +103,7 @@ Feature: spa_net_value_create event tests
     * def regularPrice = spa_epc_netvalue_create.jsonPayload.price
     * def actual_spa_effective_date = spa_epc_netvalue_create.jsonPayload.timestamp
     * def actual_link_code = spa_epc_netvalue_create.jsonPayload.linkCode
+    * def operator_id_val = spa_epc_netvalue_create.jsonPayload.operatorId
 
     #Setting up test data
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_item_attr, delete_linked_offer, upsert_item_attr, upsert_linked_offer] })
@@ -146,7 +149,8 @@ Feature: spa_net_value_create event tests
       avg_weight                   : 'null',
       label_cd                     : 'null',
       reference_price_amt          : 'null',
-      posh_promo_qty_limit         : 'null'
+      posh_promo_qty_limit         : 'null',
+      operator_id                  : #(operator_id_val)
       }
       """
     And karate.call(store_prices_spa_validator_path + '@validate_with_linked_offer', expected_store_price)
@@ -188,6 +192,7 @@ Feature: spa_net_value_create event tests
     * def regularPrice = spa_epc_netvalue_create.jsonPayload.price
     * def actual_spa_effective_date = spa_epc_netvalue_create.jsonPayload.timestamp
     * def actual_link_code = spa_epc_netvalue_create.jsonPayload.linkCode
+    * def operator_id_val = spa_epc_netvalue_create.jsonPayload.operatorId
 
     #Setting up test data
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_item_attr, delete_linked_offer, upsert_item_attr, upsert_linked_offer] })
@@ -233,7 +238,8 @@ Feature: spa_net_value_create event tests
       avg_weight                   : 'null',
       label_cd                     : 'null',
       reference_price_amt          : 'null',
-      posh_promo_qty_limit         : 'null'
+      posh_promo_qty_limit         : 'null',
+      operator_id                  : #(operator_id_val)
       }
       """
     And karate.call(store_prices_spa_validator_path + '@validate_with_linked_offer', expected_store_price)
@@ -277,6 +283,7 @@ Feature: spa_net_value_create event tests
     * def actual_spa_effective_date = spa_epc_netvalue_create.jsonPayload.timestamp
     * def actual_link_code = spa_epc_netvalue_create.jsonPayload.linkCode
     * def effective_date = parser.parseDate(upsert_price_info.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def operator_id_val = spa_epc_netvalue_create.jsonPayload.operatorId
 
     #Setting up test data
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_item_attr, delete_linked_offer, upsert_item_attr, upsert_price_info, upsert_linked_offer] })
@@ -322,7 +329,8 @@ Feature: spa_net_value_create event tests
       avg_weight                   : 'null',
       label_cd                     : 'null',
       reference_price_amt          : 'null',
-      posh_promo_qty_limit         : 'null'
+      posh_promo_qty_limit         : 'null',
+      operator_id                  : #(operator_id_val)
       }
       """
     And karate.call(store_prices_spa_validator_path + '@validate_with_linked_offer', expected_store_price)
@@ -365,6 +373,7 @@ Feature: spa_net_value_create event tests
     * def regularPrice = spa_epc_netvalue_create_promo.jsonPayload.price
     * def actual_spa_effective_date = spa_epc_netvalue_create_promo.jsonPayload.timestamp
     * def actual_link_code = spa_epc_netvalue_create_promo.jsonPayload.linkCode
+    * def operator_id_val = spa_epc_netvalue_create_promo.jsonPayload.operatorId
 
     #Setting up test data
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_item_attr, delete_linked_offer, upsert_item_attr, spa_epc_netvalue_create_retail, upsert_linked_offer] })
@@ -410,7 +419,8 @@ Feature: spa_net_value_create event tests
     avg_weight                   : 'null',
     label_cd                     : 'null',
     reference_price_amt          : 'null',
-    posh_promo_qty_limit         : 'null'
+    posh_promo_qty_limit         : 'null',
+    operator_id                  : #(operator_id_val)
     }
     """
     And karate.call(store_prices_spa_validator_path + '@validate_with_linked_offer', expected_store_price)
@@ -453,6 +463,7 @@ Feature: spa_net_value_create event tests
     * def actual_spa_effective_date = spa_epc_netvalue_create.jsonPayload.timestamp
     * def actual_link_code = '00100000' + spa_epc_netvalue_create.jsonPayload.linkCode
     * def five_digits_link_code = spa_epc_netvalue_create.jsonPayload.linkCode
+    * def operator_id_val = spa_epc_netvalue_create.jsonPayload.operatorId
 
     #Setting up test data
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_item_attr, delete_linked_offer, upsert_item_attr, upsert_linked_offer] })
@@ -498,7 +509,8 @@ Feature: spa_net_value_create event tests
     avg_weight                   : 'null',
     label_cd                     : 'null',
     reference_price_amt          : 'null',
-    posh_promo_qty_limit         : 'null'
+    posh_promo_qty_limit         : 'null',
+    operator_id                  : #(operator_id_val)
     }
     """
     And karate.call(store_prices_spa_validator_path + '@validate_with_linked_offer', expected_store_price)

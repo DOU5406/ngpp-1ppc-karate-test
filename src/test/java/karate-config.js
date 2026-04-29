@@ -17,7 +17,7 @@ function fn() {
         epc_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/epc/features/',
         spa_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/spa/features/',
         store_prices_spa_validator_path: 'classpath:com/krogerqa/oneppc/common/store-prices-spa-validator.feature',
-        msql_path: 'classpath:com/krogerqa/oneppc/common/msql-db.feature'
+        msql_path: 'classpath:com/krogerqa/oneppc/common/msql-db.feature',
         epc_feature_path: 'classpath:com/krogerqa/oneppc/nonposh/epc/features/',
         ht_feature_path: 'classpath:com/krogerqa/oneppc/ht/features/'
     };

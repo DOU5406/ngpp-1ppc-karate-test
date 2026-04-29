@@ -28,6 +28,7 @@ Feature: spa_net_value_modify event tests
     * def regularNfor = spa_epc_netvalue_modify.jsonPayload.quantity
     * def regularPrice = spa_epc_netvalue_modify.jsonPayload.price
     * def actual_spa_effective_date = spa_epc_netvalue_modify.jsonPayload.timestamp
+    * def operator_id_val = spa_epc_netvalue_modify.jsonPayload.operatorId
 
     #Setting up test data
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_item_attr, upsert_item_attr] })
@@ -61,7 +62,8 @@ Feature: spa_net_value_modify event tests
       unit_per_cd           : 'null',
       unit_of_measure       : 'null',
       upc_type              : 'null',
-      recall_flg            : 'null'
+      recall_flg            : 'null',
+      operator_id           : #(operator_id_val)
       }
       """
     And karate.call(store_prices_spa_validator_path + '@validate_no_linked_offer', expected_store_price)
@@ -109,6 +111,7 @@ Feature: spa_net_value_modify event tests
     * def create_regular_nfor = spa_epc_netvalue_create.jsonPayload.quantity
     * def create_regular_price = spa_epc_netvalue_create.jsonPayload.price
     * def actual_spa_effective_date = spa_epc_netvalue_create.jsonPayload.timestamp
+    * def operator_id_val = spa_epc_netvalue_modify.jsonPayload.operatorId
 
     #Setting up test data
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_item_attr, upsert_item_attr, delete_linked_offer, upsert_linked_offer, spa_epc_netvalue_create] })
@@ -159,7 +162,8 @@ Feature: spa_net_value_modify event tests
       avg_weight                   : 'null',
       label_cd                     : 'null',
       reference_price_amt          : 'null',
-      posh_promo_qty_limit         : 'null'
+      posh_promo_qty_limit         : 'null',
+      operator_id                  : #(operator_id_val)
       }
       """
     And karate.call(store_prices_spa_validator_path + '@validate_with_linked_offer', expected_store_price)
@@ -205,6 +209,7 @@ Feature: spa_net_value_modify event tests
     * def actual_spa_effective_date = spa_epc_netvalue_modify.jsonPayload.timestamp
     * def actual_link_code = spa_epc_netvalue_modify.jsonPayload.linkCode
     * def effective_date = parser.parseDate(upsert_price_info.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def operator_id_val = spa_epc_netvalue_modify.jsonPayload.operatorId
 
     #Setting up test data
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_item_attr, delete_linked_offer, upsert_item_attr, upsert_price_info, upsert_linked_offer] })
@@ -266,7 +271,8 @@ Feature: spa_net_value_modify event tests
       quantity_required_flg               : #(upsert_price_info.itmReqFl),
       tare_weight_cd                      : #(upsert_price_info.newTareCd),
       restricted_sale_item_cd             : #(upsert_price_info.rstSlsCd),
-      fsa_flg                             : #(upsert_price_info.fsaFl)
+      fsa_flg                             : #(upsert_price_info.fsaFl),
+      operator_id                         : #(operator_id_val)
       }
       """
     And karate.call(store_prices_spa_validator_path + '@validate_over_posh_with_linked_offer', expected_store_price)
@@ -312,6 +318,7 @@ Feature: spa_net_value_modify event tests
     * def actual_spa_effective_date = spa_epc_netvalue_modify.jsonPayload.timestamp
     * def actual_link_code = spa_epc_netvalue_modify.jsonPayload.linkCode
     * def effective_date = parser.parseDate(upsert_price_info.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def operator_id_val = spa_epc_netvalue_modify.jsonPayload.operatorId
 
     #Setting up test data
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_item_attr, delete_linked_offer, upsert_item_attr, upsert_price_info, upsert_linked_offer] })
@@ -375,7 +382,8 @@ Feature: spa_net_value_modify event tests
       quantity_required_flg               : #(upsert_price_info.itmReqFl),
       tare_weight_cd                      : #(upsert_price_info.newTareCd),
       restricted_sale_item_cd             : #(upsert_price_info.rstSlsCd),
-      fsa_flg                             : #(upsert_price_info.fsaFl)
+      fsa_flg                             : #(upsert_price_info.fsaFl),
+      operator_id                         : #(operator_id_val)
       }
       """
     And karate.call(store_prices_spa_validator_path + '@validate_over_posh_with_linked_offer', expected_store_price)
@@ -419,6 +427,7 @@ Feature: spa_net_value_modify event tests
     * def actual_spa_effective_date = spa_epc_netvalue_create.jsonPayload.timestamp
     * def actual_link_code = spa_epc_netvalue_create.jsonPayload.linkCode
     * def effective_date = parser.parseDate(upsert_price_info.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def operator_id_val = spa_epc_netvalue_create.jsonPayload.operatorId
 
     #Setting up test data
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_item_attr, delete_linked_offer, upsert_item_attr, upsert_price_info, upsert_linked_offer] })
@@ -464,7 +473,8 @@ Feature: spa_net_value_modify event tests
     avg_weight                   : 'null',
     label_cd                     : 'null',
     reference_price_amt          : 'null',
-    posh_promo_qty_limit         : 'null'
+    posh_promo_qty_limit         : 'null',
+    operator_id                  : #(operator_id_val)
     }
     """
     And karate.call(store_prices_spa_validator_path + '@validate_with_linked_offer', expected_store_price)
@@ -509,6 +519,7 @@ Feature: spa_net_value_modify event tests
     * def spa_regular_price = spa_epc_netvalue_modify.jsonPayload.price
     * def actual_spa_effective_date = spa_epc_netvalue_modify.jsonPayload.timestamp
     * def effective_date = parser.parseDate(upsert_price_info.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+    * def operator_id_val = spa_epc_netvalue_modify.jsonPayload.operatorId
 
     #Setting up test data
     * karate.call(test_data_generator_path, { events: [delete_price_info, delete_item_attr, delete_linked_offer, upsert_item_attr, upsert_linked_offer, upsert_price_info] })
@@ -564,6 +575,7 @@ Feature: spa_net_value_modify event tests
     restricted_sale_item_cd             : #(upsert_price_info.rstSlsCd),
     fsa_flg                             : #(upsert_price_info.fsaFl),
     two_tier_eligible_flag              : 'N',
+    operator_id                         : #(operator_id_val)
     }
     """
     And karate.call(store_prices_spa_validator_path + '@validate_over_posh_no_linked_offer', expected_store_price)
