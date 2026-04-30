@@ -15,3 +15,21 @@ Feature: transformation logic fields from POSH to DESP message
         }
       }
       """
+
+    * def format_price =
+      """
+      function(price) {
+        if (price != null) {
+          var num = Number(price);
+          if (!isNaN(num)) {
+            // Always round down (truncate) to two decimals
+            return (Math.floor(num * 100) / 100).toFixed(2);
+          }
+          var price_array = price.split(".");
+          if (price_array.length == 1 ) {
+            return price + ".0";
+          }
+        }
+        return price + "";
+      }
+      """

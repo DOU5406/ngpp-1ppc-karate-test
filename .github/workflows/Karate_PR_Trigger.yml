@@ -106,6 +106,7 @@ jobs:
           DESP_SCHEMA_REGISTRY_PWD_REF: ${{ secrets.DESP_SCHEMA_REGISTRY_PWD }}
         run: >-
           mvn clean test --settings settings.xml 
+          -DLOG_CONSOLE_LEVEL=OFF
           -Dtest=AllAppsRunner 
           -Dkarate.env=stage 
           "-Dkarate.options=-T 4 --tags @smoke --tags ~@maintenance" 

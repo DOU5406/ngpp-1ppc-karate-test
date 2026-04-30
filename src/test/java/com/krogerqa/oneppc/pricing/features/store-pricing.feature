@@ -10,6 +10,39 @@ Feature: Pricing Service (Azure) for store pricing validations
     * def posh_feature_path = 'classpath:/com/krogerqa/oneppc/posh/features/'
     * def pricing_feature_path = 'classpath:/com/krogerqa/oneppc/pricing/features/'
 
+  @regression
+  Scenario: Validate store pricing for an Weight/Weight item
+    * table events
+      | event               | upc             | store         | regularPrice  | referencePriceAmt | maxCpnQty     | loyaltyFlag   | labelCode     | untFtrAm      | untPrcSizeCd  | untOvdCd      | referenceNFor | twoTierEligibleFlag | itemIds           | division      | item_id         | sell_by       | order_by      |
+      | 'DELETE_PRICE_INFO' | '2025071500003' | '00383'       | '#notpresent' | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'       | '#notpresent'     | '014'         | '#notpresent'   | '#notpresent' | '#notpresent' |
+      | 'DELETE_ITEM_ATTR'  | '#notpresent'   | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'       | '#notpresent'     | '#notpresent' | '2025071500003' | '#notpresent' | '#notpresent' |
+      | 'UPSERT_ITEM_ATTR'  | '#notpresent'   | '#notpresent' | '#notpresent' | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'       | '#notpresent'     | '#notpresent' | '2025071500003' | 'weight'      | 'weight'      |
+      | 'UPSERT_PRICE_INFO' | '2025071500003' | '00383'       | 11.11         | '9.0'             | null          | null          | 'R014'        | 0             | null          | null          | 1             | 'Y'                 | '#notpresent'     | '014'         | '#notpresent'   | '#notpresent' | '#notpresent' |
+      | 'PRICING_SERVICE'   | '#notpresent'   | '00383'       | '#notpresent' | '#notpresent'     | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent' | '#notpresent'       | ['2025071500003'] | '#notpresent' | '#notpresent'   | '#notpresent' | '#notpresent' |
+
+    * def payloads_array = karate.call(payload_generator_path + '@test_data_generator', { data: { events: events } }).final_payloads
+
+    * def delete_price_info = payloads_array[0]
+    * def delete_item_attr = payloads_array[1]
+    * def upsert_item_attr = payloads_array[2]
+    * def upsert_price_info_payload = payloads_array[3]
+    * def pricing_svc_payload = payloads_array[4]
+
+    * def upc = upsert_price_info_payload.upc
+    * def division = upsert_price_info_payload.division
+    * def store = upsert_price_info_payload.store
+    * def effective_date = parser.parseDate(upsert_price_info_payload.effDate, "MM/dd/yyyy", "yyyy-MM-dd", "UTC")
+
+    #Setting up test data
+    * karate.call(test_data_generator_path, { events: [delete_item_attr, upsert_item_attr] })
+
+    #Get orderBy and sell_By from one_ppc_item_attributes table
+    * def item_attributes_row = karate.call(cassandra_path + '@select_item_attributes', {"item_id": upc}).item_attributes_row
+    * def orderBy = item_attributes_row.order_by
+    * def orderByLowerCase = orderBy ? karate.lowerCase(orderBy) : ''
+    * def sellBy = item_attributes_row.sell_by
+    * def sellByLowerCase = sellBy ? karate.lowerCase(sellBy) : ''
+
   @smoke @regression
   Scenario: Validate store pricing for regular price details
     * table events

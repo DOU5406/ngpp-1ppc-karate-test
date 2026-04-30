@@ -71,6 +71,7 @@ jobs:
           DESP_SCHEMA_REGISTRY_PWD_REF: ${{ secrets.DESP_SCHEMA_REGISTRY_PWD }}
         run: >-
           mvn clean test --settings settings.xml 
+          -DLOG_CONSOLE_LEVEL=OFF
           -Dtest=NonPoshTestRunner 
           -Dkarate.env=stage
           -Dkarate.cassandra_username=${{ env.CASSANDRA_USERNAME_STAGE }} 

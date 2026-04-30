@@ -83,14 +83,12 @@ Feature: Cassandra database utility
     # select record from one_ppc_local_price_linked_offer_details_lkp table with division and linked_offer_cd
     * def linked_offer_details_lkp_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
     * def linked_offer_details_lkp_row = get[0] linked_offer_details_lkp_list[0:]
-    And karate.log(linked_offer_details_lkp_row)
 
   @select_local_price_linked_offer_details_lkp_by_effective_ts
   Scenario: select record from one_ppc_local_price_linked_offer_details_lkp table
     # select record from one_ppc_local_price_linked_offer_details_lkp table with division, linked_offer_cd and effective_ts
     * def linked_offer_details_lkp_list = cassandra_utility.query(cassandra_session, "select * from one_ppc_local_price_linked_offer_details_lkp where division_id = '" + division + "' and linked_offer_cd = '" + linked_offer_cd + "';")
     * def linked_offer_details_lkp_row = karate.eval(linked_offer_details_lkp_list).filter(row => row.effective_ts == effective_ts)[0]
-    And karate.log(linked_offer_details_lkp_row)
 
   @delete_local_price_linked_offer_details_lkp
   Scenario: delete record from one_ppc_local_price_coupons_epc_lkp table
