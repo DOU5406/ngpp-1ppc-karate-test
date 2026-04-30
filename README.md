@@ -1,4 +1,4 @@
-# CLAUDE.md — ngpp-1ppc-karate-test
+# README.md — ngpp-1ppc-karate-test
 
 Karate integration test suite for Kroger's **1PPC (1 Price Promo Customer)** pricing system. Tests validate that pricing events are correctly stored in Cassandra (`store_prices` table) and delivered to the DESP Kafka topic.
 
